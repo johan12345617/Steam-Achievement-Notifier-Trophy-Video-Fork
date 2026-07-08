@@ -61,36 +61,6 @@ export const translations = {
         resume: "Продовжити",
         new: "Новий...",
         nodata: "Немає даних",
-        findappid: "Знайти AppID",
-        findappidsub: [
-            `Кожна гра Steam має унікальний номер, пов'язаний з нею - називається <span class="hl">AppID</span>. Ви можете знайти AppID, пов'язаний з будь-якою грою Steam, перевіривши один із наступних способів:`,
-            `У <span class="hl">клієнті Steam</span>, клацніть правою кнопкою миші на гру у своїй <span class="hl">бібліотеці</span> та виберіть <i>Властивості</i> > <i>Оновлення</i> - тут буде перелічено AppID`,
-            `URL сторінки <span class="hl">магазину</span> гри - це буде номер, вказаний після <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Веб-сайти, такі як <span class="hl">SteamDB</span> - розділ <span class="hl">Інформація про Додаток</span> буде перелічувати AppID для кожної гри`
-        ],
-        noexe: "Файл EXE гри не знайдено!",
-        noexesub: "Натисніть тут для отримання додаткової інформації",
-        noexedialogsub: [
-            `Steam Achievement Notifier не зміг автоматично знайти виконуваний файл для цієї гри. Розташування виконуваного файлу гри необхідне для того, щоб мати можливість "звільнити" гру після її закриття`,
-            `Щоб вручну звільнити гру після її закриття, <i>клацніть правою кнопкою миші</i> по <span class="hl">значку в Системному треї</span> > <span class="hl">Параметри</span> > <span class="hl">Звільнити Гру</span>, або скористайтеся <span class="hl">Комбінацією клавіш для Звільнення Гри</span>`,
-            `Або ж натисніть кнопку <span class="hl">Додати</span> нижче, щоб додати виконуваний файл, пов’язаний з будь-яким вікном у фокусі, до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з Автоматичним Звільненням</span>`,
-        ],
-        autorelease: "Автоматичне Звільнення Гри",
-        autoreleasesub: [
-            `Якщо після закриття вікна гри Steam усе ще показує гру як <i>У процесі гри</i>, спробуйте додати новий запис до <span class="hl">Ігри з Автоматичним Звільненням</span>`,
-            `Щоб зробити це для поточної гри, натисніть кнопку <span class="hl">Додати</span> нижче, щоб додати виконуваний файл, пов’язаний з будь-яким вікном у фокусі, до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з Автоматичним Звільненням</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Що відбувається, коли я натискаю кнопку Додати?</u></span>`,
-        linkgamehelp: "Додати Запис через Фокус",
-        linkgamehelpsub: [
-            `Натискання кнопки <span class="hl">Додати</span> автоматично додасть новий запис до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з Автоматичним Звільненням</span>, використовуючи інформацію з поточного вікна у фокусі.`,
-            `Після натискання кнопки <span class="hl">Додати</span> розпочнеться 5-секундний таймер`,
-            `До завершення таймера наведіть фокус на вікно гри`,
-            `Після завершення таймера буде додано новий запис для поточного <span class="hl">AppID</span> до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з Автоматичним Звільненням</span>, використовуючи виконуваний файл, пов’язаний з вікном у фокусі`,
-            `Нові спроби перезапишуть наявні записи, або ж запис можна видалити через <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з Автоматичним Звільненням</span>, натиснувши кнопку <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "Не вдалося додати вікно",
-        addlinkfailedsub: `Натисніть кнопку <span class="hl">Додати</span>, щоб спробувати ще раз`,
         webhookunlockmsg: "$user розблокував досягнення",
         webhookunlockmsgplat: "$user розблокував усі досягнення",
         webhookingame: "в $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Дякуємо за тестування! 💜"
         ],
         betaghreleases: "Випуски",
-        checkapplog: "Будь ласка, перевірте журнал додатку для деталей."
+        checkapplog: "Будь ласка, перевірте журнал додатку для деталей.",
+        workercrash: "Worker аваріював!",
+        workercrashsub: "Натисніть тут, щоб перезапустити Worker і повторити відстеження гри"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Ігри",
             content: {
-                linkedgames: "Ігри з Автоматичним Звільненням",
+                linkedgames: "Пов’язані ігри",
+                autoreleasegames: "Ігри з автоматичним звільненням",
                 themeswitch: "Автоматично перемикати теми",
                 exclusionlist: "Список виключень",
                 inclusionlist: "Список включень",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Емулатори",
                 rauser: "Ім'я користувача",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Очікування події в грі",
                 start: "Запуск гри",
                 stop: "Зупинка гри",
-                achievement: "Досягнення розблоковано"
+                achievement: "Досягнення розблоковано",
+                raui: "Використовувати інтерфейс відображення гри"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Масштаб",
                 customtext: "Власний текст",
                 usegametitle: "Використовувати назву гри",
-                customfont: "Власний шрифт"
+                customfont: "Власний шрифт",
+                platcustomtext: "Користувацький текст 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Показати відсоток відкриття досягнення замість значення XP/S",
         displaytime: "Встановити кількість секунд, протягом яких буде відображатися сповіщення",
         scale: "Збільшити або зменшити розмір сповіщення",
-        customtext: "Встановити користувацьке повідомлення, яке буде відображатися в сповіщенні",
+        customtext: `Встановіть користувацьке повідомлення для відображення в сповіщенні<br><br><span class="ttdesc">Цей параметр буде приховано, якщо Customiser > Попереднє налаштування > Елементи сповіщень > Повідомлення розблокування вимкнено</span>`,
         usegametitle: "Показати назву поточної гри в сповіщенні",
         customfont: "Завантажити користувацький шрифт для використання в сповіщенні",
         soundmode: "Виберіть один аудіофайл або випадково вибраний аудіофайл з папки, що містить кілька аудіофайлів, коли виникає сповіщення",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Місце, де будуть збережені зображення сповіщень, згенеровані цією опцією",
         ssenabled: "Увімкнути або вимкнути генерування медіа для цього типу",
         checkforupdates: `Перевірте, чи була випущена нова версія програми на GitHub. Якщо оновлення доступне, воно буде автоматично завантажене та встановлене після підтвердження через діалогове вікно <span class="hl">Оновлення доступне</span>`,
-        linkedgames: `Обійти <span class="hl">автоматичне відстеження процесів</span> для конкретних ігор Steam<br><br><span class="ttdesc">Ця опція повинна використовуватися лише у дуже конкретних сценаріях. Користувачі не повинні потребувати використання цієї опції в звичайних обставинах!</span>`,
+        linkedgames: `Обхід <span class="hl">SANWatcher</span> для певних ігор Steam<br><br><span class="ttdesc">Цю опцію слід використовувати лише в дуже специфічних ситуаціях. У звичайних умовах користувачам не потрібно її використовувати!</span>`,
+        autoreleasegames: `Обхід <span class="hl">автоматичного відстеження процесів</span> для певних ігор Steam<br><br><span class="ttdesc">Цю опцію слід використовувати лише в дуже специфічних ситуаціях. У звичайних умовах користувачам не потрібно її використовувати!</span>`,
         exclusionlist: `Запобігти відстеженню досягнень в конкретних іграх Steam за допомогою додатку<br><br><span class="ttdesc">Ця опція повинна використовуватися лише у дуже конкретних сценаріях. Користувачі не повинні потребувати використання цієї опції в звичайних обставинах!</span>`,
         inclusionlist: `Запобігати відстеженню всіх ігор Steam додатком, якщо не вказано інше<br><br><span class="ttdesc">Цю опцію слід використовувати лише у дуже специфічних випадках. Зазвичай користувачам не потрібно використовувати цю опцію!</span>`,
         ovx: "Горизонтальне зміщення сповіщення, відображеного на знімку екрану",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Встановити колір, що використовується у вебхуці при розблокуванні досягнення $rare",
         webhookembedcolorplat: "Встановити колір, що використовується у вебхуці при розблокуванні досягнення $plat",
         raemus: "Показувати сповіщення, коли гри виявляються в підтримуваних емуляторах",
-        rauser: "Встановіть ім'я користувача Retro Achievements для відслідковування досягнень",
-        rakey: `Встановіть Web API ключ, який буде використовуватись для автентифікації в API Retro Achievements<br><br><span class="ttdesc">Web API ключ можна скопіювати або відновити, увійшовши на сайт Retro Achievements і перейшовши в розділ <span class="hl">Налаштування > Ключі > Web API Key</span><br><br>🔒 Наданий ключ буде зашифрований перед збереженням в локальній системі (якщо поточна операційна система підтримує шифрування)</span>`,
+        rauser: "Встановіть ім'я користувача RetroAchievements для відслідковування досягнень",
+        rakey: `Встановіть Web API ключ, який буде використовуватись для автентифікації в API RetroAchievements<br><br><span class="ttdesc">Web API ключ можна скопіювати або відновити, увійшовши на сайт RetroAchievements і перейшовши в розділ <span class="hl">Налаштування > Ключі > Web API Key</span><br><br>🔒 Наданий ключ буде зашифрований перед збереженням в локальній системі (якщо поточна операційна система підтримує шифрування)</span>`,
         rapercenttype: "Встановіть, чи слід показувати відсотки досягнень Hardcore або Softcore у сповіщеннях",
-        retroarch: `Показувати повідомлення Retro Achievements для ігор, емульованих за допомогою RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Налаштування > Логування</span> повинно бути налаштоване за такими параметрами:<br><br><ul><li><span class="hllb">Рівень детальності логування</span>: <span class="hlgreen">УВІМК.</span></li><li><span class="hllb">Рівень логування фронтенду</span>: <span class="hlgreen">1 (Інформація)</span></li><li><span class="hllb">Логування в файл</span>: <span class="hlgreen">УВІМК.</span></li><li><span class="hllb">Часова мітка для лог-файлів</span>: <span class="hlred">ВИМК.</span></li></ul></span>`,
-        dolphin: `Показувати повідомлення Retro Achievements для ігор, емульованих за допомогою Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Перегляд > Показати налаштування журналу</span> повинно бути налаштоване за такими параметрами:<br><br><ul><li><span class="hllb">Рівень детальності</span>: <span class="hlgreen">Інформація</span></li><li><span class="hllb">Виведення журналу</span> > <span class="hlgreen">Запис в файл</span></li><li><span class="hllb">Типи журналів</span> > <span class="hlgreen">Досягнення (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Показувати повідомлення Retro Achievements для ігор, емульованих за допомогою PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Інструменти > Увімкнути запис у файл</span> повинно бути увімкнено</span>`,
-        duckstation: `Показувати сповіщення Retro Achievements для ігор, емульованих через Duckstation<br><br><span class="ttdesc">❗ Файл <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> потрібно завантажити та перемістити в <span class="hl">каталог установки Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Налаштування > Досягнення > RAIntegration (Тільки для розробників)</span> має бути увімкнено</span>`,
-        ppsspp: `Показувати сповіщення Retro Achievements для ігор, які емітуються через PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> має бути ввімкнено та налаштовано з такими параметрами:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Показувати повідомлення RetroAchievements для ігор, емульованих за допомогою RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Налаштування > Логування</span> повинно бути налаштоване за такими параметрами:<br><br><ul><li><span class="hllb">Рівень детальності логування</span>: <span class="hlgreen">УВІМК.</span></li><li><span class="hllb">Рівень логування фронтенду</span>: <span class="hlgreen">1 (Інформація)</span></li><li><span class="hllb">Логування в файл</span>: <span class="hlgreen">УВІМК.</span></li><li><span class="hllb">Часова мітка для лог-файлів</span>: <span class="hlred">ВИМК.</span></li></ul></span>`,
+        dolphin: `Показувати повідомлення RetroAchievements для ігор, емульованих за допомогою Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Перегляд > Показати налаштування журналу</span> повинно бути налаштоване за такими параметрами:<br><br><ul><li><span class="hllb">Рівень детальності</span>: <span class="hlgreen">Інформація</span></li><li><span class="hllb">Виведення журналу</span> > <span class="hlgreen">Запис в файл</span></li><li><span class="hllb">Типи журналів</span> > <span class="hlgreen">Досягнення (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Показувати повідомлення RetroAchievements для ігор, емульованих за допомогою PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Інструменти > Увімкнути запис у файл</span> повинно бути увімкнено</span>`,
+        duckstation: `Показувати сповіщення RetroAchievements для ігор, емульованих через Duckstation<br><br><span class="ttdesc">❗ Файл <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> потрібно завантажити та перемістити в <span class="hl">каталог установки Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Налаштування > Досягнення > RAIntegration (Тільки для розробників)</span> має бути увімкнено</span>`,
+        ppsspp: `Показувати сповіщення RetroAchievements для ігор, які емітуються через PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> має бути ввімкнено та налаштовано з такими параметрами:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Встановіть шлях до лог-файлу RetroArch <span class="hl">"retroarch.log"</span><br><br><span class="ttdesc">За умовчанням, лог-файл <span class="hl">"retroarch.log"</span> зберігається в <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Встановіть шлях до лог-файлу Dolphin <span class="hl">"dolphin.log"</span><br><br><span class="ttdesc">За умовчанням, лог-файл <span class="hl">"dolphin.log"</span> зберігається в одному з наступних місць:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Встановіть шлях до лог-файлу PCSX2 <span class="hl">"emulog.txt"</span><br><br><span class="ttdesc">За умовчанням, лог-файл <span class="hl">"emulog.txt"</span> зберігається в <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Вимикає всі комбінації клавіш у застосунку<br><br><span class="ttdesc">Коли ввімкнено, <u>усі комбінації клавіш у застосунку більше не працюватимуть</u>. Усі параметри, пов’язані з комбінаціями клавіш, також будуть приховані</span>`,
         extwinnotify: "Перемикати видимість усіх сповіщень на екрані під час використання Stream Notifications",
         usesanwatcher: `Увімкнути новий засіб відстеження ігрових процесів SAN<br><br><span class="ttdesc">Відмінності між новим SANWatcher і старими методами автоматичного відстеження процесів такі:<br><br><div class="wrapper sanwatcher"><span class="hl">УВІМК.</span><ul><li>Активно відстежує події запуску та завершення будь-яких процесів, що знаходяться в каталозі встановлення гри</li><li>Не потребує знання виконуваного файлу гри для вивільнення поточної гри</li><li>Поведінка попередніх запускників гри може відрізнятися, тому повна сумісність з усіма іграми Steam не гарантується</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">ВИМК.</span><ul><li>Сканує каталог встановлення гри на наявність запущених виконуваних файлів після запуску гри</li><li>Потребує знання виконуваного файлу гри для вивільнення поточної гри</li><li>Якщо процес гри не вдається визначити автоматично, користувач повинен вручну додати новий запис до <span class="hl">Ігри з Автоматичним Звільненням</span>, щоб ігри могли вивільнятися автоматично</li></ul></div>`,
-        releasewaittime: `Укажіть, як довго SANWatcher чекатиме на запуск нових ігрових процесів перед звільненням поточної гри<br><br><span class="ttdesc">Наприклад, якщо поточна гра спочатку запускає передігровий лаунчер/вікно налаштувань перед запуском самої гри, цей параметр визначає кількість секунд, протягом яких SANWatcher чекатиме на появу вікна фактичної гри після закриття передігрового лаунчера/вікна налаштувань<br><br>Якщо протягом цього часу очікування буде виявлено новий активний ігровий процес, звільнення буде скасовано, і натомість відстежуватиметься новий активний процес<br><br>💡 Назва гри буде <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">блимати</span> у полі <span class="hl">Відображення гри</span>, поки поточна гра очікує на звільнення</span>`
+        releasewaittime: `Укажіть, як довго SANWatcher чекатиме на запуск нових ігрових процесів перед звільненням поточної гри<br><br><span class="ttdesc">Наприклад, якщо поточна гра спочатку запускає передігровий лаунчер/вікно налаштувань перед запуском самої гри, цей параметр визначає кількість секунд, протягом яких SANWatcher чекатиме на появу вікна фактичної гри після закриття передігрового лаунчера/вікна налаштувань<br><br>Якщо протягом цього часу очікування буде виявлено новий активний ігровий процес, звільнення буде скасовано, і натомість відстежуватиметься новий активний процес<br><br>💡 Назва гри буде <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">блимати</span> у полі <span class="hl">Відображення гри</span>, поки поточна гра очікує на звільнення</span>`,
+        platcustomtext: `Встановіть користувацьке повідомлення про 100% проходження гри для відображення в сповіщенні<br><br><span class="ttdesc">Цей параметр буде приховано, якщо Customiser > Попереднє налаштування > Елементи сповіщень > Опис досягнення вимкнено</span>`,
+        raui: "Відображати назви виявлених ігор RetroAchievements в інтерфейсі відображення гри/системному треї"
     },
     update: {
         updateavailable: "Доступне оновлення",
@@ -912,23 +890,59 @@ export const translations = {
     linkgame: {
         content: {
             exepath: "Шлях до виконуваного файлу",
+            linkedgame: "Пов’язати гру",
+            autoreleasegame: "Автоматичне звільнення гри",
+            linkedgamessub: [
+                `Перевизначає всі запущені ігрові процеси, що автоматично відстежуються <span class="hl">SANWatcher</span>, і замість цього перевіряє лише, чи активний вибраний <span class="hl">виконуваний файл гри</span>`,
+                `Пов’язує <span class="hl">AppID</span> будь-якої гри з цільовим <span class="hl">виконуваним файлом гри</span> або <span class="hl">видаляє</span> існуюче зв’язування`
+            ],
+            autoreleasegamessub: [
+                `Якщо Steam все ще показує гру як <i>Запущену</i> після закриття вікна гри, спробуйте додати новий запис у <span class="hl">$linkgame</span>`,
+                `Додайте <span class="hl">AppID</span> певної гри разом із відповідним <span class="hl">виконуваним файлом гри</span> або <span class="hl">видаліть</span> існуючий запис`,
+            ],
             managesub: [
-                `Якщо після закриття вікна гри Steam усе ще показує гру як <i>У процесі гри</i>, спробуйте додати новий запис до <span class="hl">Ігри з Автоматичним Звільненням</span>`,
-                `Додайте <span class="hl">AppID</span> конкретної гри разом з очікуваним <span class="hl">виконуваним файлом гри</span>, або <span class="hl">видаліть</span> наявний запис`,
-                `Нові записи також можна додати, <i>клацнувши правою кнопкою миші</i> по <span class="hl">значку в Системному треї</span> > <span class="hl">Автоматичне Звільнення Гри</span> після виявлення гри`,
-                `<span class="hl help" id="appidhelp"><u>Як знайти AppID гри в Steam?</u></span>`
+                `Після виявлення гри нові записи також можна додавати через <span class="hl">активне вікно</span>, клацнувши правою кнопкою миші по <span class="hl">значку в системному треї</span> > <span class="hl">$linkgame</span>`,
+                `<span class="hl help" id="appidhelp"><u>Як знайти AppID гри Steam?</u></span>`
             ],
-            linknew: "Новий Запис",
+            linknew: "Новий запис",
             linknewsub: [
-                `Додайте <span class="hl">AppID</span> нової гри разом з очікуваним <span class="hl">виконуваним файлом гри</span>`,
-                `Після додавання записи можна <span class="hl">видалити</span> через попереднє меню <span class="hl">Ігри з Автоматичним Звільненням</span>`
+                `Пов’язати <span class="hl">AppID</span> нової гри з цільовим <span class="hl">виконуваним файлом гри</span>`,
+                `Після додавання записи можна <span class="hl">видалити</span> через попереднє меню <span class="hl">$linkgame</span>`
             ],
-            linkedit: "Редагувати Запис",
+            linkedit: "Редагувати запис",
             linkeditsub: [
-                `Відредагуйте <span class="hl">AppID</span> наявної гри разом з очікуваним <span class="hl">виконуваним файлом гри</span>`,
-                `Після додавання записи можна <span class="hl">видалити</span> через попереднє меню <span class="hl">Ігри з Автоматичним Звільненням</span>`
+                `Редагувати існуюче зв’язування між <span class="hl">AppID</span> гри та цільовим <span class="hl">виконуваним файлом гри</span>`,
+                `Після додавання записи можна <span class="hl">видалити</span> через попереднє меню <span class="hl">$linkgame</span>`
             ],
-            link: "Додати"
+            link: "Додати",
+            findappid: "Знайти Steam AppID",
+            findappidsub: [
+                `Кожна гра Steam має унікальний номер, який називається <span class="hl">AppID</span>. Ви можете знайти AppID будь-якої гри Steam одним із таких способів:`,
+                `У <span class="hl">клієнті Steam</span> клацніть правою кнопкою миші гру у вашій <span class="hl">бібліотеці</span> та виберіть <i>Властивості</i> > <i>Оновлення</i> — тут буде показано AppID`,
+                `<span class="hl">URL-адреса</span> <span class="hl">сторінки магазину</span> гри — це число після <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Такі сайти, як <span class="hl">SteamDB</span> — у розділі <span class="hl">App Info</span> вказано AppID кожної гри`
+            ],
+            noexe: "Виконуваний файл гри не знайдено!",
+            noexesub: "Натисніть тут для отримання додаткової інформації",
+            noexedialogsub: [
+                `Steam Achievement Notifier не зміг автоматично знайти виконуваний файл цієї гри. Розташування виконуваного файлу потрібне для "звільнення" гри після її закриття`,
+                `Щоб вручну звільнити гру після закриття, клацніть правою кнопкою миші по <span class="hl">значку в системному треї</span> > <span class="hl">Параметри</span> > <span class="hl">Звільнити гру</span> або скористайтеся <span class="hl">гарячою клавішею звільнення гри</span>`,
+                `Або натисніть кнопку <span class="hl">Додати</span> нижче, щоб додати виконуваний файл активного вікна до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з автоматичним звільненням</span>`,
+            ],
+            linkedgamefocussub: `Щоб перевизначити всі запущені ігрові процеси, що автоматично відстежуються <span class="hl">SANWatcher</span>, додайте новий запис у <span class="hl">Пов’язані ігри</span>`,
+            autoreleasegamefocussub: `Якщо Steam все ще показує гру як <i>Запущену</i> після закриття вікна гри, спробуйте додати новий запис у <span class="hl">Ігри з автоматичним звільненням</span>`,
+            focussub: `Щоб зробити це для поточної гри, натисніть кнопку <span class="hl">Додати</span> нижче, щоб додати виконуваний файл активного вікна до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Що станеться після натискання кнопки Додати?</u></span>`,
+            linkgamehelp: "Зв’язування через активне вікно",
+            linkgamehelpsub: [
+                `Після натискання кнопки <span class="hl">Додати</span> новий запис буде автоматично додано до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з автоматичним звільненням</span> на основі інформації з активного вікна.`,
+                `Після натискання кнопки <span class="hl">Додати</span> розпочнеться 5-секундний таймер`,
+                `До завершення таймера переключіть фокус на вікно гри`,
+                `Після завершення таймера новий запис для поточного <span class="hl">AppID</span> буде додано до <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з автоматичним звільненням</span> з використанням виконуваного файлу активного вікна`,
+                `Нові спроби перезаписуватимуть існуючі записи, або запис можна видалити в <span class="hl">Налаштування</span> > <span class="hl">Ігри</span> > <span class="hl">Ігри з автоматичним звільненням</span>, натиснувши кнопку <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Не вдалося додати вікно",
+            addlinkfailedsub: `Натисніть кнопку <span class="hl">Додати</span>, щоб повторити спробу`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Додайте <span class="hl">AppID</span> будь-якої гри, щоб автоматично перемикати <span class="hl">Темы</span> при виявленні`,
-                `Для кожного типу сповіщення можна вибрати будь-яку збережену <span class="hl">Тему</span>, а також бажаний монітор, який буде використовуватися як <span class="hl">Джерело Скріншоту</span>`,
-                `<span class="hl" id="appidhelp"><u>Як знайти AppID гри Steam?</u></span>`
+                `Додайте <span class="hl">AppID</span>/<span class="hl">GameID</span> будь-якої гри, щоб автоматично перемикати <span class="hl">теми</span> при виявленні`,
+                `Будь-яку збережену <span class="hl">тему</span> можна вибрати для кожного типу сповіщення, а також вибрати монітор як <span class="hl">джерело скриншоту</span>`,
+                `<span class="hl help" id="appidhelp"><u>Як знайти AppID гри Steam?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Як знайти GameID гри RetroAchievements?</u></span>`
             ],
-            themeswitchnew: "Нова автоматична зміна",
+            themeswitchnew: "Нове автоматичне перемикання",
             themeswitchnewsub: [
-                `Введіть <span class="hl">AppID</span> гри разом із бажаним монітором, який буде використовуватися як <span class="hl">Джерело Скріншоту</span>`,
-                `Виберіть, на яку <span class="hl">Тему</span> перемикатися для кожного типу сповіщення, коли виявлено <span class="hl">AppID</span> цієї гри`
+                `Введіть <span class="hl">AppID</span>/<span class="hl">GameID</span> гри та монітор для використання як <span class="hl">джерело скриншоту</span>`,
+                `Можна ввести кілька <span class="hl">AppID</span>/<span class="hl">GameID</span> одночасно, розділяючи їх комою (<code>,</code>) або крапкою з комою (<code>;</code>)`,
+                `Виберіть, на яку <span class="hl">тему</span> перемикатися для кожного типу сповіщення, коли виявлено <span class="hl">AppID</span>/<span class="hl">GameID</span> цієї гри`
             ],
             themeswitchedit: "Редагувати автоматичне перемикання",
             themeswitcheditsub: [
-                `Редагувати потрібний монітор, який використовуватиметься як <span class="hl">джерело знімків екрана</span> для <span class="hl">AppID</span> цієї гри`,
-                `Змінити, на яку <span class="hl">тему</span> перемикатися для кожного типу повідомлення, коли виявлено <span class="hl">AppID</span> цієї гри`
+                `Відредагуйте монітор для використання як <span class="hl">джерело скриншоту</span> для <span class="hl">AppID</span>/<span class="hl">GameID</span> цієї гри`,
+                `Змініть, на яку <span class="hl">тему</span> перемикатися для кожного типу сповіщення, коли виявлено <span class="hl">AppID</span>/<span class="hl">GameID</span> цієї гри`
             ],
-            themes: "Темы",
-            src: "Джерело Скріншоту",
-            themedeleted: "Тему видалено"
+            themes: "Теми",
+            src: "Джерело скриншоту",
+            themedeleted: "Тему видалено",
+            rafindgameid: "Знайти RA GameID",
+            rafindgameidsub: [
+                `Кожна гра RetroAchievements має унікальний номер, який називається <span class="hl">GameID</span>. Ви можете знайти GameID будь-якої гри RetroAchievements, перевіривши:`,
+                `URL <span class="hl">сторінки гри</span> на сайті RetroAchievements — це число після <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

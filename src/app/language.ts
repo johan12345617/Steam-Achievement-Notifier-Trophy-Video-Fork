@@ -166,7 +166,7 @@ export const language = {
             log.write("ERROR",`Error loading language file "${lang}.js": ${(err as Error).stack || (err as Error).message}`)
         }
     },
-    getkeypath: (obj: any,keys: string[]): any => keys.reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined),obj),
+    getkeypath: (obj: any,keys: string[]): any => keys.reduce((acc,key) => (acc && acc[key] !== undefined ? acc[key] : undefined),obj),
     get: async (id: string,keys?: string | string[]) => {
         const config = sanconfig.get()
         const lang = config.get("lang") || "english"
@@ -174,14 +174,13 @@ export const language = {
         try {
             const { translations, translations: { global } } = await import(`../lang/${lang}`)
             if (!keys) return global[id]
-    
-            const keysarr = Array.isArray(keys) ? keys : [keys]
-            const top = translations[keysarr.shift() as string]
-            const keypath = language.getkeypath(top,keysarr)
+
+            const [top,...keysarr] = Array.isArray(keys) ? [...keys] : [keys]
+            const keypath = language.getkeypath(translations[top],keysarr)
     
             return keypath ? keypath[id] : "MISSING!!!"
         } catch (err) {
-            log.write("ERROR", `Error getting translation for "${id}" in language file "${lang}.js": ${err}`)
+            log.write("ERROR",`Error getting translation for "${id}" in language file "${lang}.js": ${err}`)
         }
     }
 }

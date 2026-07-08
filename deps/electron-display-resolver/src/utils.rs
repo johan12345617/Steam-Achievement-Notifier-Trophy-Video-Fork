@@ -1,6 +1,7 @@
 #[derive(Debug,Clone)]
 pub struct MonitorInfo {
     pub electron_display_id: u32,
+    pub screenshots_displayinfo_id: u32,
     pub label: String,
     pub edid: Option<Vec<u8>>
 }
@@ -23,6 +24,10 @@ pub mod win32 {
     pub fn chromium_display_id(monitor: WindowsMonitor) -> u32 {
         let input = format!("{}/{}/{}",monitor.low,monitor.high,monitor.id);
         super_fast_hash(input.as_bytes())
+    }
+    
+    pub fn screenshots_displayinfo_id(gdi_device_name: &str) -> u32 {
+        sfhash::digest(gdi_device_name.as_bytes())
     }
 }
 

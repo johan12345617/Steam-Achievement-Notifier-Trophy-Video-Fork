@@ -6,7 +6,7 @@ import { usertheme } from "./usertheme"
 import { keycodes } from "./keycodes"
 import { language } from "./language"
 import tippy, { followCursor, Instance, Props } from "tippy.js"
-import { getSteamPath, getAppInfo, pressKeysWin32, pressKeysLinux, depsInstalled, getHqIcon, log as sanhelperrslog, hdrScreenshot, getWindowBounds, findElectronDisplay } from "sanhelper.rs"
+import { getSteamPath, getAppInfo, pressKeysWin32, pressKeysLinux, depsInstalled, getHqIcon, log as sanhelperrslog, hdrScreenshot, getAllDisplays, getWindowBounds, findElectronDisplay } from "sanhelper.rs"
 import { selectorelems } from "./elemselector"
 import { createcolorpicker } from "./colorpicker"
 import { raelems, rasupported } from "./ra"
@@ -127,6 +127,7 @@ export const sanhelper: SANHelper = {
     gethqicon: (appid: number = 0) => getHqIcon(appid),
     getwindowbounds: (windowtitle: string) => getWindowBounds(windowtitle),
     initlogger: (appdata: string) => initLogger(appdata),
+    getalldisplayinfo: () => getAllDisplays(),
     hdrscreenshot: (monitorid: number,sspath: string,area?: [number,number,number,number]) => hdrScreenshot(monitorid,sspath,area),
     testpanic: () => testPanic(),
     isprocessrunning: (pid: number) => {
@@ -143,11 +144,11 @@ export const sanhelper: SANHelper = {
             log.write("ERROR",err)
         }
 
-        ipcRenderer.on("error", (event,err) => handleerr((err as Error).stack || err as string))
+        ipcRenderer.on("error",(event,err) => handleerr((err as Error).stack || err as string))
         window.onerror = (event,src,lineno,colno,err) => handleerr(err ? `${err.stack}` : event.toString())
         window.onunhandledrejection = err => handleerr(err.toString())
-        process.on("uncaughtException", (err: Error) => handleerr(`${err.stack}`))
-        process.on("unhandledRejection", (err: Error) => handleerr(`${err.stack}`))
+        process.on("uncaughtException",(err: Error) => handleerr(`${err.stack}`))
+        process.on("unhandledRejection",(err: Error) => handleerr(`${err.stack}`))
     },
     settypevalue: <T>(type: NotifyType,values: { main: T,semi: T,rare: T,plat: T }) => values[type],
     // On build, the Notifications API cannot access the `img` files within the asar
@@ -161,7 +162,7 @@ export const sanhelper: SANHelper = {
         return new Promise<Display[]>(resolve => {
             const monitors: Display[] = []
 
-            ipcRenderer.once("displays", (event,displays: {
+            ipcRenderer.once("displays",(event,displays: {
                 primary: Display,
                 all: Display[]
             }) => {
@@ -196,7 +197,7 @@ export const sanhelper: SANHelper = {
         win.webContents.openDevTools({ mode: "detach" })
         devtools.setPosition(Math.round(width - (width / 5 + 20)),Math.round((height - (height / 1.125)) / 2))
 
-        win.once("closed", () => devtools.destroy())
+        win.once("closed",() => devtools.destroy())
 
         return
     },
@@ -380,6 +381,7 @@ export const sanhelper: SANHelper = {
     workerdebug: () => ipcRenderer.send("releasegame",true),
     usecustomfiles: () => ipcRenderer.send("closeextwin"),
     ramode: (value: boolean) => ipcRenderer.send("ra",value),
+    raui: (value: boolean) => ipcRenderer.send("raui",value),
     trophymode: (value: boolean,config: Store<Config>,customiser?: boolean) => {
         // Patches `localStorage.themeswitch.<appid>.themes` to add missing keys (e.g. "semi") if missing when Trophy Mode is toggled
         ;(async () => await sanhelper.verifylocalstorage("themeswitch"))()
@@ -451,8 +453,6 @@ export const sanhelper: SANHelper = {
             elem.textContent = ""
 
             const monitors = key as Monitor[]
-            // let currentmonitor = monitors.find(monitor => config.get("lastknownmonitorlbl") === monitor.label)
-            // if (!currentmonitor) currentmonitor = monitors.find(monitor => monitor.id === config.get("monitor")) || monitors.find(monitor => monitor.primary)!
 
             const currentmonitor = monitors.find(monitor => monitor.id === config.get("monitor")) || monitors.find(monitor => monitor.primary)
             if (!currentmonitor) throw new Error(`Current monitor "id" ${config.get("monitor")} not found in "monitors" array`)
@@ -485,6 +485,21 @@ export const sanhelper: SANHelper = {
 
             themeselect.onchange = event => {
                 usertheme.set(parseInt((event.target as HTMLOptionElement).value.replace(/^theme/,"")),event)
+                sanhelper.updatetabs()
+                sanhelper.reloadelemselector()
+            }
+
+            return
+        }
+
+        if (elem.id === "platcustomtext") {
+            elem.textContent = sanhelper.type as NotifyType === "plat" ? (config.get("platcustomtext") || "") : null
+
+            elem.onchange = event => {
+                const target = event.target as HTMLInputElement
+
+                config.set("platcustomtext",target.value ?? "")
+
                 sanhelper.updatetabs()
                 sanhelper.reloadelemselector()
             }
@@ -1168,14 +1183,14 @@ export const sanhelper: SANHelper = {
 
         sanhelper.loadadditionaltooltips(menutype)
     },
-    sethelpdialog: (span: HTMLSpanElement,langid: string) => span.onclick = async () => {
+    sethelpdialog: (span: HTMLSpanElement,langid: string,keys?: string[]) => span.onclick = async () => {
         const { dialog } = await import("./dialog")
 
         dialog.open({
-            title: await language.get(langid),
+            title: await language.get(langid,keys),
             type: "default",
             icon: sanhelper.setfilepath("icon","question.svg"),
-            sub: await language.get(`${langid}sub`)
+            sub: await language.get(`${langid}sub`,keys)
         })
 
         document.querySelector("dialog[default] .contentsubitem:first-child")!.setAttribute("nobefore","")

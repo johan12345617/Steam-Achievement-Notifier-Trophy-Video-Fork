@@ -61,36 +61,6 @@ export const translations = {
         resume: "Reia",
         new: "Nou...",
         nodata: "Fără Date",
-        findappid: "Găsește AppID",
-        findappidsub: [
-            `Fiecare joc Steam are un număr unic asociat - numit <span class="hl">AppID</span>. Puteți găsi AppID-ul asociat oricărui joc Steam verificând una dintre următoarele:`,
-            `În <span class="hl">clientul Steam</span>, faceți clic dreapta pe un joc din <span class="hl">Biblioteca</span> și selectați <i>Proprietăți</i> > <i>Actualizări</i> - AppID-ul va fi listat aici`,
-            `URL-ul paginii <span class="hl">magazinului</span> jocului - va fi numărul listat după <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Site-uri precum <span class="hl">SteamDB</span> - secțiunea de <span class="hl">Informații despre App</span> va lista AppID-ul pentru fiecare joc`
-        ],
-        noexe: "Fișierul EXE al jocului nu a fost găsit!",
-        noexesub: "Apasă aici pentru mai multe informații",
-        noexedialogsub: [
-            `Steam Achievement Notifier nu a reușit să localizeze automat fișierul executabil al acestui joc. Locația fișierului executabil al jocului este necesară pentru a putea „elibera” jocul după ce este închis`,
-            `Pentru a elibera manual jocul după ce este închis, <i>faceți clic dreapta</i> pe <span class="hl">pictograma din zona de notificare</span> > <span class="hl">Opțiuni</span> > <span class="hl">Eliberează jocul</span> sau utilizați <span class="hl">Comanda rapidă de eliberare a jocului</span>`,
-            `Alternativ, faceți clic pe butonul <span class="hl">Adaugă</span> de mai jos pentru a adăuga fișierul executabil asociat oricărei ferestre aflate în prezent în focus la <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>`,
-        ],
-        autorelease: "Eliberare automată a jocului",
-        autoreleasesub: [
-            `Dacă Steam afișează în continuare un joc ca <i>În joc</i> după ce fereastra jocului a fost închisă, încercați să adăugați o nouă intrare la <span class="hl">Jocuri cu eliberare automată</span>`,
-            `Pentru a face acest lucru pentru jocul curent, faceți clic pe butonul <span class="hl">Adaugă</span> de mai jos pentru a adăuga fișierul executabil asociat oricărei ferestre aflate în prezent în focus la <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Ce se întâmplă când fac clic pe butonul Adaugă?</u></span>`,
-        linkgamehelp: "Adaugă intrare prin focus",
-        linkgamehelpsub: [
-            `Făcând clic pe butonul <span class="hl">Adaugă</span>, va fi adăugată automat o nouă intrare la <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>, folosind informațiile din fereastra aflată în prezent în focus.`,
-            `După ce faceți clic pe butonul <span class="hl">Adaugă</span>, va începe un temporizator de 5 secunde`,
-            `Înainte ca temporizatorul să se termine, aduceți fereastra jocului în prim-plan`,
-            `Odată ce temporizatorul s-a încheiat, va fi adăugată o nouă intrare pentru <span class="hl">AppID</span>-ul curent la <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>, folosind fișierul executabil asociat ferestrei aflate în focus`,
-            `Încercările noi vor suprascrie intrările existente sau intrarea poate fi eliminată prin <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span> făcând clic pe butonul <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "Nu se poate adăuga fereastra",
-        addlinkfailedsub: `Faceți clic pe butonul <span class="hl">Adaugă</span> pentru a încerca din nou`,
         webhookunlockmsg: "$user a deblocat o realizare",
         webhookunlockmsgplat: "$user a deblocat toate realizările",
         webhookingame: "în $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Mulțumim că ai testat! 💜"
         ],
         betaghreleases: "Versiuni",
-        checkapplog: "Vă rugăm să verificați jurnalul aplicației pentru detalii."
+        checkapplog: "Vă rugăm să verificați jurnalul aplicației pentru detalii.",
+        workercrash: "Worker s-a blocat!",
+        workercrashsub: "Faceți clic aici pentru a reporni Worker și a încerca din nou monitorizarea jocului"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Jocuri",
             content: {
-                linkedgames: "Jocuri cu eliberare automată",
+                linkedgames: "Jocuri asociate",
+                autoreleasegames: "Jocuri cu eliberare automată",
                 themeswitch: "Comutare automată a temelor",
                 exclusionlist: "Listă de Excludere",
                 inclusionlist: "Listă de Incluziune",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulatori",
                 rauser: "Nume de utilizator",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Așteptând evenimentul jocului",
                 start: "Pornirea jocului",
                 stop: "Oprirea jocului",
-                achievement: "Realizare deblocată"
+                achievement: "Realizare deblocată",
+                raui: "Folosește interfața de afișare a jocului"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Scară",
                 customtext: "Text Personalizat",
                 usegametitle: "Utilizare Titlu Joc",
-                customfont: "Font Personalizat"
+                customfont: "Font Personalizat",
+                platcustomtext: "Text personalizat 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Afișare procentul de deblocare al realizării, în locul valorii XP/S",
         displaytime: "Setați numărul de secunde în care va fi afișată notificarea",
         scale: "Măriți sau micșorați dimensiunea notificării",
-        customtext: "Setați un mesaj personalizat care va fi afișat în notificare",
+        customtext: `Setați un mesaj personalizat care va fi afișat în notificare<br><br><span class="ttdesc">Această opțiune va fi ascunsă atunci când Customiser > Presetare > Elementele notificării > Mesaj de deblocare este dezactivat</span>`,
         usegametitle: "Afișați titlul jocului curent în notificare",
         customfont: "Încărcați o fontă personalizată care va fi utilizată în notificare",
         soundmode: "Selectați fie un singur fișier audio, fie un fișier audio selectat aleatoriu dintr-un folder care conține mai multe fișiere audio, atunci când apare o notificare",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Locația unde vor fi salvate imaginile de notificare generate de această opțiune",
         ssenabled: "Activează sau dezactivează generarea de media pentru acest tip",
         checkforupdates: `Verificați dacă a fost lansată o nouă versiune a aplicației pe GitHub. Dacă este disponibilă o actualizare, aceasta va fi descărcată și instalată automat odată ce a fost confirmată prin fereastra de dialog <span class="hl">Actualizare disponibilă</span>`,
-        linkedgames: `Ocolirea <span class="hl">urmaririi automate a proceselor</span> pentru anumite jocuri Steam<br><br><span class="ttdesc">Această opțiune ar trebui utilizată doar în scenarii foarte specifice. Utilizatorii nu ar trebui să aibă nevoie să folosească această opțiune în circumstanțe normale!</span>`,
+        linkedgames: `Ocolește <span class="hl">SANWatcher</span> pentru anumite jocuri Steam<br><br><span class="ttdesc">Această opțiune ar trebui utilizată doar în situații foarte specifice. În mod normal, utilizatorii nu ar trebui să aibă nevoie să folosească această opțiune!</span>`,
+        autoreleasegames: `Ocolește <span class="hl">monitorizarea automată a proceselor</span> pentru anumite jocuri Steam<br><br><span class="ttdesc">Această opțiune ar trebui utilizată doar în situații foarte specifice. În mod normal, utilizatorii nu ar trebui să aibă nevoie să folosească această opțiune!</span>`,
         exclusionlist: `Prevenirea urmăririi realizărilor în anumite jocuri Steam de către aplicație<br><br><span class="ttdesc">Această opțiune ar trebui utilizată doar în scenarii foarte specifice. Utilizatorii nu ar trebui să aibă nevoie să folosească această opțiune în circumstanțe normale!</span>`,
         inclusionlist: `Împiedică toate jocurile Steam să fie urmărite de aplicație, cu excepția celor specificate<br><br><span class="ttdesc">Această opțiune ar trebui utilizată doar în scenarii foarte specifice. Utilizatorii nu ar trebui să aibă nevoie să folosească această opțiune în condiții normale!</span>`,
         ovx: "Deplasați notificarea afișată în captura de ecran pe orizontală",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Setează culoarea folosită în embed-ul webhook când se deblochează o realizare $rare",
         webhookembedcolorplat: "Setează culoarea folosită în embed-ul webhook când se deblochează o realizare $plat",
         raemus: "Afișează notificări atunci când jocurile sunt detectate în emulatorii acceptați",
-        rauser: "Setează numele de utilizator Retro Achievements pentru a urmări realizările",
-        rakey: `Setează cheia Web API care va fi folosită pentru autentificare cu API-ul Retro Achievements<br><br><span class="ttdesc">O cheie Web API poate fi copiată sau regeneratoră prin conectarea la site-ul Retro Achievements și navigând la <span class="hl">Setări > Chei > Web API Key</span><br><br>🔒 Cheia furnizată va fi criptată înainte de a fi salvată local pe sistem (dacă sistemul de operare curent suportă criptarea)</span>`,
+        rauser: "Setează numele de utilizator RetroAchievements pentru a urmări realizările",
+        rakey: `Setează cheia Web API care va fi folosită pentru autentificare cu API-ul RetroAchievements<br><br><span class="ttdesc">O cheie Web API poate fi copiată sau regeneratoră prin conectarea la site-ul RetroAchievements și navigând la <span class="hl">Setări > Chei > Web API Key</span><br><br>🔒 Cheia furnizată va fi criptată înainte de a fi salvată local pe sistem (dacă sistemul de operare curent suportă criptarea)</span>`,
         rapercenttype: "Setează dacă vrei să afișezi procentele de realizare Hardcore sau Softcore în notificări",
-        retroarch: `Afișează notificările Retro Achievements pentru jocurile emulate prin RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Setări > Jurnalizare</span> trebuie configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Verbiajul jurnalizării</span>: <span class="hlgreen">LIGAT</span></li><li><span class="hllb">Nivelul de jurnalizare al interfeței</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Jurnalizează în fișier</span>: <span class="hlgreen">LIGAT</span></li><li><span class="hllb">Marca de timp pentru fișierele de log</span>: <span class="hlred">DEZLIGAT</span></li></ul></span>`,
-        dolphin: `Afișează notificările Retro Achievements pentru jocurile emulate prin Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Vizualizare > Afișează configurația logului</span> trebuie configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Verbiajul</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Ieșiri din jurnal</span> > <span class="hlgreen">Scrie în fișier</span></li><li><span class="hllb">Tipuri de log</span> > <span class="hlgreen">Realizări (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Afișează notificările Retro Achievements pentru jocurile emulate prin PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Unelte > Activare jurnalizare fișiere</span> trebuie să fie activat</span>`,
-        duckstation: `Afișează notificările Retro Achievements pentru jocurile emulate prin Duckstation<br><br><span class="ttdesc">❗ Fișierul <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> trebuie descărcat și mutat în <span class="hl">directorul de instalare al Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Setări > Realizări > RAIntegration (Doar pentru dezvoltatori)</span> trebuie să fie activat</span>`,
-        ppsspp: `Afișează notificările Retro Achievements pentru jocurile emulate prin PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> trebuie să fie activat și configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Afișează notificările RetroAchievements pentru jocurile emulate prin RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Setări > Jurnalizare</span> trebuie configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Verbiajul jurnalizării</span>: <span class="hlgreen">LIGAT</span></li><li><span class="hllb">Nivelul de jurnalizare al interfeței</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Jurnalizează în fișier</span>: <span class="hlgreen">LIGAT</span></li><li><span class="hllb">Marca de timp pentru fișierele de log</span>: <span class="hlred">DEZLIGAT</span></li></ul></span>`,
+        dolphin: `Afișează notificările RetroAchievements pentru jocurile emulate prin Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Vizualizare > Afișează configurația logului</span> trebuie configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Verbiajul</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Ieșiri din jurnal</span> > <span class="hlgreen">Scrie în fișier</span></li><li><span class="hllb">Tipuri de log</span> > <span class="hlgreen">Realizări (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Afișează notificările RetroAchievements pentru jocurile emulate prin PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Unelte > Activare jurnalizare fișiere</span> trebuie să fie activat</span>`,
+        duckstation: `Afișează notificările RetroAchievements pentru jocurile emulate prin Duckstation<br><br><span class="ttdesc">❗ Fișierul <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> trebuie descărcat și mutat în <span class="hl">directorul de instalare al Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Setări > Realizări > RAIntegration (Doar pentru dezvoltatori)</span> trebuie să fie activat</span>`,
+        ppsspp: `Afișează notificările RetroAchievements pentru jocurile emulate prin PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> trebuie să fie activat și configurat cu următoarele setări:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Setează calea către fișierul de log <span class="hl">"retroarch.log"</span> al RetroArch<br><br><span class="ttdesc">Cu setările implicite de instalare, <span class="hl">"retroarch.log"</span> este stocat în <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Setează calea către fișierul de log <span class="hl">"dolphin.log"</span> al Dolphin<br><br><span class="ttdesc">Cu setările implicite de instalare, <span class="hl">"dolphin.log"</span> este stocat în una dintre următoarele locații:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Setează calea către fișierul de log <span class="hl">"emulog.txt"</span> al PCSX2<br><br><span class="ttdesc">Cu setările implicite de instalare, <span class="hl">"emulog.txt"</span> este stocat în <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Dezactivează toate scurtăturile de la tastatură din aplicație<br><br><span class="ttdesc">Când este activat, <u>toate scurtăturile din aplicație nu vor mai funcționa</u>. Toate opțiunile legate de scurtăturile de la tastatură vor fi, de asemenea, ascunse</span>`,
         extwinnotify: "Comută vizibilitatea tuturor notificărilor pe ecran în timpul utilizării Stream Notifications",
         usesanwatcher: `Activează noul monitor de procese pentru jocuri al SAN<br><br><span class="ttdesc">Diferențele dintre noul SANWatcher și vechile metode de urmărire automată a proceselor sunt următoarele:<br><br><div class="wrapper sanwatcher"><span class="hl">ON</span><ul><li>Monitorizează activ evenimentele de pornire/închidere pentru orice proces stocat în directorul de instalare al jocului</li><li>Nu necesită cunoașterea fișierului executabil al jocului pentru a elibera jocul curent</li><li>Comportamentul lansatoarelor pre-joc poate varia, astfel că nu este garantată compatibilitatea completă cu toate jocurile Steam</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">OFF</span><ul><li>Scanează directorul de instalare al jocului pentru orice fișiere executabile aflate în execuție după lansarea jocului</li><li>Necesită cunoașterea fișierului executabil al jocului pentru a elibera jocul curent</li><li>Dacă procesul jocului nu poate fi determinat automat, utilizatorul trebuie să adauge manual o nouă intrare în <span class="hl">Jocuri cu eliberare automată</span> pentru ca jocurile să fie eliberate automat</li></ul></div>`,
-        releasewaittime: `Setați cât timp SANWatcher va aștepta ca noile procese de joc să fie inițializate înainte de a elibera jocul curent<br><br><span class="ttdesc">De exemplu, dacă jocul curent inițializează un lansator/fereastră de configurare înainte de a porni jocul propriu-zis, această setare determină numărul de secunde pe care SANWatcher îl va aștepta pentru ca fereastra jocului propriu-zis să apară după ce lansatorul/fereastra de configurare s-a închis<br><br>Dacă un nou proces de joc activ este detectat în acest interval de așteptare, eliberarea va fi anulată, iar noul proces activ va fi urmărit în schimb<br><br>💡 Numele jocului va <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">clipi</span> în caseta <span class="hl">Afișaj Joc</span> în timp ce jocul curent așteaptă să fie eliberat</span>`
+        releasewaittime: `Setați cât timp SANWatcher va aștepta ca noile procese de joc să fie inițializate înainte de a elibera jocul curent<br><br><span class="ttdesc">De exemplu, dacă jocul curent inițializează un lansator/fereastră de configurare înainte de a porni jocul propriu-zis, această setare determină numărul de secunde pe care SANWatcher îl va aștepta pentru ca fereastra jocului propriu-zis să apară după ce lansatorul/fereastra de configurare s-a închis<br><br>Dacă un nou proces de joc activ este detectat în acest interval de așteptare, eliberarea va fi anulată, iar noul proces activ va fi urmărit în schimb<br><br>💡 Numele jocului va <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">clipi</span> în caseta <span class="hl">Afișaj Joc</span> în timp ce jocul curent așteaptă să fie eliberat</span>`,
+        platcustomtext: `Setați un mesaj personalizat pentru finalizarea 100% a jocului care va fi afișat în notificare<br><br><span class="ttdesc">Această opțiune va fi ascunsă atunci când Customiser > Presetare > Elementele notificării > Descrierea realizării este dezactivată</span>`,
+        raui: "Afișează numele jocurilor RetroAchievements detectate în interfața de afișare a jocului/zona de notificare a sistemului"
     },
     update: {
         updateavailable: "Actualizare disponibilă",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "Calea către Executabil",
+            exepath: "Calea executabilului",
+            linkedgame: "Asociază joc",
+            autoreleasegame: "Eliberare automată joc",
+            linkedgamessub: [
+                `Suprascrie toate procesele jocurilor aflate în execuție monitorizate automat de <span class="hl">SANWatcher</span> și verifică în schimb doar dacă <span class="hl">executabilul jocului</span> selectat este activ`,
+                `Asociază <span class="hl">AppID</span>-ul oricărui joc cu un <span class="hl">executabil al jocului</span> țintă sau <span class="hl">elimină</span> o asociere existentă`
+            ],
+            autoreleasegamessub: [
+                `Dacă Steam continuă să afișeze un joc ca fiind <i>În desfășurare</i> după închiderea ferestrei jocului, încearcă să adaugi o nouă intrare în <span class="hl">$linkgame</span>`,
+                `Adaugă <span class="hl">AppID</span>-ul unui anumit joc împreună cu <span class="hl">executabilul jocului</span> corespunzător sau <span class="hl">elimină</span> o intrare existentă`,
+            ],
             managesub: [
-                `Dacă Steam afișează în continuare un joc ca <i>În joc</i> după ce fereastra jocului a fost închisă, încercați să adăugați o nouă intrare la <span class="hl">Jocuri cu eliberare automată</span>`,
-                `Adăugați <span class="hl">AppID</span>-ul unui joc specific împreună cu <span class="hl">fișierul executabil al jocului</span> așteptat sau <span class="hl">eliminați</span> o intrare existentă`,
-                `Intrările noi pot fi adăugate și făcând <i>clic dreapta</i> pe <span class="hl">pictograma din zona de notificare</span> > <span class="hl">Eliberare automată a jocului</span> odată ce un joc a fost detectat`,
+                `După ce un joc a fost detectat, poți adăuga noi intrări și prin <span class="hl">fereastra aflată în prim-plan</span>, făcând <i>clic dreapta</i> pe <span class="hl">pictograma din zona de notificare</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>Cum găsesc AppID-ul unui joc Steam?</u></span>`
             ],
             linknew: "Intrare nouă",
             linknewsub: [
-                `Adăugați <span class="hl">AppID</span>-ul unui joc nou împreună cu <span class="hl">fișierul executabil al jocului</span> așteptat`,
-                `Odată adăugate, intrările pot fi <span class="hl">eliminate</span> din meniul anterior <span class="hl">Jocuri cu eliberare automată</span>`
+                `Asociază <span class="hl">AppID</span>-ul unui joc nou cu un <span class="hl">executabil al jocului</span> țintă`,
+                `După adăugare, intrările pot fi <span class="hl">eliminate</span> din meniul anterior <span class="hl">$linkgame</span>`
             ],
             linkedit: "Editează intrarea",
             linkeditsub: [
-                `Editați <span class="hl">AppID</span>-ul unui joc existent împreună cu <span class="hl">fișierul executabil al jocului</span> așteptat`,
-                `Odată adăugate, intrările pot fi <span class="hl">eliminate</span> din meniul anterior <span class="hl">Jocuri cu eliberare automată</span>`
+                `Editează o asociere existentă între <span class="hl">AppID</span>-ul unui joc și <span class="hl">executabilul jocului</span> țintă`,
+                `După adăugare, intrările pot fi <span class="hl">eliminate</span> din meniul anterior <span class="hl">$linkgame</span>`
             ],
-            link: "Adaugă"
+            link: "Adaugă",
+            findappid: "Găsește Steam AppID",
+            findappidsub: [
+                `Fiecare joc Steam are un număr unic asociat, numit <span class="hl">AppID</span>. Poți găsi AppID-ul oricărui joc Steam folosind una dintre următoarele metode:`,
+                `În <span class="hl">clientul Steam</span>, fă <i>clic dreapta</i> pe un joc din <span class="hl">Bibliotecă</span> și selectează <i>Proprietăți</i> > <i>Actualizări</i> — AppID-ul va fi afișat aici`,
+                `<span class="hl">URL-ul</span> <span class="hl">paginii din Magazin</span> a jocului — numărul de după <span class="hl">app/</span> reprezintă AppID-ul: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Site-uri precum <span class="hl">SteamDB</span> — secțiunea <span class="hl">App Info</span> afișează AppID-ul fiecărui joc`
+            ],
+            noexe: "Executabilul jocului nu a fost găsit!",
+            noexesub: "Faceți clic aici pentru mai multe informații",
+            noexedialogsub: [
+                `Steam Achievement Notifier nu a putut localiza automat fișierul executabil al acestui joc. Locația executabilului jocului este necesară pentru a putea „elibera” jocul după închidere`,
+                `Pentru a elibera manual jocul după închidere, fă <i>clic dreapta</i> pe <span class="hl">pictograma din zona de notificare</span> > <span class="hl">Opțiuni</span> > <span class="hl">Eliberează jocul</span> sau folosește <span class="hl">scurtătura Eliberează jocul</span>`,
+                `Alternativ, fă clic pe butonul <span class="hl">Adaugă</span> de mai jos pentru a adăuga fișierul executabil asociat ferestrei aflate în prim-plan în <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>`,
+            ],
+            linkedgamefocussub: `Pentru a suprascrie toate procesele jocurilor aflate în execuție monitorizate automat de <span class="hl">SANWatcher</span>, adaugă o nouă intrare în <span class="hl">Jocuri asociate</span>`,
+            autoreleasegamefocussub: `Dacă Steam continuă să afișeze un joc ca fiind <i>În desfășurare</i> după închiderea ferestrei jocului, încearcă să adaugi o nouă intrare în <span class="hl">Jocuri cu eliberare automată</span>`,
+            focussub: `Pentru a face acest lucru pentru jocul curent, fă clic pe butonul <span class="hl">Adaugă</span> de mai jos pentru a adăuga fișierul executabil asociat ferestrei aflate în prim-plan în <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Ce se întâmplă când fac clic pe butonul Adaugă?</u></span>`,
+            linkgamehelp: "Asociere prin fereastra activă",
+            linkgamehelpsub: [
+                `Făcând clic pe butonul <span class="hl">Adaugă</span>, va fi adăugată automat o nouă intrare în <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>, folosind informațiile din fereastra aflată în prim-plan.`,
+                `După ce faci clic pe butonul <span class="hl">Adaugă</span>, va începe un cronometru de 5 secunde`,
+                `Înainte ca timpul să expire, adu în prim-plan fereastra jocului`,
+                `După expirarea timpului, va fi adăugată o nouă intrare pentru <span class="hl">AppID</span>-ul curent în <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span>, folosind fișierul executabil asociat ferestrei aflate în prim-plan`,
+                `Noile încercări vor suprascrie intrările existente sau intrarea poate fi eliminată din <span class="hl">Setări</span> > <span class="hl">Jocuri</span> > <span class="hl">Jocuri cu eliberare automată</span> făcând clic pe butonul <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Nu s-a putut adăuga fereastra",
+            addlinkfailedsub: `Faceți clic pe butonul <span class="hl">Adaugă</span> pentru a încerca din nou`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Adaugă <span class="hl">AppID</span> al oricărui joc pentru a comuta automat <span class="hl">Temele</span> când este detectat`,
-                `Orice <span class="hl">Temă</span> salvată poate fi selectată pentru fiecare tip de notificare, împreună cu monitorul dorit de utilizat ca <span class="hl">Sursă de Captură de Ecran</span>`,
-                `<span class="hl" id="appidhelp"><u>Cum găsesc AppID-ul unui joc Steam?</u></span>`
+                `Adăugați <span class="hl">AppID</span>/<span class="hl">GameID</span> al oricărui joc pentru a comuta automat <span class="hl">Temele</span> când este detectat`,
+                `Orice <span class="hl">Temă</span> salvată poate fi selectată pentru fiecare tip de notificare, împreună cu monitorul dorit folosit ca <span class="hl">Sursă de captură de ecran</span>`,
+                `<span class="hl help" id="appidhelp"><u>Cum găsesc AppID-ul unui joc Steam?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Cum găsesc GameID-ul unui joc RetroAchievements?</u></span>`
             ],
-            themeswitchnew: "Nouă comutare automată",
+            themeswitchnew: "Comutare automată nouă",
             themeswitchnewsub: [
-                `Introdu <span class="hl">AppID</span> al jocului, împreună cu monitorul dorit de utilizat ca <span class="hl">Sursă de Captură de Ecran</span>`,
-                `Selectează care <span class="hl">Temă</span> să comute pentru fiecare tip de notificare atunci când <span class="hl">AppID</span> al acestui joc este detectat`
+                `Introduceți <span class="hl">AppID</span>/<span class="hl">GameID</span> al jocului, împreună cu monitorul dorit folosit ca <span class="hl">Sursă de captură de ecran</span>`,
+                `Mai multe <span class="hl">AppID-uri</span>/<span class="hl">GameID-uri</span> pot fi introduse simultan dacă sunt separate prin virgulă (<code>,</code>) sau punct și virgulă (<code>;</code>)`,
+                `Selectați la ce <span class="hl">Temă</span> să se comute pentru fiecare tip de notificare atunci când este detectat <span class="hl">AppID</span>/<span class="hl">GameID</span> al acestui joc`
             ],
-            themeswitchedit: "Editează comutarea automată",
+            themeswitchedit: "Editare comutare automată",
             themeswitcheditsub: [
-                `Editează monitorul dorit pentru a fi folosit ca <span class="hl">Sursa capturilor de ecran</span> pentru <span class="hl">AppID</span>-ul acestui joc`,
-                `Schimbă tema la care se comută pentru fiecare tip de notificare când este detectat <span class="hl">AppID</span>-ul acestui joc`
+                `Editați monitorul dorit folosit ca <span class="hl">Sursă de captură de ecran</span> pentru <span class="hl">AppID</span>/<span class="hl">GameID</span> al acestui joc`,
+                `Schimbați la ce <span class="hl">Temă</span> să se comute pentru fiecare tip de notificare atunci când este detectat <span class="hl">AppID</span>/<span class="hl">GameID</span> al acestui joc`
             ],
             themes: "Teme",
-            src: "Sursă de Captură de Ecran",
-            themedeleted: "Tema șters"
+            src: "Sursă de captură de ecran",
+            themedeleted: "Temă ștearsă",
+            rafindgameid: "Găsește RA GameID",
+            rafindgameidsub: [
+                `Fiecare joc RetroAchievements are un număr unic asociat numit <span class="hl">GameID</span>. Puteți găsi GameID-ul oricărui joc RetroAchievements verificând:`,
+                `URL-ul <span class="hl">paginii jocului</span> de pe site-ul RetroAchievements — este numărul după <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

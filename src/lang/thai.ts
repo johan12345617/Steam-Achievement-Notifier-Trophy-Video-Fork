@@ -61,36 +61,6 @@ export const translations = {
         resume: "ดำเนินการต่อ",
         new: "ใหม่...",
         nodata: "ไม่มีข้อมูล",
-        findappid: "ค้นหา AppID",
-        findappidsub: [
-            `ทุกเกมของ Steam มีหมายเลขที่ไม่ซ้ำกันที่เกี่ยวข้อง - เรียกว่า <span class="hl">AppID</span> คุณสามารถค้นหา AppID ที่เกี่ยวข้องกับเกม Steam ใด ๆ ได้โดยตรวจสอบหนึ่งในวิธีต่อไปนี้:`,
-            `ใน <span class="hl">ไคลเอนต์ Steam</span> คลิกขวาที่เกมใน <span class="hl">คลัง</span> ของคุณและเลือก <i>คุณสมบัติ</i> > <i>อัพเดท</i> - AppID จะถูกแสดงที่นี่`,
-            `ที่ <span class="hl">URL</span> ของ <span class="hl">หน้าร้านของเกม</span> - จะเป็นตัวเลขที่ระบุหลังจาก <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `เว็บไซต์เช่น <span class="hl">SteamDB</span> - ส่วนข้อมูลเกี่ยวกับ <span class="hl">App</span> จะระบุ AppID สำหรับแต่ละเกม`
-        ],
-        noexe: "ไม่พบไฟล์ EXE ของเกม!",
-        noexesub: "คลิกที่นี่เพื่อข้อมูลเพิ่มเติม",
-        noexedialogsub: [
-            `Steam Achievement Notifier ไม่สามารถค้นหาไฟล์ปฏิบัติการของเกมนี้โดยอัตโนมัติได้ จำเป็นต้องระบุตำแหน่งของไฟล์ปฏิบัติการของเกมเพื่อให้สามารถ "ปล่อย" เกมได้หลังจากปิดเกมแล้ว`,
-            `หากต้องการปล่อยเกมด้วยตนเองหลังจากปิดเกมแล้ว ให้ <i>คลิกขวา</i> ที่ <span class="hl">ไอคอน System Tray</span> > <span class="hl">ตัวเลือก</span> > <span class="hl">ปล่อยเกม</span> หรือใช้ <span class="hl">ทางลัดการปล่อยเกม</span>`,
-            `หรืออีกทางหนึ่ง ให้คลิกปุ่ม <span class="hl">เพิ่ม</span> ด้านล่างเพื่อเพิ่มไฟล์ปฏิบัติการที่เชื่อมโยงกับหน้าต่างที่กำลังโฟกัสไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span>`,
-        ],
-        autorelease: "ปล่อยเกมอัตโนมัติ",
-        autoreleasesub: [
-            `หาก Steam ยังคงแสดงเกมว่า <i>กำลังเล่น</i> หลังจากที่หน้าต่างเกมถูกปิดแล้ว ให้ลองเพิ่มรายการใหม่ใน <span class="hl">เกมปล่อยอัตโนมัติ</span>`,
-            `หากต้องการทำสิ่งนี้กับเกมปัจจุบัน ให้คลิกปุ่ม <span class="hl">เพิ่ม</span> ด้านล่างเพื่อเพิ่มไฟล์ปฏิบัติการที่เชื่อมโยงกับหน้าต่างที่กำลังโฟกัสไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>จะเกิดอะไรขึ้นเมื่อฉันคลิกปุ่ม เพิ่ม?</u></span>`,
-        linkgamehelp: "เพิ่มรายการผ่านโฟกัส",
-        linkgamehelpsub: [
-            `การคลิกปุ่ม <span class="hl">เพิ่ม</span> จะเพิ่มรายการใหม่ไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยอัตโนมัติ โดยใช้ข้อมูลจากหน้าต่างที่กำลังโฟกัสอยู่`,
-            `หลังจากคลิกปุ่ม <span class="hl">เพิ่ม</span> จะเริ่มนับเวลาถอยหลัง 5 วินาที`,
-            `ก่อนที่ตัวจับเวลาจะสิ้นสุด ให้โฟกัสไปที่หน้าต่างเกม`,
-            `เมื่อการนับเวลาสิ้นสุด ระบบจะเพิ่มรายการใหม่สำหรับ <span class="hl">AppID</span> ปัจจุบันไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยใช้ไฟล์ปฏิบัติการที่เชื่อมโยงกับหน้าต่างที่กำลังโฟกัสอยู่`,
-            `ความพยายามใหม่จะเขียนทับรายการที่มีอยู่ หรือสามารถลบรายการได้ผ่าน <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยคลิกปุ่ม <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "ไม่สามารถเพิ่มหน้าต่างได้",
-        addlinkfailedsub: `คลิกปุ่ม <span class="hl">เพิ่ม</span> เพื่อลองอีกครั้ง`,
         webhookunlockmsg: "$user ได้ปลดล็อกความสำเร็จ",
         webhookunlockmsgplat: "$user ปลดล็อกความสำเร็จทั้งหมด",
         webhookingame: "ใน $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "ขอบคุณที่ทดสอบ! 💜"
         ],
         betaghreleases: "การปล่อย",
-        checkapplog: "กรุณาตรวจสอบบันทึกของแอปเพื่อดูรายละเอียด"
+        checkapplog: "กรุณาตรวจสอบบันทึกของแอปเพื่อดูรายละเอียด",
+        workercrash: "Worker ล้มเหลว!",
+        workercrashsub: "คลิกที่นี่เพื่อเริ่ม Worker ใหม่และลองติดตามเกมอีกครั้ง"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "เกม",
             content: {
-                linkedgames: "เกมปล่อยอัตโนมัติ",
+                linkedgames: "เกมที่เชื่อมโยง",
+                autoreleasegames: "เกมปล่อยอัตโนมัติ",
                 themeswitch: "เปลี่ยนธีมอัตโนมัติ",
                 exclusionlist: "รายการยกเว้น",
                 inclusionlist: "รายชื่อที่รวมไว้",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "อีมูเลเตอร์",
                 rauser: "ชื่อผู้ใช้",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "รอเหตุการณ์ในเกม",
                 start: "เริ่มเกม",
                 stop: "หยุดเกม",
-                achievement: "ปลดล็อกความสำเร็จ"
+                achievement: "ปลดล็อกความสำเร็จ",
+                raui: "ใช้ UI การแสดงผลเกม"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "ขนาด",
                 customtext: "ข้อความที่กำหนดเอง",
                 usegametitle: "ใช้ชื่อเกม",
-                customfont: "แบบอักษรที่กำหนดเอง"
+                customfont: "แบบอักษรที่กำหนดเอง",
+                platcustomtext: "ข้อความกำหนดเอง 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "แสดงเปอร์เซ็นต์การปลดล็อกของความสำเร็จแทนค่า XP/S",
         displaytime: "ตั้งค่าจำนวนวินาทีที่การแจ้งเตือนจะแสดง",
         scale: "เพิ่มหรือลดขนาดของการแจ้งเตือน",
-        customtext: "ตั้งค่าข้อความที่กำหนดเองที่จะแสดงในการแจ้งเตือน",
+        customtext: `ตั้งค่าข้อความกำหนดเองที่จะแสดงในการแจ้งเตือน<br><br><span class="ttdesc">ตัวเลือกนี้จะถูกซ่อนเมื่อ Customiser > ค่าเริ่มต้น > องค์ประกอบการแจ้งเตือน > ข้อความปลดล็อก ถูกปิดใช้งาน</span>`,
         usegametitle: "แสดงชื่อเกมปัจจุบันในการแจ้งเตือน",
         customfont: "โหลดฟอนต์ที่กำหนดเองที่จะใช้ในการแจ้งเตือน",
         soundmode: "เลือกไฟล์เสียงเดียวหรือเลือกไฟล์เสียงแบบสุ่มจากโฟลเดอร์ที่มีไฟล์เสียงหลายไฟล์เมื่อเกิดการแจ้งเตือน",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "สถานที่ที่รูปภาพการแจ้งเตือนที่สร้างขึ้นโดยตัวเลือกนี้จะถูกบันทึก",
         ssenabled: "เปิดหรือปิดการสร้างสื่อสำหรับประเภทนี้",
         checkforupdates: `ตรวจสอบว่าได้มีการปล่อยเวอร์ชันใหม่ของแอปบน GitHub หรือไม่ หากมีการอัปเดตให้ดาวน์โหลดและติดตั้งโดยอัตโนมัติเมื่อได้รับการยืนยันผ่านกล่องโต้ตอบ <span class="hl">อัปเดตที่มีอยู่</span>`,
-        linkedgames: `หลีกเลี่ยง <span class="hl">การติดตามกระบวนการอัตโนมัติ</span> สำหรับเกม Steam ที่เฉพาะเจาะจง<br><br><span class="ttdesc">ตัวเลือกนี้ควรใช้เฉพาะในสถานการณ์ที่เฉพาะเจาะจงมากๆ เราไม่ควรจะต้องใช้ตัวเลือกนี้ในสถานการณ์ปกติ!</span>`,
+        linkedgames: `ข้าม <span class="hl">SANWatcher</span> สำหรับเกม Steam ที่ระบุ<br><br><span class="ttdesc">ตัวเลือกนี้ควรใช้เฉพาะในกรณีพิเศษเท่านั้น โดยปกติแล้วผู้ใช้ไม่จำเป็นต้องใช้ตัวเลือกนี้!</span>`,
+        autoreleasegames: `ข้าม<span class="hl">การติดตามกระบวนการอัตโนมัติ</span>สำหรับเกม Steam ที่ระบุ<br><br><span class="ttdesc">ตัวเลือกนี้ควรใช้เฉพาะในกรณีพิเศษเท่านั้น โดยปกติแล้วผู้ใช้ไม่จำเป็นต้องใช้ตัวเลือกนี้!</span>`,
         exclusionlist: `ป้องกันไม่ให้แอปติดตามความสำเร็จในเกม Steam ที่ระบุไว้<br><br><span class="ttdesc">ตัวเลือกนี้ควรใช้เฉพาะในสถานการณ์ที่เฉพาะเจาะจงมากๆ เราไม่ควรจะต้องใช้ตัวเลือกนี้ในสถานการณ์ปกติ!</span>`,
         inclusionlist: `ป้องกันไม่ให้เกม Steam ทั้งหมดถูกติดตามโดยแอป เว้นแต่จะระบุไว้<br><br><span class="ttdesc">ตัวเลือกนี้ควรใช้เฉพาะในกรณีเฉพาะเท่านั้น ผู้ใช้ทั่วไปไม่จำเป็นต้องใช้ตัวเลือกนี้ในสถานการณ์ปกติ!</span>`,
         ovx: "เลื่อนการแจ้งเตือนที่แสดงในภาพหน้าจอตามแนวนอน",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "ตั้งค่าสีที่ใช้ใน webhook embed เมื่อปลดล็อกความสำเร็จ $rare",
         webhookembedcolorplat: "ตั้งค่าสีที่ใช้ใน webhook embed เมื่อปลดล็อกความสำเร็จ $plat",
         raemus: "แสดงการแจ้งเตือนเมื่อเกมถูกตรวจจับในอีมูเลเตอร์ที่รองรับ",
-        rauser: "ตั้งค่าชื่อผู้ใช้ Retro Achievements เพื่อการติดตามความสำเร็จ",
-        rakey: `ตั้งค่า Web API Key ที่จะใช้ในการยืนยันตัวตนกับ API ของ Retro Achievements<br><br><span class="ttdesc">Web API Key สามารถคัดลอกหรือสร้างใหม่ได้โดยการเข้าสู่ระบบเว็บไซต์ของ Retro Achievements และไปที่ <span class="hl">การตั้งค่า > คีย์ > Web API Key</span><br><br>🔒 คีย์ที่ให้มาจะถูกเข้ารหัสก่อนที่จะถูกจัดเก็บในระบบท้องถิ่น (หากระบบปฏิบัติการปัจจุบันรองรับการเข้ารหัส)</span>`,
+        rauser: "ตั้งค่าชื่อผู้ใช้ RetroAchievements เพื่อการติดตามความสำเร็จ",
+        rakey: `ตั้งค่า Web API Key ที่จะใช้ในการยืนยันตัวตนกับ API ของ RetroAchievements<br><br><span class="ttdesc">Web API Key สามารถคัดลอกหรือสร้างใหม่ได้โดยการเข้าสู่ระบบเว็บไซต์ของ RetroAchievements และไปที่ <span class="hl">การตั้งค่า > คีย์ > Web API Key</span><br><br>🔒 คีย์ที่ให้มาจะถูกเข้ารหัสก่อนที่จะถูกจัดเก็บในระบบท้องถิ่น (หากระบบปฏิบัติการปัจจุบันรองรับการเข้ารหัส)</span>`,
         rapercenttype: "ตั้งค่าการแสดงเปอร์เซ็นต์การปลดล็อกความสำเร็จแบบ Hardcore หรือ Softcore ในการแจ้งเตือน",
-        retroarch: `แสดงการแจ้งเตือน Retro Achievements สำหรับเกมที่จำลองผ่าน RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > การตั้งค่า > การบันทึก</span> ต้องตั้งค่าด้วยการตั้งค่าต่อไปนี้：<br><br><ul><li><span class="hllb">ความละเอียดของการบันทึก</span>: <span class="hlgreen">เปิดใช้งาน</span></li><li><span class="hllb">ระดับการบันทึกของหน้าต่าง</span>: <span class="hlgreen">1 (ข้อมูล)</span></li><li><span class="hllb">บันทึกไปยังไฟล์</span>: <span class="hlgreen">เปิดใช้งาน</span></li><li><span class="hllb">เพิ่มเวลาในไฟล์บันทึก</span>: <span class="hlred">ปิด</span></li></ul></span>`,
-        dolphin: `แสดงการแจ้งเตือน Retro Achievements สำหรับเกมที่จำลองผ่าน Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > มุมมอง > แสดงการตั้งค่าบันทึก</span> ต้องตั้งค่าด้วยการตั้งค่าต่อไปนี้：<br><br><ul><li><span class="hllb">ความละเอียด</span>: <span class="hlgreen">ข้อมูล</span></li><li><span class="hllb">ผลลัพธ์ของบันทึก</span> > <span class="hlgreen">เขียนไปยังไฟล์</span></li><li><span class="hllb">ประเภทบันทึก</span> > <span class="hlgreen">ความสำเร็จ (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `แสดงการแจ้งเตือน Retro Achievements สำหรับเกมที่จำลองโดย PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > เครื่องมือ > เปิดใช้งานการบันทึกไฟล์</span> ต้องเปิดใช้งาน</span>`,
-        duckstation: `แสดงการแจ้งเตือน Retro Achievements สำหรับเกมที่จำลองผ่าน Duckstation<br><br><span class="ttdesc">❗ ไฟล์ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> จะต้องดาวน์โหลดและย้ายไปยัง <span class="hl">ไดเรกทอรีการติดตั้งของ Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > การตั้งค่า > ความสำเร็จ > RAIntegration (สำหรับนักพัฒนาเท่านั้น)</span> ต้องเปิดใช้งาน</span>`,
-        ppsspp: `แสดงการแจ้งเตือน Retro Achievements สำหรับเกมที่จำลองผ่าน PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> ต้องเปิดใช้งานและกำหนดค่าด้วยการตั้งค่าดังต่อไปนี้:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `แสดงการแจ้งเตือน RetroAchievements สำหรับเกมที่จำลองผ่าน RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > การตั้งค่า > การบันทึก</span> ต้องตั้งค่าด้วยการตั้งค่าต่อไปนี้：<br><br><ul><li><span class="hllb">ความละเอียดของการบันทึก</span>: <span class="hlgreen">เปิดใช้งาน</span></li><li><span class="hllb">ระดับการบันทึกของหน้าต่าง</span>: <span class="hlgreen">1 (ข้อมูล)</span></li><li><span class="hllb">บันทึกไปยังไฟล์</span>: <span class="hlgreen">เปิดใช้งาน</span></li><li><span class="hllb">เพิ่มเวลาในไฟล์บันทึก</span>: <span class="hlred">ปิด</span></li></ul></span>`,
+        dolphin: `แสดงการแจ้งเตือน RetroAchievements สำหรับเกมที่จำลองผ่าน Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > มุมมอง > แสดงการตั้งค่าบันทึก</span> ต้องตั้งค่าด้วยการตั้งค่าต่อไปนี้：<br><br><ul><li><span class="hllb">ความละเอียด</span>: <span class="hlgreen">ข้อมูล</span></li><li><span class="hllb">ผลลัพธ์ของบันทึก</span> > <span class="hlgreen">เขียนไปยังไฟล์</span></li><li><span class="hllb">ประเภทบันทึก</span> > <span class="hlgreen">ความสำเร็จ (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `แสดงการแจ้งเตือน RetroAchievements สำหรับเกมที่จำลองโดย PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > เครื่องมือ > เปิดใช้งานการบันทึกไฟล์</span> ต้องเปิดใช้งาน</span>`,
+        duckstation: `แสดงการแจ้งเตือน RetroAchievements สำหรับเกมที่จำลองผ่าน Duckstation<br><br><span class="ttdesc">❗ ไฟล์ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> จะต้องดาวน์โหลดและย้ายไปยัง <span class="hl">ไดเรกทอรีการติดตั้งของ Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > การตั้งค่า > ความสำเร็จ > RAIntegration (สำหรับนักพัฒนาเท่านั้น)</span> ต้องเปิดใช้งาน</span>`,
+        ppsspp: `แสดงการแจ้งเตือน RetroAchievements สำหรับเกมที่จำลองผ่าน PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> ต้องเปิดใช้งานและกำหนดค่าด้วยการตั้งค่าดังต่อไปนี้:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `ตั้งค่าเส้นทางของไฟล์บันทึก <span class="hl">"retroarch.log"</span> ของ RetroArch<br><br><span class="ttdesc">เมื่อใช้การตั้งค่าการติดตั้งเริ่มต้น, <span class="hl">"retroarch.log"</span> จะถูกเก็บไว้ที่ <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `ตั้งค่าเส้นทางของไฟล์บันทึก <span class="hl">"dolphin.log"</span> ของ Dolphin<br><br><span class="ttdesc">เมื่อใช้การตั้งค่าการติดตั้งเริ่มต้น, <span class="hl">"dolphin.log"</span> จะถูกเก็บไว้ที่ตำแหน่งใดตำแหน่งหนึ่งดังนี้：<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `ตั้งค่าพาธไปยังไฟล์บันทึก <span class="hl">"emulog.txt"</span> ของ PCSX2<br><br><span class="ttdesc">ด้วยการตั้งค่าการติดตั้งเริ่มต้น, <span class="hl">"emulog.txt"</span> จะถูกเก็บไว้ที่ <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `ปิดใช้งานปุ่มลัดแป้นพิมพ์ทั้งหมดภายในแอป<br><br><span class="ttdesc">เมื่อเปิดใช้งาน <u>ปุ่มลัดทั้งหมดภายในแอปจะไม่สามารถใช้งานได้อีกต่อไป</u> ตัวเลือกทั้งหมดที่เกี่ยวข้องกับปุ่มลัดแป้นพิมพ์จะถูกซ่อนด้วย</span>`,
         extwinnotify: "สลับการมองเห็นของการแจ้งเตือนบนหน้าจอทั้งหมดขณะใช้ Stream Notifications",
         usesanwatcher: `เปิดใช้งานตัวเฝ้าติดตามโปรเซสเกมตัวใหม่ของ SAN<br><br><span class="ttdesc">ความแตกต่างระหว่าง SANWatcher ใหม่กับวิธีติดตามโปรเซสอัตโนมัติแบบเดิมมีดังนี้:<br><br><div class="wrapper sanwatcher"><span class="hl">เปิด</span><ul><li>ตรวจสอบเหตุการณ์การเริ่มต้นและการสิ้นสุดของทุกโปรเซสที่อยู่ภายในโฟลเดอร์ติดตั้งเกมอย่างต่อเนื่อง</li><li>ไม่จำเป็นต้องทราบไฟล์ปฏิบัติการของเกมเพื่อปล่อยเกมปัจจุบัน</li><li>พฤติกรรมของตัวเรียกใช้งานก่อนเข้าเกมอาจแตกต่างกัน จึงไม่สามารถรับประกันความเข้ากันได้อย่างสมบูรณ์กับเกม Steam ทุกเกม</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">ปิด</span><ul><li>สแกนโฟลเดอร์ติดตั้งเกมเพื่อค้นหาไฟล์ปฏิบัติการที่กำลังทำงานอยู่หลังจากเปิดเกม</li><li>จำเป็นต้องทราบไฟล์ปฏิบัติการของเกมเพื่อปล่อยเกมปัจจุบัน</li><li>หากไม่สามารถระบุโปรเซสของเกมได้โดยอัตโนมัติ ผู้ใช้จะต้องเพิ่มรายการใหม่ลงใน <span class="hl">เกมปล่อยอัตโนมัติ</span> ด้วยตนเอง เพื่อให้สามารถปล่อยเกมโดยอัตโนมัติได้</li></ul></div>`,
-        releasewaittime: `กำหนดระยะเวลาที่ SANWatcher จะรอให้กระบวนการของเกมใหม่เริ่มทำงานก่อนที่จะปล่อยเกมปัจจุบัน<br><br><span class="ttdesc">ตัวอย่างเช่น หากเกมปัจจุบันเปิดตัวเรียกใช้งาน/หน้าต่างการตั้งค่าก่อนเกมก่อนที่จะเปิดเกมจริง การตั้งค่านี้จะกำหนดจำนวนวินาทีที่ SANWatcher จะรอให้หน้าต่างของเกมจริงเปิดขึ้นหลังจากที่ตัวเรียกใช้งาน/หน้าต่างการตั้งค่าก่อนเกมปิดลง<br><br>หากตรวจพบกระบวนการเกมที่กำลังทำงานใหม่ภายในช่วงเวลารอนี้ การปล่อยเกมจะถูกยกเลิก และจะติดตามกระบวนการที่เพิ่งทำงานแทน<br><br>💡 ชื่อเกมจะ<span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">กะพริบ</span>ในกล่อง <span class="hl">การแสดงผลเกม</span> ขณะที่เกมปัจจุบันกำลังรอการปล่อย</span>`
+        releasewaittime: `กำหนดระยะเวลาที่ SANWatcher จะรอให้กระบวนการของเกมใหม่เริ่มทำงานก่อนที่จะปล่อยเกมปัจจุบัน<br><br><span class="ttdesc">ตัวอย่างเช่น หากเกมปัจจุบันเปิดตัวเรียกใช้งาน/หน้าต่างการตั้งค่าก่อนเกมก่อนที่จะเปิดเกมจริง การตั้งค่านี้จะกำหนดจำนวนวินาทีที่ SANWatcher จะรอให้หน้าต่างของเกมจริงเปิดขึ้นหลังจากที่ตัวเรียกใช้งาน/หน้าต่างการตั้งค่าก่อนเกมปิดลง<br><br>หากตรวจพบกระบวนการเกมที่กำลังทำงานใหม่ภายในช่วงเวลารอนี้ การปล่อยเกมจะถูกยกเลิก และจะติดตามกระบวนการที่เพิ่งทำงานแทน<br><br>💡 ชื่อเกมจะ<span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">กะพริบ</span>ในกล่อง <span class="hl">การแสดงผลเกม</span> ขณะที่เกมปัจจุบันกำลังรอการปล่อย</span>`,
+        platcustomtext: `ตั้งค่าข้อความกำหนดเองสำหรับการจบเกม 100% ที่จะแสดงในการแจ้งเตือน<br><br><span class="ttdesc">ตัวเลือกนี้จะถูกซ่อนเมื่อ Customiser > ค่าเริ่มต้น > องค์ประกอบการแจ้งเตือน > คำอธิบายความสำเร็จ ถูกปิดใช้งาน</span>`,
+        raui: "แสดงชื่อเกม RetroAchievements ที่ตรวจพบใน UI การแสดงผลเกม/ถาดระบบ"
     },
     update: {
         updateavailable: "มีการอัปเดตใหม่",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "เส้นทางของไฟล์เรียกใช้",
+            exepath: "เส้นทางไฟล์โปรแกรม",
+            linkedgame: "เชื่อมโยงเกม",
+            autoreleasegame: "ปล่อยเกมอัตโนมัติ",
+            linkedgamessub: [
+                `แทนที่กระบวนการเกมทั้งหมดที่กำลังทำงานซึ่งถูกติดตามอัตโนมัติโดย <span class="hl">SANWatcher</span> และตรวจสอบเฉพาะว่า<span class="hl">ไฟล์โปรแกรมของเกม</span>ที่เลือกกำลังทำงานอยู่หรือไม่`,
+                `เชื่อมโยง <span class="hl">AppID</span> ของเกมกับ<span class="hl">ไฟล์โปรแกรมของเกม</span>เป้าหมาย หรือ<span class="hl">ลบ</span>การเชื่อมโยงที่มีอยู่`
+            ],
+            autoreleasegamessub: [
+                `หาก Steam ยังแสดงว่าเกมอยู่ในสถานะ<i>กำลังเล่น</i>หลังจากปิดหน้าต่างเกมแล้ว ให้ลองเพิ่มรายการใหม่ใน <span class="hl">$linkgame</span>`,
+                `เพิ่ม <span class="hl">AppID</span> ของเกมพร้อมกับ<span class="hl">ไฟล์โปรแกรมของเกม</span>ที่คาดไว้ หรือ<span class="hl">ลบ</span>รายการที่มีอยู่`,
+            ],
             managesub: [
-                `หาก Steam ยังคงแสดงเกมว่า <i>กำลังเล่น</i> หลังจากที่หน้าต่างเกมถูกปิดแล้ว ให้ลองเพิ่มรายการใหม่ใน <span class="hl">เกมปล่อยอัตโนมัติ</span>`,
-                `เพิ่ม <span class="hl">AppID</span> ของเกมที่ระบุพร้อมกับ <span class="hl">ไฟล์ปฏิบัติการของเกม</span> ที่คาดไว้ หรือ <span class="hl">ลบ</span> รายการที่มีอยู่`,
-                `สามารถเพิ่มรายการใหม่ได้โดย <i>คลิกขวา</i> ที่ <span class="hl">ไอคอน System Tray</span> > <span class="hl">ปล่อยเกมอัตโนมัติ</span> เมื่อมีการตรวจพบเกมแล้ว`,
+                `หลังจากตรวจพบเกมแล้ว สามารถเพิ่มรายการใหม่ผ่าน<span class="hl">หน้าต่างที่กำลังโฟกัส</span>ได้ โดยการ<i>คลิกขวา</i>ที่<span class="hl">ไอคอนถาดระบบ</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>ฉันจะหา AppID ของเกม Steam ได้อย่างไร?</u></span>`
             ],
             linknew: "รายการใหม่",
             linknewsub: [
-                `เพิ่ม <span class="hl">AppID</span> ของเกมใหม่พร้อมกับ <span class="hl">ไฟล์ปฏิบัติการของเกม</span> ที่คาดไว้`,
-                `เมื่อเพิ่มแล้ว สามารถ <span class="hl">ลบ</span> รายการได้ผ่านเมนู <span class="hl">เกมปล่อยอัตโนมัติ</span> ก่อนหน้า`
+                `เชื่อมโยง <span class="hl">AppID</span> ของเกมใหม่กับ<span class="hl">ไฟล์โปรแกรมของเกม</span>เป้าหมาย`,
+                `หลังจากเพิ่มแล้ว สามารถ<span class="hl">ลบ</span>รายการได้ผ่านเมนู <span class="hl">$linkgame</span> ก่อนหน้า`
             ],
             linkedit: "แก้ไขรายการ",
             linkeditsub: [
-                `แก้ไข <span class="hl">AppID</span> ของเกมที่มีอยู่พร้อมกับ <span class="hl">ไฟล์ปฏิบัติการของเกม</span> ที่คาดไว้`,
-                `เมื่อเพิ่มแล้ว สามารถ <span class="hl">ลบ</span> รายการได้ผ่านเมนู <span class="hl">เกมปล่อยอัตโนมัติ</span> ก่อนหน้า`
+                `แก้ไขการเชื่อมโยงระหว่าง <span class="hl">AppID</span> ของเกมกับ<span class="hl">ไฟล์โปรแกรมของเกม</span>เป้าหมาย`,
+                `หลังจากเพิ่มแล้ว สามารถ<span class="hl">ลบ</span>รายการได้ผ่านเมนู <span class="hl">$linkgame</span> ก่อนหน้า`
             ],
-            link: "เพิ่ม"
+            link: "เพิ่ม",
+            findappid: "ค้นหา Steam AppID",
+            findappidsub: [
+                `เกม Steam ทุกเกมมีหมายเลขเฉพาะที่เรียกว่า <span class="hl">AppID</span> คุณสามารถหา AppID ของเกม Steam ได้จากวิธีต่อไปนี้:`,
+                `ใน <span class="hl">ไคลเอนต์ Steam</span> ให้<i>คลิกขวา</i>ที่เกมใน<span class="hl">คลังเกม</span> แล้วเลือก<i>คุณสมบัติ</i> > <i>อัปเดต</i> - จะมี AppID แสดงอยู่`,
+                `URL ของ<span class="hl">หน้าร้านค้า</span>เกม - จะเป็นตัวเลขหลัง <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `เว็บไซต์เช่น <span class="hl">SteamDB</span> - ในส่วน <span class="hl">App Info</span> จะแสดง AppID ของแต่ละเกม`
+            ],
+            noexe: "ไม่พบไฟล์ EXE ของเกม!",
+            noexesub: "คลิกที่นี่เพื่อดูข้อมูลเพิ่มเติม",
+            noexedialogsub: [
+                `Steam Achievement Notifier ไม่สามารถค้นหาไฟล์โปรแกรมของเกมนี้โดยอัตโนมัติ ตำแหน่งของไฟล์โปรแกรมจำเป็นสำหรับการ "ปล่อย" เกมหลังจากปิด`,
+                `หากต้องการปล่อยเกมด้วยตนเองหลังจากปิด ให้<i>คลิกขวา</i>ที่<span class="hl">ไอคอนถาดระบบ</span> > <span class="hl">ตัวเลือก</span> > <span class="hl">ปล่อยเกม</span> หรือใช้<span class="hl">ปุ่มลัดปล่อยเกม</span>`,
+                `อีกทางเลือกหนึ่ง ให้คลิกปุ่ม<span class="hl">เพิ่ม</span>ด้านล่างเพื่อเพิ่มไฟล์โปรแกรมของหน้าต่างที่กำลังโฟกัสไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span>`,
+            ],
+            linkedgamefocussub: `หากต้องการแทนที่กระบวนการเกมทั้งหมดที่ถูกติดตามอัตโนมัติโดย <span class="hl">SANWatcher</span> ให้เพิ่มรายการใหม่ใน<span class="hl">เกมที่เชื่อมโยง</span>`,
+            autoreleasegamefocussub: `หาก Steam ยังแสดงว่าเกมอยู่ในสถานะ<i>กำลังเล่น</i>หลังจากปิดหน้าต่างเกมแล้ว ให้ลองเพิ่มรายการใหม่ใน<span class="hl">เกมปล่อยอัตโนมัติ</span>`,
+            focussub: `หากต้องการทำสิ่งนี้สำหรับเกมปัจจุบัน ให้คลิกปุ่ม<span class="hl">เพิ่ม</span>ด้านล่างเพื่อเพิ่มไฟล์โปรแกรมของหน้าต่างที่กำลังโฟกัสไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>จะเกิดอะไรขึ้นเมื่อฉันคลิกปุ่มเพิ่ม?</u></span>`,
+            linkgamehelp: "เชื่อมโยงผ่านหน้าต่างที่โฟกัส",
+            linkgamehelpsub: [
+                `เมื่อคลิกปุ่ม<span class="hl">เพิ่ม</span> จะมีการเพิ่มรายการใหม่ไปยัง <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยใช้ข้อมูลจากหน้าต่างที่กำลังโฟกัสอยู่`,
+                `หลังจากคลิกปุ่ม<span class="hl">เพิ่ม</span> จะเริ่มนับถอยหลัง 5 วินาที`,
+                `ก่อนหมดเวลา ให้นำโฟกัสไปที่หน้าต่างเกม`,
+                `เมื่อหมดเวลา จะมีการเพิ่มรายการใหม่สำหรับ <span class="hl">AppID</span> ปัจจุบันใน <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยใช้ไฟล์โปรแกรมของหน้าต่างที่กำลังโฟกัส`,
+                `ความพยายามใหม่จะเขียนทับรายการเดิม หรือสามารถลบรายการได้ใน <span class="hl">การตั้งค่า</span> > <span class="hl">เกม</span> > <span class="hl">เกมปล่อยอัตโนมัติ</span> โดยคลิกปุ่ม <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "ไม่สามารถเพิ่มหน้าต่างได้",
+            addlinkfailedsub: `คลิกปุ่ม<span class="hl">เพิ่ม</span>เพื่อลองอีกครั้ง`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `เพิ่ม <span class="hl">AppID</span> ของเกมใด ๆ เพื่อเปลี่ยน <span class="hl">ธีม</span> โดยอัตโนมัติเมื่อถูกตรวจพบ`,
-                `สามารถเลือก <span class="hl">ธีม</span> ที่บันทึกไว้สำหรับแต่ละประเภทการแจ้งเตือน พร้อมกับจอแสดงผลที่ต้องการใช้เป็น <span class="hl">แหล่งภาพหน้าจอ</span>`,
-                `<span class="hl" id="appidhelp"><u>ฉันจะหาข้อมูล AppID ของเกม Steam ได้อย่างไร?</u></span>`
+                `เพิ่ม <span class="hl">AppID</span>/<span class="hl">GameID</span> ของเกมใดก็ได้ เพื่อสลับ <span class="hl">ธีม</span> อัตโนมัติเมื่อถูกตรวจพบ`,
+                `สามารถเลือก <span class="hl">ธีม</span> ที่บันทึกไว้สำหรับแต่ละประเภทการแจ้งเตือนได้ พร้อมเลือกจอที่ใช้เป็น <span class="hl">แหล่งภาพหน้าจอ</span>`,
+                `<span class="hl help" id="appidhelp"><u>จะหา AppID ของเกม Steam ได้อย่างไร?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>จะหา GameID ของเกม RetroAchievements ได้อย่างไร?</u></span>`
             ],
-            themeswitchnew: "การเปลี่ยนแปลงอัตโนมัติใหม่",
+            themeswitchnew: "การสลับอัตโนมัติใหม่",
             themeswitchnewsub: [
-                `ป้อน <span class="hl">AppID</span> ของเกม พร้อมกับจอแสดงผลที่ต้องการใช้เป็น <span class="hl">แหล่งภาพหน้าจอ</span>`,
-                `เลือก <span class="hl">ธีม</span> ที่จะเปลี่ยนไปยังสำหรับแต่ละประเภทการแจ้งเตือนเมื่อตรวจพบ <span class="hl">AppID</span> ของเกมนี้`
+                `ป้อน <span class="hl">AppID</span>/<span class="hl">GameID</span> ของเกม พร้อมเลือกจอที่ใช้เป็น <span class="hl">แหล่งภาพหน้าจอ</span>`,
+                `สามารถป้อน <span class="hl">AppID</span>/<span class="hl">GameID</span> หลายรายการได้ โดยคั่นด้วยเครื่องหมายจุลภาค (<code>,</code>) หรืออัฒภาค (<code>;</code>)`,
+                `เลือก <span class="hl">ธีม</span> ที่จะสลับไปสำหรับแต่ละประเภทการแจ้งเตือนเมื่อพบ <span class="hl">AppID</span>/<span class="hl">GameID</span> ของเกมนี้`
             ],
             themeswitchedit: "แก้ไขการสลับอัตโนมัติ",
             themeswitcheditsub: [
-                `แก้ไขจอภาพที่ต้องการใช้เป็น <span class="hl">แหล่งที่มาของภาพหน้าจอ</span> สำหรับ <span class="hl">AppID</span> ของเกมนี้`,
-                `เปลี่ยน <span class="hl">ธีม</span> ที่จะสลับไปสำหรับแต่ละประเภทการแจ้งเตือนเมื่อพบ <span class="hl">AppID</span> ของเกมนี้`
+                `แก้ไขจอที่ใช้เป็น <span class="hl">แหล่งภาพหน้าจอ</span> สำหรับ <span class="hl">AppID</span>/<span class="hl">GameID</span> ของเกมนี้`,
+                `เปลี่ยน <span class="hl">ธีม</span> ที่จะสลับไปสำหรับแต่ละประเภทการแจ้งเตือนเมื่อพบ <span class="hl">AppID</span>/<span class="hl">GameID</span> ของเกมนี้`
             ],
             themes: "ธีม",
             src: "แหล่งภาพหน้าจอ",
-            themedeleted: "ลบธีมแล้ว"
+            themedeleted: "ลบธีมแล้ว",
+            rafindgameid: "ค้นหา RA GameID",
+            rafindgameidsub: [
+                `เกม RetroAchievements แต่ละเกมจะมีหมายเลขเฉพาะเรียกว่า <span class="hl">GameID</span> คุณสามารถค้นหา GameID ของเกมใดก็ได้โดยตรวจสอบ:`,
+                `URL ของหน้า <span class="hl">เกม</span> บนเว็บไซต์ RetroAchievements — คือหมายเลขที่อยู่หลัง <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

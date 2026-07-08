@@ -61,36 +61,6 @@ export const translations = {
         resume: "Resume",
         new: "New...",
         nodata: "No Data",
-        findappid: "Find AppID",
-        findappidsub: [
-            `Each Steam game has a unique number associated with it - called an <span class="hl">AppID</span>. You can find any Steam game's associated AppID by checking one of the following:`,
-            `In the <span class="hl">Steam client</span>, <i>right-click</i> a game in your <span class="hl">Library</span> and select <i>Properties</i> > <i>Updates</i> - the AppID will be listed here`,
-            `The <span class="hl">URL</span> of the game's <span class="hl">Store page</span> - it will be the number listed after <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Websites such as <span class="hl">SteamDB</span> - the <span class="hl">App Info</span> section will list the AppID for each game`
-        ],
-        noexe: "Game EXE not found!",
-        noexesub: "Click here for more information",
-        noexedialogsub: [
-            `Steam Achievement Notifier was unable to locate the executable file for this game automatically. The location of the game's executable file is required in order to "release" the game once closed`,
-            `To manually release the game once closed, <i>right-click</i> the <span class="hl">System Tray icon</span> > <span class="hl">Options</span> > <span class="hl">Release Game</span>, or use the <span class="hl">Release Game Shortcut</span>`,
-            `Alternatively, click the <span class="hl">Add</span> button below to add any focused window's associated executable file to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>`,
-        ],
-        autorelease: "Auto-Release Game",
-        autoreleasesub: [
-            `If Steam still shows a game as <i>Playing</i> after the game window has closed, try adding a new entry to <span class="hl">Auto-Release Games</span>`,
-            `To do this for the current game, click the <span class="hl">Add</span> button below to add any focused window's associated executable file to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>What happens when I click the Add button?</u></span>`,
-        linkgamehelp: "Add Entry via Focus",
-        linkgamehelpsub: [
-            `Clicking the <span class="hl">Add</span> button will automatically add a new entry to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>, using information from the currently focused window.`,
-            `After clicking the <span class="hl">Add</span> button, a 5-second timer will begin`,
-            `Before the timer ends, focus the game window`,
-            `Once the timer has ended, a new entry for the current <span class="hl">AppID</span> will be added to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>, using the focused window's associated executable file`,
-            `New attempts will overwrite existing entries, or the entry can be removed via <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span> by clicking the <span id="linkhelpunlink"></span> button`
-        ],
-        addlinkfailed: "Unable to add window",
-        addlinkfailedsub: `Click the <span class="hl">Add</span> button to try again`,
         webhookunlockmsg: "$user unlocked an achievement",
         webhookunlockmsgplat: "$user unlocked all achievements",
         webhookingame: "in $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Thanks for testing! 💜"
         ],
         betaghreleases: "Releases",
-        checkapplog: "Please check the App Log for details."
+        checkapplog: "Please check the App Log for details.",
+        workercrash: "Worker has crashed!",
+        workercrashsub: "Click here to restart Worker and re-attempt game tracking"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Games",
             content: {
-                linkedgames: "Auto-Release Games",
+                linkedgames: "Linked Games",
+                autoreleasegames: "Auto-Release Games",
                 themeswitch: "Auto-Switch Themes",
                 exclusionlist: "Exclusion List",
                 inclusionlist: "Inclusion List",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulators",
                 rauser: "Username",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Waiting for game event",
                 start: "Starting game",
                 stop: "Stopping game",
-                achievement: "Achievement unlocked"
+                achievement: "Achievement unlocked",
+                raui: "Use Game Display UI"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Scale",
                 customtext: "Custom Text",
                 usegametitle: "Use Game Title",
-                customfont: "Custom Font"
+                customfont: "Custom Font",
+                platcustomtext: "Custom 100% Text"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Display the unlock percentage of the achievement, instead of the XP/S value",
         displaytime: "Set the number of seconds the notification will display",
         scale: "Increase or decrease the size of the notification",
-        customtext: "Set a custom message to be displayed within the notification",
+        customtext: `Set a custom message to be displayed within the notification<br><br><span class="ttdesc">This option will be hidden when Customiser > Preset > Notification Elements > Unlock Message is disabled</span>`,
         usegametitle: "Show the title of the current game within the notification",
         customfont: "Load a custom font to be used within the notification",
         soundmode: "Select either a single audio file, or a randomly selected audio file from within a folder containing multiple audio files, when a notification occurs",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "The location where notification images generated by this option will be saved",
         ssenabled: "Enable or disable generating media for this type",
         checkforupdates: `Check whether a new app version has been released on GitHub. If an update is available, it will be automatically downloaded and installed once confirmed via the <span class="hl">Update Available</span> dialog`,
-        linkedgames: `Bypass <span class="hl">automatic process tracking</span> for specific Steam games<br><br><span class="ttdesc">This option should only be used for very specific scenarios. Users should not need to use this option under normal circumstances!</span>`,
+        linkedgames: `Bypass <span class="hl">SANWatcher</span> for specific Steam games<br><br><span class="ttdesc">This option should only be used for very specific scenarios. Users should not need to use this option under normal circumstances!</span>`,
+        autoreleasegames: `Bypass <span class="hl">automatic process tracking</span> for specific Steam games<br><br><span class="ttdesc">This option should only be used for very specific scenarios. Users should not need to use this option under normal circumstances!</span>`,
         exclusionlist: `Prevent achievements in specific Steam games from being tracked by the app<br><br><span class="ttdesc">This option should only be used for very specific scenarios. Users should not need to use this option under normal circumstances!</span>`,
         inclusionlist: `Prevent all Steam games from being tracked by the app unless specified<br><br><span class="ttdesc">This option should only be used for very specific scenarios. Users should not need to use this option under normal circumstances!</span>`,
         ovx: "Offset the notification displayed in the screenshot horizontally",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Set the color used in the webhook embed when a $rare achievement is unlocked",
         webhookembedcolorplat: "Set the color used in the webhook embed when a $plat achievement is unlocked",
         raemus: "Display notifications when games are detected in supported emulators",
-        rauser: "Set the Retro Achievements username to track achievements for",
-        rakey: `Set the Web API Key to use for authentication to the Retro Achievements API<br><br><span class="ttdesc">A Web API Key can be copied or regenerated by logging into the Retro Achievements website and navigating to <span class="hl">Settings > Keys > Web API Key</span><br><br>🔒 The provided key will be encrypted before being stored locally on the system (if the current OS supports encryption)</span>`,
+        rauser: "Set the RetroAchievements username to track achievements for",
+        rakey: `Set the Web API Key to use for authentication to the RetroAchievements API<br><br><span class="ttdesc">A Web API Key can be copied or regenerated by logging into the RetroAchievements website and navigating to <span class="hl">Settings > Keys > Web API Key</span><br><br>🔒 The provided key will be encrypted before being stored locally on the system (if the current OS supports encryption)</span>`,
         rapercenttype: "Set whether to display Hardcore or Softcore achievement unlock percentages in notifications",
-        retroarch: `Display Retro Achievements notifications for games emulated via RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Settings > Logging</span> must be configured with the following settings:<br><br><ul><li><span class="hllb">Logging Verbosity</span>: <span class="hlgreen">ON</span></li><li><span class="hllb">Frontend Logging Level</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Log to File</span>: <span class="hlgreen">ON</span></li><li><span class="hllb">Timestamp Log Files</span>: <span class="hlred">OFF</span></li></ul></span>`,
-        dolphin: `Display Retro Achievements notifications for games emulated via Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > View > Show Log Configuration</span> must be configured with the following settings:<br><br><ul><li><span class="hllb">Verbosity</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Logger Outputs</span> > <span class="hlgreen">Write to File</span></li><li><span class="hllb">Log Types</span> > <span class="hlgreen">Achievements (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Display Retro Achievements notifications for games emulated via PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Tools > Enable File Logging</span> must be enabled</span>`,
-        duckstation: `Display Retro Achievements notifications for games emulated via Duckstation<br><br><span class="ttdesc">❗ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> must be downloaded and moved to <span class="hl">Duckstation's installation directory</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Settings > Achievements > RAIntegration (Developer Only)</span> must be enabled</span>`,
-        ppsspp: `Display Retro Achievements notifications for games emulated via PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> must be enabled and configured with the following settings:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Display RetroAchievements notifications for games emulated via RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Settings > Logging</span> must be configured with the following settings:<br><br><ul><li><span class="hllb">Logging Verbosity</span>: <span class="hlgreen">ON</span></li><li><span class="hllb">Frontend Logging Level</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Log to File</span>: <span class="hlgreen">ON</span></li><li><span class="hllb">Timestamp Log Files</span>: <span class="hlred">OFF</span></li></ul></span>`,
+        dolphin: `Display RetroAchievements notifications for games emulated via Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > View > Show Log Configuration</span> must be configured with the following settings:<br><br><ul><li><span class="hllb">Verbosity</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Logger Outputs</span> > <span class="hlgreen">Write to File</span></li><li><span class="hllb">Log Types</span> > <span class="hlgreen">Achievements (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Display RetroAchievements notifications for games emulated via PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Tools > Enable File Logging</span> must be enabled</span>`,
+        duckstation: `Display RetroAchievements notifications for games emulated via Duckstation<br><br><span class="ttdesc">❗ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> must be downloaded and moved to <span class="hl">Duckstation's installation directory</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Settings > Achievements > RAIntegration (Developer Only)</span> must be enabled</span>`,
+        ppsspp: `Display RetroAchievements notifications for games emulated via PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> must be enabled and configured with the following settings:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Set the path to RetroArch's <span class="hl">"retroarch.log"</span> log file<br><br><span class="ttdesc">Using default installation settings, <span class="hl">"retroarch.log"</span> is stored in <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Set the path to Dolphin's <span class="hl">"dolphin.log"</span> log file<br><br><span class="ttdesc">Using default installation settings, <span class="hl">"dolphin.log"</span> is stored in one of the following locations:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Set the path to PCSX2's <span class="hl">"emulog.txt"</span> log file<br><br><span class="ttdesc">Using default installation settings, <span class="hl">"emulog.txt"</span> is stored in <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -895,10 +871,12 @@ export const translations = {
         gametimerwinshortcut: "Toggle the Game Completion Timer using the specified keyboard shortcut",
         gametimerwinaot: `Set the Game Completion Timer to "Always on Top" mode, allowing the window to be displayed above the game window<br><br><span class="ttdesc">When enabled, the Game Completion Timer will no longer register user interactions, such as "click" events. To re-enable interaction with the window, this option must be disabled</span>`,
         resetgametimer: "Reset the Game Completion Timer for the current game",
-        noshortcuts: `Disables all in-app keyboard shortcuts<br><br><span class="ttdesc">When enabled, <u>all in-app shortcuts will no longer function</u>. All options related to keyboard shortcuts will also be hidden</span>`,
+        noshortcuts: `Disable all in-app keyboard shortcuts<br><br><span class="ttdesc">When enabled, <u>all in-app shortcuts will no longer function</u>. All options related to keyboard shortcuts will also be hidden</span>`,
         extwinnotify: "Toggle visibility of all onscreen notifications while using Stream Notifications",
         usesanwatcher: `Enable SAN's new game process watcher<br><br><span class="ttdesc">Differences between the new SANWatcher/old automatic process tracking methods are as follows:<br><br><div class="wrapper sanwatcher"><span class="hl">ON</span><ul><li>Actively monitors start/exit events for any process stored inside the game's installation directory</li><li>Does not require game executable to be known to release current game</li><li>Pre-game launcher behaviour can vary, so full compatibility with all Steam games is not guaranteed</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">OFF</span><ul><li>Scans game installation directory for any running executables after game launch</li><li>Requires game executable to be known to release current game</li><li>If game process cannot be determined automatically, the user must manually add a new entry to <span class="hl">Auto-Release Games</span> for games to be released automatically</li></ul></div>`,
-        releasewaittime: `Set how long SANWatcher will wait for new game processes to spawn before releasing the current game<br><br><span class="ttdesc">For example, if the current game spawns a pre-game launcher/configuration window before launching the actual game, this setting determines the number of seconds SANWatcher will wait for the actual game window to spawn after the pre-game launcher/configuration window has closed<br><br>If a new active game process is detected within this wait time, the release will be cancelled and the newly active process will then be tracked instead<br><br>💡 The game name will <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">flash</span> in the <span class="hl">Game Display</span> box while the current game is waiting to release</span>`
+        releasewaittime: `Set how long SANWatcher will wait for new game processes to spawn before releasing the current game<br><br><span class="ttdesc">For example, if the current game spawns a pre-game launcher/configuration window before launching the actual game, this setting determines the number of seconds SANWatcher will wait for the actual game window to spawn after the pre-game launcher/configuration window has closed<br><br>If a new active game process is detected within this wait time, the release will be cancelled and the newly active process will then be tracked instead<br><br>💡 The game name will <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">flash</span> in the <span class="hl">Game Display</span> box while the current game is waiting to release</span>`,
+        platcustomtext: `Set a custom 100% game completion message to be displayed within the notification<br><br><span class="ttdesc">This option will be hidden when Customiser > Preset > Notification Elements > Achievement Description is disabled</span>`,
+        raui: "Display the names of detected RetroAchievements games in the Game Display/system tray UI"
     },
     update: {
         updateavailable: "Update available",
@@ -912,23 +890,59 @@ export const translations = {
     linkgame: {
         content: {
             exepath: "Executable Path",
-            managesub: [
-                `If Steam still shows a game as <i>Playing</i> after the game window has closed, try adding a new entry to <span class="hl">Auto-Release Games</span>`,
+            linkedgame: "Link Game",
+            autoreleasegame: "Auto-Release Game",
+            linkedgamessub: [
+                `Override all running game processes tracked automatically by <span class="hl">SANWatcher</span>, and instead, only check whether the selected <span class="hl">game executable</span> is currently active`,
+                `Link any game's <span class="hl">AppID</span> to a target <span class="hl">game executable</span>, or <span class="hl">remove</span> an existing link`
+            ],
+            autoreleasegamessub: [
+                `If Steam still shows a game as <i>Playing</i> after the game window has closed, try adding a new entry to <span class="hl">$linkgame</span>`,
                 `Add a specific game's <span class="hl">AppID</span> along with its expected <span class="hl">game executable</span>, or <span class="hl">remove</span> an existing entry`,
-                `New entries can also be added by <i>right-clicking</i> the <span class="hl">System Tray icon</span> > <span class="hl">Auto-Release Game</span> once a game has been detected`,
+            ],
+            managesub: [
+                `Once a game has been detected, new entries can also be added via <span class="hl">window focus</span> by <i>right-clicking</i> the <span class="hl">System Tray icon</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>How do I find a Steam game's AppID?</u></span>`
             ],
             linknew: "New Entry",
             linknewsub: [
-                `Add a new game's <span class="hl">AppID</span> along with its expected <span class="hl">game executable</span>`,
-                `Once added, entries can be <span class="hl">removed</span> via the previous <span class="hl">Auto-Release Games</span> menu`
+                `Link a new game's <span class="hl">AppID</span> to a target <span class="hl">game executable</span>`,
+                `Once added, entries can be <span class="hl">removed</span> via the previous <span class="hl">$linkgame</span> menu`
             ],
             linkedit: "Edit Entry",
             linkeditsub: [
-                `Edit an existing game's <span class="hl">AppID</span> along with its expected <span class="hl">game executable</span>`,
-                `Once added, entries can be <span class="hl">removed</span> via the previous <span class="hl">Auto-Release Games</span> menu`
+                `Edit an existing link between a game's <span class="hl">AppID</span> and the target <span class="hl">game executable</span>`,
+                `Once added, entries can be <span class="hl">removed</span> via the previous <span class="hl">$linkgame</span> menu`
             ],
-            link: "Add"
+            link: "Add",
+            findappid: "Find Steam AppID",
+            findappidsub: [
+                `Each Steam game has a unique number associated with it - called an <span class="hl">AppID</span>. You can find any Steam game's associated AppID by checking one of the following:`,
+                `In the <span class="hl">Steam client</span>, <i>right-click</i> a game in your <span class="hl">Library</span> and select <i>Properties</i> > <i>Updates</i> - the AppID will be listed here`,
+                `The <span class="hl">URL</span> of the game's <span class="hl">Store page</span> - it will be the number listed after <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Websites such as <span class="hl">SteamDB</span> - the <span class="hl">App Info</span> section will list the AppID for each game`
+            ],
+            noexe: "Game EXE not found!",
+            noexesub: "Click here for more information",
+            noexedialogsub: [
+                `Steam Achievement Notifier was unable to locate the executable file for this game automatically. The location of the game's executable file is required in order to "release" the game once closed`,
+                `To manually release the game once closed, <i>right-click</i> the <span class="hl">System Tray icon</span> > <span class="hl">Options</span> > <span class="hl">Release Game</span>, or use the <span class="hl">Release Game Shortcut</span>`,
+                `Alternatively, click the <span class="hl">Add</span> button below to add any focused window's associated executable file to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>`,
+            ],
+            linkedgamefocussub: `To override all running game processes tracked automatically by <span class="hl">SANWatcher</span>, add a new entry to <span class="hl">Linked Games</span>`,
+            autoreleasegamefocussub: `If Steam still shows a game as <i>Playing</i> after the game window has closed, try adding a new entry to <span class="hl">Auto-Release Games</span>`,
+            focussub: `To do this for the current game, click the <span class="hl">Add</span> button below to add any focused window's associated executable file to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>What happens when I click the Add button?</u></span>`,
+            linkgamehelp: "Link via Focus",
+            linkgamehelpsub: [
+                `Clicking the <span class="hl">Add</span> button will automatically add a new entry to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>, using information from the currently focused window.`,
+                `After clicking the <span class="hl">Add</span> button, a 5-second timer will begin`,
+                `Before the timer ends, focus the game window`,
+                `Once the timer has ended, a new entry for the current <span class="hl">AppID</span> will be added to <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span>, using the focused window's associated executable file`,
+                `New attempts will overwrite existing entries, or the entry can be removed via <span class="hl">Settings</span> > <span class="hl">Games</span> > <span class="hl">Auto-Release Games</span> by clicking the <span id="linkhelpunlink"></span> button`
+            ],
+            addlinkfailed: "Unable to add window",
+            addlinkfailedsub: `Click the <span class="hl">Add</span> button to try again`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Add any game's <span class="hl">AppID</span> to automatically switch <span class="hl">Themes</span> when detected`,
+                `Add any game's <span class="hl">AppID</span>/<span class="hl">GameID</span> to automatically switch <span class="hl">Themes</span> when detected`,
                 `Any saved <span class="hl">Theme</span> can be selected for each notification type, along with the desired monitor to use as a <span class="hl">Screenshot Source</span>`,
-                `<span class="hl help" id="appidhelp"><u>How do I find a Steam game's AppID?</u></span>`
+                `<span class="hl help" id="appidhelp"><u>How do I find a Steam game's AppID?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>How do I find a RetroAchievements game's GameID?</u></span>`
             ],
             themeswitchnew: "New Auto-Switch",
             themeswitchnewsub: [
-                `Enter the game's <span class="hl">AppID</span>, along with the desired monitor to use as a <span class="hl">Screenshot Source</span>`,
-                `Select which <span class="hl">Theme</span> to switch to for each notification type when this game's <span class="hl">AppID</span> is detected`
+                `Enter the game's <span class="hl">AppID</span>/<span class="hl">GameID</span>, along with the desired monitor to use as a <span class="hl">Screenshot Source</span>`,
+                `Multiple <span class="hl">AppIDs</span>/<span class="hl">GameIDs</span> can be entered at once when separated by either a comma (<code>,</code>) or a semicolon (<code>;</code>)`,
+                `Select which <span class="hl">Theme</span> to switch to for each notification type when this game's <span class="hl">AppID</span>/<span class="hl">GameID</span> is detected`
             ],
             themeswitchedit: "Edit Auto-Switch",
             themeswitcheditsub: [
-                `Edit the desired monitor to use as a <span class="hl">Screenshot Source</span> for this game's <span class="hl">AppID</span>`,
-                `Change which <span class="hl">Theme</span> to switch to for each notification type when this game's <span class="hl">AppID</span> is detected`
+                `Edit the desired monitor to use as a <span class="hl">Screenshot Source</span> for this game's <span class="hl">AppID</span>/<span class="hl">GameID</span>`,
+                `Change which <span class="hl">Theme</span> to switch to for each notification type when this game's <span class="hl">AppID</span>/<span class="hl">GameID</span> is detected`
             ],
             themes: "Themes",
             src: "Screenshot Source",
-            themedeleted: "Theme deleted"
+            themedeleted: "Theme deleted",
+            rafindgameid: "Find RA GameID",
+            rafindgameidsub: [
+                `Each RetroAchievements game has a unique number associated with it - called a <span class="hl">GameID</span>. You can find any RetroAchievements game's associated GameID by checking:`,
+                `The <span class="hl">URL</span> of the <span class="hl">game page</span> on the RetroAchievements site - it will be the number listed after <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

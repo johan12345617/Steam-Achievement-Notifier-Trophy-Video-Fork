@@ -61,36 +61,6 @@ export const translations = {
         resume: "Devam et",
         new: "Yeni...",
         nodata: "Veri Yok",
-        findappid: "AppID Bul",
-        findappidsub: [
-            `Her Steam oyununun onunla ilişkili benzersiz bir numarası vardır - <span class="hl">AppID</span> olarak adlandırılır. Herhangi bir Steam oyununun ilişkili AppID'sini aşağıdakilerden birini kontrol ederek bulabilirsiniz:`,
-            `<span class="hl">Steam istemcisinde</span>, <i>Kütüphanem</i>'deki bir oyuna sağ tıklayın ve <i>Özellikler</i> > <i>Güncellemeler</i> - AppID burada listelenir`,
-            `Oyunun <span class="hl">Mağaza sayfasının URL</span>'si - <span class="hl">app/</span>'den sonraki listedir: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `<span class="hl">SteamDB</span> gibi web siteleri - <span class="hl">App Bilgisi</span> bölümü her oyun için AppID'yi listeleyecektir`
-        ],
-        noexe: "Oyunun EXE dosyası bulunamadı!",
-        noexesub: "Daha fazla bilgi için buraya tıklayın",
-        noexedialogsub: [
-            `Steam Achievement Notifier bu oyun için yürütülebilir dosyayı otomatik olarak bulamadı. Oyun kapatıldıktan sonra oyunu "serbest bırakabilmek" için oyunun yürütülebilir dosyasının konumu gereklidir`,
-            `Oyunu kapattıktan sonra manuel olarak serbest bırakmak için <span class="hl">Sistem Tepsisi simgesi</span> üzerinde <i>sağ tıklayın</i> > <span class="hl">Seçenekler</span> > <span class="hl">Oyunu Serbest Bırak</span> yolunu izleyin veya <span class="hl">Oyunu Serbest Bırak Kısayolu</span>nu kullanın`,
-            `Alternatif olarak, aşağıdaki <span class="hl">Ekle</span> düğmesine tıklayarak odaklanmış herhangi bir pencereye ait yürütülebilir dosyayı <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne ekleyebilirsiniz`,
-        ],
-        autorelease: "Oyunu Otomatik Serbest Bırak",
-        autoreleasesub: [
-            `Oyun penceresi kapatıldıktan sonra Steam hâlâ bir oyunu <i>Oynanıyor</i> olarak gösteriyorsa, <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne yeni bir giriş eklemeyi deneyin`,
-            `Bunu geçerli oyun için yapmak üzere, aşağıdaki <span class="hl">Ekle</span> düğmesine tıklayarak odaklanmış herhangi bir pencereye ait yürütülebilir dosyayı <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne ekleyin`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Ekle düğmesine tıkladığımda ne olur?</u></span>`,
-        linkgamehelp: "Odak Yoluyla Giriş Ekle",
-        linkgamehelpsub: [
-            `<span class="hl">Ekle</span> düğmesine tıklamak, odaklanmış olan pencereden alınan bilgileri kullanarak <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne otomatik olarak yeni bir giriş ekler.`,
-            `<span class="hl">Ekle</span> düğmesine tıkladıktan sonra 5 saniyelik bir zamanlayıcı başlar`,
-            `Zamanlayıcı sona ermeden önce oyun penceresine odaklanın`,
-            `Zamanlayıcı sona erdiğinde, odaklanmış pencereye ait yürütülebilir dosya kullanılarak geçerli <span class="hl">AppID</span> için <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne yeni bir giriş eklenir`,
-            `Yeni denemeler mevcut girişlerin üzerine yazar veya giriş, <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümünde <span id="linkhelpunlink"></span> düğmesine tıklanarak kaldırılabilir`
-        ],
-        addlinkfailed: "Pencere eklenemedi",
-        addlinkfailedsub: `<span class="hl">Ekle</span> düğmesine tıklayarak tekrar deneyin`,
         webhookunlockmsg: "$user bir başarıyı kilidini açtı",
         webhookunlockmsgplat: "$user tüm başarıları açtı",
         webhookingame: "$gamename'de",
@@ -192,7 +162,9 @@ export const translations = {
             "Test ettiğiniz için teşekkürler! 💜"
         ],
         betaghreleases: "Sürümler",
-        checkapplog: "Detaylar için lütfen Uygulama Günlüğünü kontrol edin."
+        checkapplog: "Detaylar için lütfen Uygulama Günlüğünü kontrol edin.",
+        workercrash: "Worker çöktü!",
+        workercrashsub: "Worker'ı yeniden başlatmak ve oyun izlemeyi tekrar denemek için buraya tıklayın"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Oyunlar",
             content: {
-                linkedgames: "Otomatik Serbest Bırakılan Oyunlar",
+                linkedgames: "Bağlı Oyunlar",
+                autoreleasegames: "Otomatik Serbest Bırakılan Oyunlar",
                 themeswitch: "Tema Değişimini Otomatik Yap",
                 exclusionlist: "Dışlama Listesi",
                 inclusionlist: "Dahil Etme Listesi",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emülatörler",
                 rauser: "Kullanıcı Adı",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Oyun olayı bekleniyor",
                 start: "Oyunu başlatıyor",
                 stop: "Oyunu durduruyor",
-                achievement: "Başarı açıldı"
+                achievement: "Başarı açıldı",
+                raui: "Oyun Görüntüleme Arayüzünü Kullan"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Ölçek",
                 customtext: "Özel Metin",
                 usegametitle: "Oyun Başlığını Kullan",
-                customfont: "Özel Font"
+                customfont: "Özel Font",
+                platcustomtext: "Özel %100 Metni"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Başarı kilidini açma yüzdesini, XP/S değeri yerine göster",
         displaytime: "Bildirimin görüntüleneceği saniye sayısını ayarlayın",
         scale: "Bildirimin boyutunu artırın veya azaltın",
-        customtext: "Bildirim içinde görüntülenecek özel bir mesaj belirleyin",
+        customtext: `Bildirim içinde gösterilecek özel bir mesaj ayarlayın<br><br><span class="ttdesc">Customiser > Ön Ayar > Bildirim Öğeleri > Kilit Açma Mesajı devre dışı bırakıldığında bu seçenek gizlenir</span>`,
         usegametitle: "Bildirim içinde mevcut oyunun başlığını göster",
         customfont: "Bildirim içinde kullanılacak özel bir yazı tipi yükleyin",
         soundmode: "Bir bildirim gerçekleştiğinde tek bir ses dosyası veya birden çok ses dosyası içeren bir klasörden rastgele seçilen bir ses dosyası seçin",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Bu seçenek tarafından oluşturulan bildirim görüntülerinin kaydedileceği konum",
         ssenabled: "Bu tür için medya oluşturmayı etkinleştir veya devre dışı bırak",
         checkforupdates: `GitHub'da yeni bir uygulama sürümünün yayımlanıp yayımlanmadığını kontrol edin. Bir güncelleme mevcutsa, <span class="hl">Güncelleme Mevcut</span> iletişim kutusu aracılığıyla onaylandıktan sonra otomatik olarak indirilecek ve yüklenecektir,`,
-        linkedgames: `Belirli Steam oyunları için <span class="hl">otomatik işlem takibini</span> atlayın<br><br><span class="ttdesc">Bu seçenek yalnızca çok belirli senaryolarda kullanılmalıdır. Kullanıcıların normal koşullarda bu seçeneği kullanmaları gerekmez!</span>`,
+        linkedgames: `Belirli Steam oyunları için <span class="hl">SANWatcher</span>'ı atla<br><br><span class="ttdesc">Bu seçenek yalnızca çok özel durumlarda kullanılmalıdır. Normal koşullarda kullanıcıların bu seçeneği kullanmasına gerek yoktur!</span>`,
+        autoreleasegames: `Belirli Steam oyunları için <span class="hl">otomatik süreç izlemeyi</span> atla<br><br><span class="ttdesc">Bu seçenek yalnızca çok özel durumlarda kullanılmalıdır. Normal koşullarda kullanıcıların bu seçeneği kullanmasına gerek yoktur!</span>`,
         exclusionlist: `Uygulamanın belirli Steam oyunlarının başarılarını izlemesini engelleyin<br><br><span class="ttdesc">Bu seçenek yalnızca çok belirli senaryolarda kullanılmalıdır. Kullanıcıların normal koşullarda bu seçeneği kullanmaları gerekmez!</span>`,
         inclusionlist: `Belirtilmedikçe tüm Steam oyunlarının uygulama tarafından izlenmesini engelle<br><br><span class="ttdesc">Bu seçenek yalnızca çok özel durumlarda kullanılmalıdır. Normal koşullarda kullanıcıların bu seçeneği kullanmasına gerek yoktur!</span>`,
         ovx: "Ekran görüntüsünde gösterilen bildirimi yatay olarak kaydırma",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: `$rare başarısı kilitlendiğinde webhook gömme içinde kullanılan rengi ayarla`,
         webhookembedcolorplat: `$plat başarısı kilitlendiğinde webhook gömme içinde kullanılan rengi ayarla`,
         raemus: "Desteklenen emülatörlerde oyunlar tespit edildiğinde bildirim göster",
-        rauser: "Başarıları takip etmek için Retro Achievements kullanıcı adını ayarlayın",
-        rakey: `Retro Achievements API'si ile kimlik doğrulama için kullanılacak Web API Anahtarını ayarlayın<br><br><span class="ttdesc">Bir Web API Anahtarı, Retro Achievements web sitesine giriş yaparak ve <span class="hl">Ayarlar > Anahtarlar > Web API Key</span> bölümüne giderek kopyalanabilir veya yeniden oluşturulabilir<br><br>🔒 Verilen anahtar, yerel sisteme kaydedilmeden önce şifrelenir (eğer mevcut işletim sistemi şifrelemeyi destekliyorsa)</span>`,
+        rauser: "Başarıları takip etmek için RetroAchievements kullanıcı adını ayarlayın",
+        rakey: `RetroAchievements API'si ile kimlik doğrulama için kullanılacak Web API Anahtarını ayarlayın<br><br><span class="ttdesc">Bir Web API Anahtarı, RetroAchievements web sitesine giriş yaparak ve <span class="hl">Ayarlar > Anahtarlar > Web API Key</span> bölümüne giderek kopyalanabilir veya yeniden oluşturulabilir<br><br>🔒 Verilen anahtar, yerel sisteme kaydedilmeden önce şifrelenir (eğer mevcut işletim sistemi şifrelemeyi destekliyorsa)</span>`,
         rapercenttype: "Bildirimlerde Hardcore veya Softcore başarı yüzdelerinin gösterilmesini ayarlayın",
-        retroarch: `Retro Achievements bildirimlerini RetroArch ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">RetroArch > Ayarlar > Günlük Kaydı</span> aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Günlük Kaydı Ayrıntı Düzeyi</span>: <span class="hlgreen">AÇIK</span></li><li><span class="hllb">Önyüz Günlük Kaydı Seviyesi</span>: <span class="hlgreen">1 (Bilgi)</span></li><li><span class="hllb">Dosyaya Günlük Kaydı</span>: <span class="hlgreen">AÇIK</span></li><li><span class="hllb">Günlük Dosyalarına Zaman Damgası</span>: <span class="hlred">KAPALI</span></li></ul></span>`,
-        dolphin: `Retro Achievements bildirimlerini Dolphin ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">Dolphin > Görünüm > Günlük Konfigürasyonunu Göster</span> aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Ayrıntı Düzeyi</span>: <span class="hlgreen">Bilgi</span></li><li><span class="hllb">Günlük Çıktıları</span> > <span class="hlgreen">Dosyaya Yaz</span></li><li><span class="hllb">Günlük Türleri</span> > <span class="hlgreen">Başarılar (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Retro Achievements bildirimlerini PCSX2 ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">PCSX2 > Araçlar > Dosya Kaydı Etkinleştir</span> etkinleştirilmelidir</span>`,
-        duckstation: `Duckstation üzerinden emüle edilen oyunlar için Retro Achievements bildirimlerini göster<br><br><span class="ttdesc">❗ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> dosyasının indirilip <span class="hl">Duckstation'ın kurulum dizinine</span> taşınması gerekir</span><br><br><span class="ttdesc"><span class="hl">Duckstation > Ayarlar > Başarılar > RAIntegration (Sadece geliştiriciler için)</span> etkinleştirilmiş olmalıdır</span>`,
-        ppsspp: `PPSSPP aracılığıyla emüle edilen oyunlar için Retro Achievements bildirimlerini göster<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> etkinleştirilmeli ve aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `RetroAchievements bildirimlerini RetroArch ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">RetroArch > Ayarlar > Günlük Kaydı</span> aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Günlük Kaydı Ayrıntı Düzeyi</span>: <span class="hlgreen">AÇIK</span></li><li><span class="hllb">Önyüz Günlük Kaydı Seviyesi</span>: <span class="hlgreen">1 (Bilgi)</span></li><li><span class="hllb">Dosyaya Günlük Kaydı</span>: <span class="hlgreen">AÇIK</span></li><li><span class="hllb">Günlük Dosyalarına Zaman Damgası</span>: <span class="hlred">KAPALI</span></li></ul></span>`,
+        dolphin: `RetroAchievements bildirimlerini Dolphin ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">Dolphin > Görünüm > Günlük Konfigürasyonunu Göster</span> aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Ayrıntı Düzeyi</span>: <span class="hlgreen">Bilgi</span></li><li><span class="hllb">Günlük Çıktıları</span> > <span class="hlgreen">Dosyaya Yaz</span></li><li><span class="hllb">Günlük Türleri</span> > <span class="hlgreen">Başarılar (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `RetroAchievements bildirimlerini PCSX2 ile simüle edilen oyunlar için göster<br><br><span class="ttdesc"><span class="hl">PCSX2 > Araçlar > Dosya Kaydı Etkinleştir</span> etkinleştirilmelidir</span>`,
+        duckstation: `Duckstation üzerinden emüle edilen oyunlar için RetroAchievements bildirimlerini göster<br><br><span class="ttdesc">❗ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> dosyasının indirilip <span class="hl">Duckstation'ın kurulum dizinine</span> taşınması gerekir</span><br><br><span class="ttdesc"><span class="hl">Duckstation > Ayarlar > Başarılar > RAIntegration (Sadece geliştiriciler için)</span> etkinleştirilmiş olmalıdır</span>`,
+        ppsspp: `PPSSPP aracılığıyla emüle edilen oyunlar için RetroAchievements bildirimlerini göster<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> etkinleştirilmeli ve aşağıdaki ayarlarla yapılandırılmalıdır:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `RetroArch'ın <span class="hl">"retroarch.log"</span> günlük dosyasının yolunu ayarlayın<br><br><span class="ttdesc">Varsayılan kurulum ayarlarıyla, <span class="hl">"retroarch.log"</span> şu konumda saklanır: <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Dolphin'in <span class="hl">"dolphin.log"</span> günlük dosyasının yolunu ayarlayın<br><br><span class="ttdesc">Varsayılan kurulum ayarlarıyla, <span class="hl">"dolphin.log"</span> şu konumlarda saklanır:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `PCSX2'in <span class="hl">"emulog.txt"</span> günlük dosyasının yolunu ayarlayın<br><br><span class="ttdesc">Varsayılan kurulum ayarlarıyla, <span class="hl">"emulog.txt"</span> şu konumda saklanır: <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Tüm uygulama içi klavye kısayollarını devre dışı bırakır<br><br><span class="ttdesc">Etkinleştirildiğinde, <u>tüm uygulama içi kısayollar artık çalışmayacaktır</u>. Klavye kısayollarıyla ilgili tüm seçenekler de gizlenecektir</span>`,
         extwinnotify: "Stream Notifications kullanılırken tüm ekran bildirimlerinin görünürlüğünü aç/kapat",
         usesanwatcher: `SAN'ın yeni oyun süreç izleyicisini etkinleştir<br><br><span class="ttdesc">Yeni SANWatcher ile eski otomatik süreç takip yöntemleri arasındaki farklar şunlardır:<br><br><div class="wrapper sanwatcher"><span class="hl">AÇIK</span><ul><li>Oyunun kurulum dizininde bulunan tüm süreçlerin başlatılma ve sonlandırılma olaylarını aktif olarak izler</li><li>Mevcut oyunu serbest bırakmak için oyunun çalıştırılabilir dosyasının bilinmesini gerektirmez</li><li>Oyun öncesi başlatıcıların davranışları farklılık gösterebilir, bu nedenle tüm Steam oyunlarıyla tam uyumluluk garanti edilmez</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">KAPALI</span><ul><li>Oyun başlatıldıktan sonra çalışan yürütülebilir dosyalar için oyunun kurulum dizinini tarar</li><li>Mevcut oyunu serbest bırakmak için oyunun çalıştırılabilir dosyasının bilinmesini gerektirir</li><li>Oyun süreci otomatik olarak belirlenemezse, oyunların otomatik olarak serbest bırakılabilmesi için kullanıcının <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne manuel olarak yeni bir giriş eklemesi gerekir</li></ul></div>`,
-        releasewaittime: `Mevcut oyun serbest bırakılmadan önce SANWatcher'ın yeni oyun süreçlerinin başlatılmasını ne kadar süre bekleyeceğini ayarlayın<br><br><span class="ttdesc">Örneğin, mevcut oyun asıl oyunu başlatmadan önce bir oyun öncesi başlatıcı/yapılandırma penceresi açıyorsa, bu ayar oyun öncesi başlatıcı/yapılandırma penceresi kapandıktan sonra SANWatcher'ın asıl oyun penceresinin açılmasını kaç saniye bekleyeceğini belirler<br><br>Bu bekleme süresi içinde yeni bir etkin oyun süreci algılanırsa, serbest bırakma işlemi iptal edilir ve bunun yerine yeni etkin süreç takip edilir<br><br>💡 Mevcut oyun serbest bırakılmayı beklerken oyun adı <span class="hl">Oyun Görüntüsü</span> kutusunda <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">yanıp sönecektir</span></span>`
+        releasewaittime: `Mevcut oyun serbest bırakılmadan önce SANWatcher'ın yeni oyun süreçlerinin başlatılmasını ne kadar süre bekleyeceğini ayarlayın<br><br><span class="ttdesc">Örneğin, mevcut oyun asıl oyunu başlatmadan önce bir oyun öncesi başlatıcı/yapılandırma penceresi açıyorsa, bu ayar oyun öncesi başlatıcı/yapılandırma penceresi kapandıktan sonra SANWatcher'ın asıl oyun penceresinin açılmasını kaç saniye bekleyeceğini belirler<br><br>Bu bekleme süresi içinde yeni bir etkin oyun süreci algılanırsa, serbest bırakma işlemi iptal edilir ve bunun yerine yeni etkin süreç takip edilir<br><br>💡 Mevcut oyun serbest bırakılmayı beklerken oyun adı <span class="hl">Oyun Görüntüsü</span> kutusunda <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">yanıp sönecektir</span></span>`,
+        platcustomtext: `Bildirimde gösterilecek %100 oyun tamamlama özel mesajını ayarlayın<br><br><span class="ttdesc">Customiser > Ön Ayar > Bildirim Öğeleri > Başarı Açıklaması devre dışı bırakıldığında bu seçenek gizlenir</span>`,
+        raui: "Tespit edilen RetroAchievements oyunlarının adlarını Oyun Görüntüleme arayüzü/sistem tepsisi arayüzünde göster"
     },
     update: {
         updateavailable: "Güncelleme mevcut",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "Yürütülebilir Dosya Yolu",
+            exepath: "Çalıştırılabilir Dosya Yolu",
+            linkedgame: "Oyun Bağla",
+            autoreleasegame: "Otomatik Oyun Serbest Bırakma",
+            linkedgamessub: [
+                `<span class="hl">SANWatcher</span> tarafından otomatik olarak izlenen tüm çalışan oyun süreçlerini geçersiz kılar ve bunun yerine yalnızca seçilen <span class="hl">oyun çalıştırılabilir dosyasının</span> aktif olup olmadığını kontrol eder`,
+                `Herhangi bir oyunun <span class="hl">AppID</span>'sini hedef bir <span class="hl">oyun çalıştırılabilir dosyasına</span> bağla veya mevcut bir bağlantıyı <span class="hl">kaldır</span>`
+            ],
+            autoreleasegamessub: [
+                `Oyun penceresi kapandıktan sonra Steam hâlâ oyunu <i>Çalışıyor</i> olarak gösteriyorsa, <span class="hl">$linkgame</span> içine yeni bir giriş eklemeyi deneyin`,
+                `Belirli bir oyunun <span class="hl">AppID</span>'sini beklenen <span class="hl">oyun çalıştırılabilir dosyasıyla</span> birlikte ekleyin veya mevcut bir girişi <span class="hl">kaldırın</span>`,
+            ],
             managesub: [
-                `Oyun penceresi kapatıldıktan sonra Steam hâlâ bir oyunu <i>Oynanıyor</i> olarak gösteriyorsa, <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne yeni bir giriş eklemeyi deneyin`,
-                `Belirli bir oyunun <span class="hl">AppID</span>'sini beklenen <span class="hl">oyun yürütülebilir dosyası</span> ile birlikte ekleyin veya mevcut bir girişi <span class="hl">kaldırın</span>`,
-                `Bir oyun algılandıktan sonra, <span class="hl">Sistem Tepsisi simgesi</span> üzerinde <i>sağ tıklayarak</i> > <span class="hl">Oyunu Otomatik Serbest Bırak</span> yoluyla da yeni girişler eklenebilir`,
-                `<span class="hl help" id="appidhelp"><u>Bir Steam oyununun AppID'sini nasıl bulurum?</u></span>`
+                `Bir oyun algılandıktan sonra, yeni girişler <span class="hl">odaklanmış pencere</span> üzerinden de eklenebilir: <span class="hl">sistem tepsisi simgesine</span> sağ tıklayın > <span class="hl">$linkgame</span>`,
+                `<span class="hl help" id="appidhelp"><u>Steam oyunlarının AppID'si nasıl bulunur?</u></span>`
             ],
             linknew: "Yeni Giriş",
             linknewsub: [
-                `Yeni bir oyunun <span class="hl">AppID</span>'sini beklenen <span class="hl">oyun yürütülebilir dosyası</span> ile birlikte ekleyin`,
-                `Eklendikten sonra girişler, önceki <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> menüsü üzerinden <span class="hl">kaldırılabilir</span>`
+                `Yeni bir oyunun <span class="hl">AppID</span>'sini hedef bir <span class="hl">oyun çalıştırılabilir dosyasına</span> bağla`,
+                `Eklendikten sonra girişler önceki <span class="hl">$linkgame</span> menüsünden <span class="hl">kaldırılabilir</span>`
             ],
             linkedit: "Girişi Düzenle",
             linkeditsub: [
-                `Mevcut bir oyunun <span class="hl">AppID</span>'sini beklenen <span class="hl">oyun yürütülebilir dosyası</span> ile birlikte düzenleyin`,
-                `Eklendikten sonra girişler, önceki <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> menüsü üzerinden <span class="hl">kaldırılabilir</span>`
+                `Bir oyunun <span class="hl">AppID</span>'si ile hedef <span class="hl">oyun çalıştırılabilir dosyası</span> arasındaki mevcut bağlantıyı düzenle`,
+                `Eklendikten sonra girişler önceki <span class="hl">$linkgame</span> menüsünden <span class="hl">kaldırılabilir</span>`
             ],
-            link: "Ekle"
+            link: "Ekle",
+            findappid: "Steam AppID Bul",
+            findappidsub: [
+                `Her Steam oyununun <span class="hl">AppID</span> adı verilen benzersiz bir numarası vardır. Herhangi bir Steam oyununun AppID'sini aşağıdaki yöntemlerden biriyle bulabilirsiniz:`,
+                `<span class="hl">Steam istemcisinde</span>, <span class="hl">Kütüphane</span>'de bir oyuna sağ tıklayın ve <i>Özellikler</i> > <i>Güncellemeler</i> seçeneğini seçin — AppID burada listelenir`,
+                `Oyunun <span class="hl">Mağaza sayfası URL'si</span> — <span class="hl">app/</span> sonrası yer alan sayı AppID'dir: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `<span class="hl">SteamDB</span> gibi web siteleri — <span class="hl">App Info</span> bölümünde her oyunun AppID'si listelenir`
+            ],
+            noexe: "Oyun EXE'si bulunamadı!",
+            noexesub: "Daha fazla bilgi için buraya tıklayın",
+            noexedialogsub: [
+                `Steam Achievement Notifier bu oyunun çalıştırılabilir dosyasını otomatik olarak bulamadı. Oyunu kapattıktan sonra "serbest bırakmak" için çalıştırılabilir dosya konumu gereklidir`,
+                `Oyunu kapattıktan sonra manuel olarak serbest bırakmak için <span class="hl">sistem tepsisi simgesine</span> sağ tıklayın > <span class="hl">Seçenekler</span> > <span class="hl">Oyunu Serbest Bırak</span> veya <span class="hl">Oyunu Serbest Bırak kısayolunu</span> kullanın`,
+                `Alternatif olarak, aşağıdaki <span class="hl">Ekle</span> düğmesine tıklayarak odaklanmış pencerenin çalıştırılabilir dosyasını <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne ekleyin`,
+            ],
+            linkedgamefocussub: `<span class="hl">SANWatcher</span> tarafından otomatik izlenen tüm oyun süreçlerini geçersiz kılmak için <span class="hl">Bağlı Oyunlar</span> içine yeni bir giriş ekleyin`,
+            autoreleasegamefocussub: `Oyun penceresi kapandıktan sonra Steam hâlâ oyunu <i>Çalışıyor</i> olarak gösteriyorsa, <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> içine yeni bir giriş eklemeyi deneyin`,
+            focussub: `Bunu mevcut oyun için yapmak istiyorsanız, aşağıdaki <span class="hl">Ekle</span> düğmesine tıklayarak odaklanmış pencerenin çalıştırılabilir dosyasını <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">$linkgame</span> bölümüne ekleyin`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Ekle düğmesine tıklayınca ne olur?</u></span>`,
+            linkgamehelp: "Odak penceresiyle bağla",
+            linkgamehelpsub: [
+                `<span class="hl">Ekle</span> düğmesine tıklandığında, odaklanmış pencere bilgileri kullanılarak otomatik olarak <span class="hl">Ayarlar</span> > <span class="hl">Oyunlar</span> > <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne yeni bir giriş eklenir.`,
+                `<span class="hl">Ekle</span> düğmesine tıkladıktan sonra 5 saniyelik bir geri sayım başlar`,
+                `Geri sayım bitmeden önce oyun penceresine odaklanın`,
+                `Geri sayım sona erdiğinde, mevcut <span class="hl">AppID</span> için odaklanmış pencerenin çalıştırılabilir dosyası kullanılarak <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümüne yeni bir giriş eklenir`,
+                `Yeni denemeler mevcut girişlerin üzerine yazılır veya giriş <span class="hl">Otomatik Serbest Bırakılan Oyunlar</span> bölümünden <span id="linkhelpunlink"></span> düğmesine tıklanarak kaldırılabilir`
+            ],
+            addlinkfailed: "Pencere eklenemedi",
+            addlinkfailedsub: `<span class="hl">Ekle</span> düğmesine tıklayarak tekrar deneyin`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Herhangi bir oyunun <span class="hl">AppID</span>'sini ekleyin, tespit edildiğinde otomatik olarak <span class="hl">Temaları</span> değiştirmek için`,
-                `Her bildirim türü için seçilecek kaydedilmiş <span class="hl">Tema</span> ile birlikte kullanılacak <span class="hl">Ekran Görüntüsü Kaynağı</span> olarak istenen monitör seçilebilir`,
-                `<span class="hl" id="appidhelp"><u>Bir Steam oyununun AppID'sini nasıl bulabilirim?</u></span>`
+                `Herhangi bir oyunun <span class="hl">AppID</span>/<span class="hl">GameID</span> bilgisini ekleyerek algılandığında otomatik olarak <span class="hl">Tema</span> değiştirebilirsiniz`,
+                `Kaydedilen herhangi bir <span class="hl">Tema</span> her bildirim türü için seçilebilir ve <span class="hl">ekran görüntüsü kaynağı</span> olarak kullanılacak monitör belirlenebilir`,
+                `<span class="hl help" id="appidhelp"><u>Steam oyunlarının AppID'si nasıl bulunur?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>RetroAchievements oyunlarının GameID'si nasıl bulunur?</u></span>`
             ],
-            themeswitchnew: "Yeni Otomatik Değişim",
+            themeswitchnew: "Yeni otomatik geçiş",
             themeswitchnewsub: [
-                `Oyunun <span class="hl">AppID</span>'sini girin, ayrıca kullanılacak monitörü <span class="hl">Ekran Görüntüsü Kaynağı</span> olarak belirtin`,
-                `Bu oyunun <span class="hl">AppID</span>'si tespit edildiğinde her bildirim türü için hangi <span class="hl">Temaya</span> geçileceğini seçin`
+                `Oyunun <span class="hl">AppID</span>/<span class="hl">GameID</span> bilgisini ve <span class="hl">ekran görüntüsü kaynağı</span> olarak kullanılacak monitörü girin`,
+                `Birden fazla <span class="hl">AppID</span>/<span class="hl">GameID</span> virgül (<code>,</code>) veya noktalı virgül (<code>;</code>) ile ayrılarak girilebilir`,
+                `Bu oyun algılandığında her bildirim türü için hangi <span class="hl">Tema</span>'ya geçileceğini seçin`
             ],
-            themeswitchedit: "Otomatik Değiştirmeyi Düzenle",
+            themeswitchedit: "Otomatik geçişi düzenle",
             themeswitcheditsub: [
-                `Bu oyunun <span class="hl">AppID</span> için <span class="hl">Ekran Görüntüsü Kaynağı</span> olarak kullanılacak istenen monitörü düzenle`,
-                `Bu oyunun <span class="hl">AppID</span> algılandığında her bildirim türü için geçiş yapılacak <span class="hl">Tema</span>’yı değiştir`
+                `Bu oyunun <span class="hl">AppID</span>/<span class="hl">GameID</span> için kullanılacak <span class="hl">ekran görüntüsü kaynağı</span> monitörünü düzenleyin`,
+                `Bu oyun algılandığında her bildirim türü için hangi <span class="hl">Tema</span>'ya geçileceğini değiştirin`
             ],
             themes: "Temalar",
-            src: "Ekran Görüntüsü Kaynağı",
-            themedeleted: "Tema silindi"
+            src: "Ekran görüntüsü kaynağı",
+            themedeleted: "Tema silindi",
+            rafindgameid: "RA GameID Bul",
+            rafindgameidsub: [
+                `Her RetroAchievements oyununun kendine ait benzersiz bir numarası vardır ve buna <span class="hl">GameID</span> denir. Herhangi bir RetroAchievements oyununun GameID'sini şu şekilde bulabilirsiniz:`,
+                `RetroAchievements sitesindeki <span class="hl">oyun sayfasının</span> URL'sine bakın — <span class="hl">game/</span> ifadesinden sonra gelen sayı GameID'dir: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

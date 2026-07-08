@@ -61,36 +61,6 @@ export const translations = {
         resume: "استئناف",
         new: "جديد...",
         nodata: "لا توجد بيانات",
-        findappid: "العثور على AppID",
-        findappidsub: [
-            `كل لعبة Steam لها رقم فريد مرتبط بها - يُسمى <span class="hl">AppID</span>. يمكنك العثور على AppID المرتبط بأي لعبة Steam عن طريق التحقق من أحد الآتي:`,
-            `في <span class="hl">عميل Steam</span>، انقر بزر الماوس الأيمن على لعبة في <span class="hl">المكتبة</span> الخاصة بك وحدد <i>الخصائص</i> > <i>التحديثات</i> - سيتم سرد AppID هنا`,
-            `عنوان <span class="hl">URL</span> لصفحة <span class="hl">المتجر</span> الخاصة باللعبة - سيكون الرقم المدرج بعد <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `مواقع الويب مثل <span class="hl">SteamDB</span> - سيقوم القسم <span class="hl">معلومات الأطباق</span> بسرد AppID لكل لعبة`
-        ],
-        noexe: "لم يتم العثور على ملف اللعبة التنفيذي!",
-        noexesub: "انقر هنا لمزيد من المعلومات",
-        noexedialogsub: [
-            `لم يتمكن Steam Achievement Notifier من تحديد موقع ملف التشغيل الخاص بهذه اللعبة تلقائيًا. يلزم تحديد موقع ملف التشغيل الخاص باللعبة من أجل "تحرير" اللعبة بعد إغلاقها`,
-            `لتحرير اللعبة يدويًا بعد إغلاقها، <i>انقر بزر الماوس الأيمن</i> على <span class="hl">أيقونة System Tray</span> > <span class="hl">الخيارات</span> > <span class="hl">تحرير اللعبة</span>، أو استخدم <span class="hl">اختصار تحرير اللعبة</span>`,
-            `بدلاً من ذلك، انقر على زر <span class="hl">إضافة</span> أدناه لإضافة ملف التشغيل المرتبط بأي نافذة نشطة إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">التحرير التلقائي للألعاب</span>`,
-        ],
-        autorelease: "التحرير التلقائي للعبة",
-        autoreleasesub: [
-            `إذا كان Steam لا يزال يعرض اللعبة على أنها <i>قيد التشغيل</i> بعد إغلاق نافذة اللعبة، فحاول إضافة إدخال جديد إلى <span class="hl">التحرير التلقائي للألعاب</span>`,
-            `للقيام بذلك للعبة الحالية، انقر على زر <span class="hl">إضافة</span> أدناه لإضافة ملف التشغيل المرتبط بأي نافذة نشطة إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">التحرير التلقائي للألعاب</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>ماذا يحدث عند النقر على زر الإضافة؟</u></span>`,
-        linkgamehelp: "إضافة إدخال عبر النافذة النشطة",
-        linkgamehelpsub: [
-            `سيؤدي النقر على زر <span class="hl">إضافة</span> إلى إضافة إدخال جديد تلقائيًا إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">التحرير التلقائي للألعاب</span>، باستخدام معلومات من النافذة النشطة حاليًا.`,
-            `بعد النقر على زر <span class="hl">إضافة</span>، سيبدأ مؤقت مدته 5 ثوانٍ`,
-            `قبل انتهاء المؤقت، قم بالتركيز على نافذة اللعبة`,
-            `بمجرد انتهاء المؤقت، سيتم إضافة إدخال جديد لـ <span class="hl">AppID</span> الحالي إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">التحرير التلقائي للألعاب</span>، باستخدام ملف التشغيل المرتبط بالنافذة النشطة`,
-            `ستؤدي المحاولات الجديدة إلى استبدال الإدخالات الحالية، أو يمكن إزالة الإدخال عبر <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">التحرير التلقائي للألعاب</span> بالنقر على زر <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "تعذرت إضافة النافذة",
-        addlinkfailedsub: `انقر على زر <span class="hl">إضافة</span> للمحاولة مرة أخرى`,
         webhookunlockmsg: "$user فتح إنجازًا",
         webhookunlockmsgplat: "$user فتح جميع الإنجازات",
         webhookingame: "في $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "شكرًا لتجربتك! 💜"
         ],
         betaghreleases: "الإصدارات",
-        checkapplog: "يرجى التحقق من سجل التطبيق للحصول على التفاصيل."
+        checkapplog: "يرجى التحقق من سجل التطبيق للحصول على التفاصيل.",
+        workercrash: "تعطل Worker!",
+        workercrashsub: "انقر هنا لإعادة تشغيل Worker وإعادة محاولة تتبع اللعبة"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "الألعاب",
             content: {
-                linkedgames: "التحرير التلقائي للألعاب",
+                linkedgames: "الألعاب المرتبطة",
+                autoreleasegames: "ألعاب الإصدار التلقائي",
                 themeswitch: "التبديل التلقائي للثيمات",
                 exclusionlist: "قائمة الاستبعاد",
                 inclusionlist: "قائمة الإدراج",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "إنجازات Retro",
+            title: "RetroAchievements",
             content: {
                 raemus: "المحاكيات",
                 rauser: "اسم المستخدم",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "انتظار حدث اللعبة",
                 start: "بدء اللعبة",
                 stop: "إيقاف اللعبة",
-                achievement: "الإنجاز تم فتحه"
+                achievement: "الإنجاز تم فتحه",
+                raui: "استخدام واجهة عرض اللعبة"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "مقياس",
                 customtext: "النص المخصص",
                 usegametitle: "استخدام عنوان اللعبة",
-                customfont: "الخط المخصص"
+                customfont: "الخط المخصص",
+                platcustomtext: "نص مخصص لإكمال 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "عرض نسبة فتح الإنجاز بدلاً من قيمة الخبرة / ثانية",
         displaytime: "تعيين عدد الثواني التي سيتم عرض الإشعار فيها",
         scale: "زيادة أو تقليل حجم الإشعار",
-        customtext: "تعيين رسالة مخصصة لتظهر ضمن الإشعار",
+        customtext: `قم بتعيين رسالة مخصصة لعرضها داخل الإشعار<br><br><span class="ttdesc">سيتم إخفاء هذا الخيار عند تعطيل Customiser > الإعداد المسبق > عناصر الإشعار > رسالة الفتح</span>`,
         usegametitle: "عرض عنوان اللعبة الحالية ضمن الإشعار",
         customfont: "تحميل خط مخصص لاستخدامه ضمن الإشعار",
         soundmode: "حدد إما ملف صوتي واحد، أو ملف صوتي مختار عشوائيًا من داخل مجلد يحتوي على عدة ملفات صوتية عند حدوث إشعار",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "الموقع الذي ستحفظ فيه صور الإشعارات التي تم إنشاؤها بهذا الخيار",
         ssenabled: "تمكين أو تعطيل إنشاء الوسائط لهذا النوع",
         checkforupdates: `تحقق مما إذا كان هناك إصدار تطبيق جديد قد تم إصداره على GitHub. إذا كان هناك تحديث متاح، سيتم تنزيله وتثبيته تلقائيًا بمجرد تأكيده عبر نافذة <span class="hl">تحديث متاح</span>`,
-        linkedgames: `تخطي <span class="hl">تتبع العملية التلقائية</span> لألعاب Steam محددة<br><br><span class="ttdesc">يجب استخدام هذا الخيار فقط لحالات محددة جدًا. يجب ألا يحتاج المستخدمون إلى استخدام هذا الخيار في الظروف العادية!</span>`,
+        linkedgames: `تجاوز <span class="hl">SANWatcher</span> لألعاب Steam محددة<br><br><span class="ttdesc">يجب استخدام هذا الخيار فقط في حالات محددة جدًا. لن يحتاج المستخدمون إلى استخدام هذا الخيار في الظروف العادية!</span>`,
+        autoreleasegames: `تجاوز <span class="hl">التتبع التلقائي للعمليات</span> لألعاب Steam محددة<br><br><span class="ttdesc">يجب استخدام هذا الخيار فقط في حالات محددة جدًا. لن يحتاج المستخدمون إلى استخدام هذا الخيار في الظروف العادية!</span>`,
         exclusionlist: `منع تتبع الإنجازات في ألعاب Steam محددة بواسطة التطبيق<br><br><span class="ttdesc">يجب استخدام هذا الخيار فقط لحالات محددة جدًا. يجب ألا يحتاج المستخدمون إلى استخدام هذا الخيار في الظروف العادية!</span>`,
         inclusionlist: `منع جميع ألعاب Steam من أن يتم تتبعها بواسطة التطبيق ما لم يتم تحديدها<br><br><span class="ttdesc">يجب استخدام هذا الخيار في سيناريوهات محددة للغاية. لا ينبغي للمستخدمين استخدام هذا الخيار في الظروف العادية!</span>`,
         ovx: "إزاحة الإشعار المعروض في لقطة الشاشة أفقيًا",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "تعيين اللون المستخدم في تضمين Webhook عند فتح إنجاز $rare",
         webhookembedcolorplat: "تعيين اللون المستخدم في تضمين Webhook عند فتح إنجاز $plat",
         raemus: "عرض الإشعارات عند اكتشاف الألعاب في المحاكيات المدعومة",
-        rauser: "تحديد اسم مستخدم Retro Achievements لتتبع الإنجازات",
-        rakey: `قم بتعيين مفتاح واجهة برمجة تطبيقات الويب لاستخدامه في المصادقة مع واجهة Retro Achievements API<br><br><span class="ttdesc">يمكنك نسخ أو إعادة توليد مفتاح واجهة برمجة التطبيقات الويب عن طريق تسجيل الدخول إلى موقع Retro Achievements والانتقال إلى <span class="hl">الإعدادات > المفاتيح > مفتاح واجهة برمجة التطبيقات الويب</span><br><br>🔒 سيتم تشفير المفتاح المُقدم قبل تخزينه محليًا على النظام (إذا كان نظام التشغيل الحالي يدعم التشفير)</span>`,
+        rauser: "تحديد اسم مستخدم RetroAchievements لتتبع الإنجازات",
+        rakey: `قم بتعيين مفتاح واجهة برمجة تطبيقات الويب لاستخدامه في المصادقة مع واجهة RetroAchievements API<br><br><span class="ttdesc">يمكنك نسخ أو إعادة توليد مفتاح واجهة برمجة التطبيقات الويب عن طريق تسجيل الدخول إلى موقع RetroAchievements والانتقال إلى <span class="hl">الإعدادات > المفاتيح > مفتاح واجهة برمجة التطبيقات الويب</span><br><br>🔒 سيتم تشفير المفتاح المُقدم قبل تخزينه محليًا على النظام (إذا كان نظام التشغيل الحالي يدعم التشفير)</span>`,
         rapercenttype: "تحديد ما إذا كان سيتم عرض نسب فتح الإنجازات المتقدمة أو العادية في الإشعارات",
-        retroarch: `عرض إشعارات Retro Achievements للألعاب المحاكاة عبر RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > الإعدادات > التسجيل</span> يجب تكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">تفصيل التسجيل</span>: <span class="hlgreen">تشغيل</span></li><li><span class="hllb">مستوى تسجيل الواجهة الأمامية</span>: <span class="hlgreen">1 (معلومات)</span></li><li><span class="hllb">التسجيل إلى ملف</span>: <span class="hlgreen">تشغيل</span></li><li><span class="hllb">تأريخ ملفات السجل</span>: <span class="hlred">إيقاف</span></li></ul></span>`,
-        dolphin: `عرض إشعارات Retro Achievements للألعاب المحاكاة عبر Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > عرض > إظهار إعدادات السجل</span> يجب تكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">تفصيل التسجيل</span>: <span class="hlgreen">معلومات</span></li><li><span class="hllb">مخرجات المسجل</span> > <span class="hlgreen">الكتابة إلى ملف</span></li><li><span class="hllb">أنواع السجل</span> > <span class="hlgreen">الإنجازات (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `عرض إشعارات Retro Achievements للألعاب التي يتم محاكاتها عبر PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > الأدوات > تمكين تسجيل الملفات</span> يجب أن تكون مفعّلة</span>`,
-        duckstation: `عرض إشعارات Retro Achievements للألعاب التي يتم محاكاتها عبر Duckstation<br><br><span class="ttdesc">❗ يجب تنزيل <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> ونقله إلى <span class="hl">دليل تثبيت Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > الإعدادات > الإنجازات > RAIntegration (للمطورين فقط)</span> يجب تفعيله</span>`,
-        ppsspp: `عرض إشعارات Retro Achievements للألعاب المُحاكة عبر PPSSPP<br><br><span class="ttdesc">يجب تمكين <span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> وتكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `عرض إشعارات RetroAchievements للألعاب المحاكاة عبر RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > الإعدادات > التسجيل</span> يجب تكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">تفصيل التسجيل</span>: <span class="hlgreen">تشغيل</span></li><li><span class="hllb">مستوى تسجيل الواجهة الأمامية</span>: <span class="hlgreen">1 (معلومات)</span></li><li><span class="hllb">التسجيل إلى ملف</span>: <span class="hlgreen">تشغيل</span></li><li><span class="hllb">تأريخ ملفات السجل</span>: <span class="hlred">إيقاف</span></li></ul></span>`,
+        dolphin: `عرض إشعارات RetroAchievements للألعاب المحاكاة عبر Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > عرض > إظهار إعدادات السجل</span> يجب تكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">تفصيل التسجيل</span>: <span class="hlgreen">معلومات</span></li><li><span class="hllb">مخرجات المسجل</span> > <span class="hlgreen">الكتابة إلى ملف</span></li><li><span class="hllb">أنواع السجل</span> > <span class="hlgreen">الإنجازات (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `عرض إشعارات RetroAchievements للألعاب التي يتم محاكاتها عبر PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > الأدوات > تمكين تسجيل الملفات</span> يجب أن تكون مفعّلة</span>`,
+        duckstation: `عرض إشعارات RetroAchievements للألعاب التي يتم محاكاتها عبر Duckstation<br><br><span class="ttdesc">❗ يجب تنزيل <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> ونقله إلى <span class="hl">دليل تثبيت Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > الإعدادات > الإنجازات > RAIntegration (للمطورين فقط)</span> يجب تفعيله</span>`,
+        ppsspp: `عرض إشعارات RetroAchievements للألعاب المُحاكة عبر PPSSPP<br><br><span class="ttdesc">يجب تمكين <span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> وتكوينه بالإعدادات التالية:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `تحديد مسار <span class="hl">"retroarch.log"</span> الخاص بـ RetroArch<br><br><span class="ttdesc">باستخدام إعدادات التثبيت الافتراضية، يتم تخزين <span class="hl">"retroarch.log"</span> في <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `تحديد مسار ملف السجل <span class="hl">"dolphin.log"</span> الخاص بـ Dolphin<br><br><span class="ttdesc">باستخدام إعدادات التثبيت الافتراضية، يتم حفظ <span class="hl">"dolphin.log"</span> في أحد المواقع التالية:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `تحديد مسار ملف السجل <span class="hl">"emulog.txt"</span> الخاص بـ PCSX2<br><br><span class="ttdesc">باستخدام إعدادات التثبيت الافتراضية، يتم حفظ <span class="hl">"emulog.txt"</span> في <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `تعطيل جميع اختصارات لوحة المفاتيح داخل التطبيق<br><br><span class="ttdesc">عند التفعيل، <u>لن تعمل جميع الاختصارات داخل التطبيق بعد الآن</u>. سيتم أيضًا إخفاء جميع الخيارات المتعلقة باختصارات لوحة المفاتيح</span>`,
         extwinnotify: "تبديل ظهور جميع الإشعارات على الشاشة أثناء استخدام إشعارات البث",
         usesanwatcher: `تمكين مراقب عمليات الألعاب الجديد الخاص بـ SAN<br><br><span class="ttdesc">الاختلافات بين SANWatcher الجديد وطرق التتبع التلقائي للعمليات القديمة هي كما يلي:<br><br><div class="wrapper sanwatcher"><span class="hl">تشغيل</span><ul><li>يراقب بشكل نشط أحداث بدء/إنهاء أي عملية مخزنة داخل دليل تثبيت اللعبة</li><li>لا يتطلب معرفة الملف التنفيذي للعبة لتحرير اللعبة الحالية</li><li>قد يختلف سلوك مشغّل ما قبل اللعبة، لذلك لا يمكن ضمان التوافق الكامل مع جميع ألعاب Steam</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">إيقاف</span><ul><li>يفحص دليل تثبيت اللعبة بحثًا عن أي ملفات تنفيذية قيد التشغيل بعد تشغيل اللعبة</li><li>يتطلب معرفة الملف التنفيذي للعبة لتحرير اللعبة الحالية</li><li>إذا تعذر تحديد عملية اللعبة تلقائيًا، فيجب على المستخدم إضافة إدخال جديد يدويًا إلى <span class="hl">التحرير التلقائي للألعاب</span> حتى يتم تحرير الألعاب تلقائيًا</li></ul></div>`,
-        releasewaittime: `حدد المدة التي سينتظرها SANWatcher لظهور عمليات لعبة جديدة قبل تحرير اللعبة الحالية<br><br><span class="ttdesc">على سبيل المثال، إذا كانت اللعبة الحالية تُشغّل نافذة تشغيل/إعدادات قبل اللعبة الفعلية قبل تشغيل اللعبة نفسها، فإن هذا الإعداد يحدد عدد الثواني التي سينتظرها SANWatcher لظهور نافذة اللعبة الفعلية بعد إغلاق نافذة التشغيل/الإعدادات السابقة للعبة<br><br>إذا تم اكتشاف عملية لعبة نشطة جديدة خلال فترة الانتظار هذه، فسيتم إلغاء التحرير وسيتم تتبع العملية النشطة الجديدة بدلاً من ذلك<br><br>💡 سيومض اسم اللعبة <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">وميضًا</span> في مربع <span class="hl">عرض اللعبة</span> أثناء انتظار تحرير اللعبة الحالية</span>`
+        releasewaittime: `حدد المدة التي سينتظرها SANWatcher لظهور عمليات لعبة جديدة قبل تحرير اللعبة الحالية<br><br><span class="ttdesc">على سبيل المثال، إذا كانت اللعبة الحالية تُشغّل نافذة تشغيل/إعدادات قبل اللعبة الفعلية قبل تشغيل اللعبة نفسها، فإن هذا الإعداد يحدد عدد الثواني التي سينتظرها SANWatcher لظهور نافذة اللعبة الفعلية بعد إغلاق نافذة التشغيل/الإعدادات السابقة للعبة<br><br>إذا تم اكتشاف عملية لعبة نشطة جديدة خلال فترة الانتظار هذه، فسيتم إلغاء التحرير وسيتم تتبع العملية النشطة الجديدة بدلاً من ذلك<br><br>💡 سيومض اسم اللعبة <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">وميضًا</span> في مربع <span class="hl">عرض اللعبة</span> أثناء انتظار تحرير اللعبة الحالية</span>`,
+        platcustomtext: `قم بتعيين رسالة مخصصة لإكمال اللعبة بنسبة 100% لعرضها داخل الإشعار<br><br><span class="ttdesc">سيتم إخفاء هذا الخيار عند تعطيل Customiser > الإعداد المسبق > عناصر الإشعار > وصف الإنجاز</span>`,
+        raui: "اعرض أسماء ألعاب RetroAchievements المكتشفة في واجهة عرض اللعبة/واجهة درج النظام"
     },
     update: {
         updateavailable: "تحديث متاح",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "مسار التنفيذ",
+            exepath: "مسار الملف التنفيذي",
+            linkedgame: "ربط لعبة",
+            autoreleasegame: "لعبة الإصدار التلقائي",
+            linkedgamessub: [
+                `تجاوز جميع عمليات الألعاب قيد التشغيل التي يتتبعها <span class="hl">SANWatcher</span> تلقائيًا، وبدلًا من ذلك، التحقق فقط مما إذا كان <span class="hl">الملف التنفيذي للعبة</span> المحدد نشطًا حاليًا`,
+                `اربط <span class="hl">AppID</span> لأي لعبة مع <span class="hl">الملف التنفيذي للعبة</span> المستهدف، أو <span class="hl">أزل</span> ارتباطًا موجودًا`
+            ],
+            autoreleasegamessub: [
+                `إذا كان Steam لا يزال يعرض اللعبة على أنها <i>قيد التشغيل</i> بعد إغلاق نافذة اللعبة، فجرّب إضافة إدخال جديد إلى <span class="hl">$linkgame</span>`,
+                `أضف <span class="hl">AppID</span> للعبة محددة مع <span class="hl">الملف التنفيذي للعبة</span> المتوقع، أو <span class="hl">أزل</span> إدخالًا موجودًا`,
+            ],
             managesub: [
-                `إذا كان Steam لا يزال يعرض اللعبة على أنها <i>قيد التشغيل</i> بعد إغلاق نافذة اللعبة، فحاول إضافة إدخال جديد إلى <span class="hl">التحرير التلقائي للألعاب</span>`,
-                `أضف <span class="hl">AppID</span> الخاص بلعبة معينة مع <span class="hl">ملف تشغيل اللعبة</span> المتوقع، أو <span class="hl">أزل</span> إدخالًا موجودًا`,
-                `يمكن أيضًا إضافة إدخالات جديدة عن طريق <i>النقر بزر الماوس الأيمن</i> على <span class="hl">أيقونة System Tray</span> > <span class="hl">التحرير التلقائي للعبة</span> بمجرد اكتشاف لعبة`,
+                `بمجرد اكتشاف لعبة، يمكن أيضًا إضافة إدخالات جديدة عبر <span class="hl">تركيز النافذة</span> من خلال <i>النقر بزر الماوس الأيمن</i> على <span class="hl">أيقونة علبة النظام</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>كيف يمكنني العثور على AppID الخاص بلعبة Steam؟</u></span>`
             ],
             linknew: "إدخال جديد",
             linknewsub: [
-                `أضف <span class="hl">AppID</span> الخاص بلعبة جديدة مع <span class="hl">ملف تشغيل اللعبة</span> المتوقع`,
-                `بمجرد الإضافة، يمكن <span class="hl">إزالة</span> الإدخالات عبر قائمة <span class="hl">التحرير التلقائي للألعاب</span> السابقة`
+                `اربط <span class="hl">AppID</span> للعبة جديدة مع <span class="hl">الملف التنفيذي للعبة</span> المستهدف`,
+                `بعد الإضافة، يمكن <span class="hl">إزالة</span> الإدخالات عبر قائمة <span class="hl">$linkgame</span> السابقة`
             ],
-            linkedit: "تعديل إدخال",
+            linkedit: "تعديل الإدخال",
             linkeditsub: [
-                `قم بتعديل <span class="hl">AppID</span> الخاص بلعبة موجودة مع <span class="hl">ملف تشغيل اللعبة</span> المتوقع`,
-                `بمجرد الإضافة، يمكن <span class="hl">إزالة</span> الإدخالات عبر قائمة <span class="hl">التحرير التلقائي للألعاب</span> السابقة`
+                `عدّل ارتباطًا موجودًا بين <span class="hl">AppID</span> للعبة و<span class="hl">الملف التنفيذي للعبة</span> المستهدف`,
+                `بعد الإضافة، يمكن <span class="hl">إزالة</span> الإدخالات عبر قائمة <span class="hl">$linkgame</span> السابقة`
             ],
-            link: "إضافة"
+            link: "إضافة",
+            findappid: "العثور على Steam AppID",
+            findappidsub: [
+                `لكل لعبة Steam رقم فريد مرتبط بها يُسمى <span class="hl">AppID</span>. يمكنك العثور على AppID لأي لعبة Steam بإحدى الطرق التالية:`,
+                `في <span class="hl">عميل Steam</span>، <i>انقر بزر الماوس الأيمن</i> على لعبة في <span class="hl">المكتبة</span> واختر <i>الخصائص</i> > <i>التحديثات</i> - سيظهر AppID هنا`,
+                `في <span class="hl">عنوان URL</span> الخاص بـ <span class="hl">صفحة المتجر</span> للعبة - سيكون الرقم الموجود بعد <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `مواقع مثل <span class="hl">SteamDB</span> - سيعرض قسم <span class="hl">App Info</span> قيمة AppID لكل لعبة`
+            ],
+            noexe: "لم يتم العثور على الملف التنفيذي للعبة!",
+            noexesub: "انقر هنا لمزيد من المعلومات",
+            noexedialogsub: [
+                `تعذر على Steam Achievement Notifier تحديد موقع الملف التنفيذي لهذه اللعبة تلقائيًا. يلزم معرفة موقع الملف التنفيذي للعبة حتى يمكن "إصدار" اللعبة بعد إغلاقها`,
+                `لإصدار اللعبة يدويًا بعد إغلاقها، <i>انقر بزر الماوس الأيمن</i> على <span class="hl">أيقونة علبة النظام</span> > <span class="hl">الخيارات</span> > <span class="hl">إصدار اللعبة</span>، أو استخدم <span class="hl">اختصار إصدار اللعبة</span>`,
+                `بدلًا من ذلك، انقر على زر <span class="hl">إضافة</span> أدناه لإضافة الملف التنفيذي المرتبط بأي نافذة نشطة إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">ألعاب الإصدار التلقائي</span>`,
+            ],
+            linkedgamefocussub: `لتجاوز جميع عمليات الألعاب قيد التشغيل التي يتتبعها <span class="hl">SANWatcher</span> تلقائيًا، أضف إدخالًا جديدًا إلى <span class="hl">الألعاب المرتبطة</span>`,
+            autoreleasegamefocussub: `إذا كان Steam لا يزال يعرض اللعبة على أنها <i>قيد التشغيل</i> بعد إغلاق نافذة اللعبة، فجرّب إضافة إدخال جديد إلى <span class="hl">ألعاب الإصدار التلقائي</span>`,
+            focussub: `للقيام بذلك بالنسبة للعبة الحالية، انقر على زر <span class="hl">إضافة</span> أدناه لإضافة الملف التنفيذي المرتبط بأي نافذة نشطة إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>ماذا يحدث عند النقر على زر إضافة؟</u></span>`,
+            linkgamehelp: "الربط عبر التركيز",
+            linkgamehelpsub: [
+                `سيؤدي النقر على زر <span class="hl">إضافة</span> إلى إضافة إدخال جديد تلقائيًا إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">ألعاب الإصدار التلقائي</span>، باستخدام معلومات النافذة النشطة حاليًا.`,
+                `بعد النقر على زر <span class="hl">إضافة</span>، سيبدأ مؤقت لمدة 5 ثوانٍ`,
+                `قبل انتهاء المؤقت، ركّز نافذة اللعبة`,
+                `بمجرد انتهاء المؤقت، سيُضاف إدخال جديد لـ <span class="hl">AppID</span> الحالي إلى <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">ألعاب الإصدار التلقائي</span>، باستخدام الملف التنفيذي المرتبط بالنافذة النشطة`,
+                `ستستبدل المحاولات الجديدة الإدخالات الموجودة، أو يمكن إزالة الإدخال عبر <span class="hl">الإعدادات</span> > <span class="hl">الألعاب</span> > <span class="hl">ألعاب الإصدار التلقائي</span> بالنقر على الزر <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "تعذر إضافة النافذة",
+            addlinkfailedsub: `انقر على زر <span class="hl">إضافة</span> للمحاولة مرة أخرى`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `أضف <span class="hl">AppID</span> لأي لعبة للتبديل تلقائيًا إلى <span class="hl">الثيمات</span> عند اكتشافها`,
-                `يمكن اختيار أي <span class="hl">ثيم</span> محفوظ لكل نوع من الإشعارات، بالإضافة إلى الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">للقطة الشاشة</span>`,
-                `<span class="hl" id="appidhelp"><u>كيف أجد معرف تطبيق لعبة Steam؟</u></span>`
+                `أضف <span class="hl">AppID</span>/<span class="hl">GameID</span> لأي لعبة للتبديل تلقائيًا بين <span class="hl">السمات</span> عند اكتشافها`,
+                `يمكن اختيار أي <span class="hl">سمة</span> محفوظة لكل نوع من الإشعارات، بالإضافة إلى الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">لقطة الشاشة</span>`,
+                `<span class="hl help" id="appidhelp"><u>كيف يمكنني العثور على AppID للعبة على Steam؟</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>كيف يمكنني العثور على GameID للعبة على RetroAchievements؟</u></span>`
             ],
             themeswitchnew: "تبديل تلقائي جديد",
             themeswitchnewsub: [
-                `أدخل <span class="hl">AppID</span> الخاص باللعبة، بالإضافة إلى الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">للقطة الشاشة</span>`,
-                `اختر أي <span class="hl">ثيم</span> للتبديل إليه لكل نوع من الإشعارات عند اكتشاف <span class="hl">AppID</span> الخاص بهذه اللعبة`
+                `أدخل <span class="hl">AppID</span>/<span class="hl">GameID</span> الخاص باللعبة، بالإضافة إلى الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">لقطة الشاشة</span>`,
+                `يمكن إدخال عدة <span class="hl">AppIDs</span>/<span class="hl">GameIDs</span> دفعة واحدة عند فصلها بفاصلة (<code>,</code>) أو فاصلة منقوطة (<code>;</code>)`,
+                `حدد <span class="hl">السمة</span> التي سيتم التبديل إليها لكل نوع من الإشعارات عند اكتشاف <span class="hl">AppID</span>/<span class="hl">GameID</span> الخاص بهذه اللعبة`
             ],
-            themeswitchedit: "تحرير التبديل التلقائي",
+            themeswitchedit: "تعديل التبديل التلقائي",
             themeswitcheditsub: [
-                `تحرير الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">للقطات الشاشة</span> لـ<span class="hl">AppID</span> الخاص بهذه اللعبة`,
-                `تغيير <span class="hl">السمة</span> التي يتم التبديل إليها لكل نوع إشعار عند اكتشاف <span class="hl">AppID</span> الخاص بهذه اللعبة`
+                `عدّل الشاشة المطلوبة لاستخدامها كمصدر <span class="hl">لقطة الشاشة</span> لـ <span class="hl">AppID</span>/<span class="hl">GameID</span> الخاص بهذه اللعبة`,
+                `غيّر <span class="hl">السمة</span> التي سيتم التبديل إليها لكل نوع من الإشعارات عند اكتشاف <span class="hl">AppID</span>/<span class="hl">GameID</span> الخاص بهذه اللعبة`
             ],
-            themes: "الثيمات",
+            themes: "السمات",
             src: "مصدر لقطة الشاشة",
-            themedeleted: "تم حذف السمة"
+            themedeleted: "تم حذف السمة",
+            rafindgameid: "العثور على RA GameID",
+            rafindgameidsub: [
+                `لكل لعبة على RetroAchievements رقم فريد مرتبط بها يُسمى <span class="hl">GameID</span>. يمكنك العثور على GameID الخاص بأي لعبة على RetroAchievements من خلال التحقق من:`,
+                `عنوان <span class="hl">URL</span> الخاص <span class="hl">بصفحة اللعبة</span> على موقع RetroAchievements — سيكون الرقم الموجود بعد <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

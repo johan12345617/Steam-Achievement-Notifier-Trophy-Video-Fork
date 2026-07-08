@@ -61,36 +61,6 @@ export const translations = {
         resume: "Wznów",
         new: "Nowy...",
         nodata: "Brak danych",
-        findappid: "Znajdź AppID",
-        findappidsub: [
-            `Każda gra Steam ma przypisany do niej unikalny numer - nazywany <span class="hl">AppID</span>. Możesz znaleźć AppID powiązane z dowolną grą Steam, sprawdzając jedną z poniższych metod:`,
-            `W <span class="hl">kliencie Steam</span>, kliknij prawym przyciskiem myszy grę w <span class="hl">bibliotece</span>, a następnie wybierz <i>Właściwości</i> > <i>Aktualizacje</i> - tutaj będzie wymieniony AppID`,
-            `URL do <span class="hl">strony sklepu</span> gry - będzie to liczba wymieniona po <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Strony internetowe takie jak <span class="hl">SteamDB</span> - sekcja <span class="hl">Informacje o aplikacji</span> wylistuje AppID dla każdej gry`
-        ],
-        noexe: "Nie znaleziono pliku EXE gry!",
-        noexesub: "Kliknij tutaj, aby uzyskać więcej informacji",
-        noexedialogsub: [
-            `Steam Achievement Notifier nie był w stanie automatycznie zlokalizować pliku wykonywalnego tej gry. Lokalizacja pliku wykonywalnego gry jest wymagana, aby można było „zwolnić” grę po jej zamknięciu`,
-            `Aby ręcznie zwolnić grę po jej zamknięciu, <i>kliknij prawym przyciskiem myszy</i> <span class="hl">ikonę zasobnika systemowego</span> > <span class="hl">Opcje</span> > <span class="hl">Zwolnij grę</span> lub użyj <span class="hl">Skrótu zwalniania gry</span>`,
-            `Alternatywnie kliknij poniżej przycisk <span class="hl">Dodaj</span>, aby dodać plik wykonywalny powiązany z aktualnie aktywnym oknem do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>`,
-        ],
-        autorelease: "Automatyczne zwalnianie gry",
-        autoreleasesub: [
-            `Jeśli Steam nadal pokazuje grę jako <i>W grze</i> po zamknięciu okna gry, spróbuj dodać nowy wpis do <span class="hl">Gry z automatycznym zwalnianiem</span>`,
-            `Aby zrobić to dla bieżącej gry, kliknij poniżej przycisk <span class="hl">Dodaj</span>, aby dodać plik wykonywalny powiązany z aktualnie aktywnym oknem do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Co się stanie po kliknięciu przycisku Dodaj?</u></span>`,
-        linkgamehelp: "Dodaj wpis przez fokus",
-        linkgamehelpsub: [
-            `Kliknięcie przycisku <span class="hl">Dodaj</span> spowoduje automatyczne dodanie nowego wpisu do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, przy użyciu informacji z aktualnie aktywnego okna.`,
-            `Po kliknięciu przycisku <span class="hl">Dodaj</span> rozpocznie się 5-sekundowy licznik`,
-            `Zanim licznik się zakończy, ustaw fokus na oknie gry`,
-            `Po zakończeniu licznika zostanie dodany nowy wpis dla bieżącego <span class="hl">AppID</span> do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, przy użyciu pliku wykonywalnego powiązanego z aktywnym oknem`,
-            `Nowe próby nadpiszą istniejące wpisy lub wpis można usunąć przez <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, klikając przycisk <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "Nie można dodać okna",
-        addlinkfailedsub: `Kliknij przycisk <span class="hl">Dodaj</span>, aby spróbować ponownie`,
         webhookunlockmsg: "$user odblokował osiągnięcie",
         webhookunlockmsgplat: "$user odblokował wszystkie osiągnięcia",
         webhookingame: "w $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Dziękujemy za testowanie! 💜"
         ],
         betaghreleases: "Wydania",
-        checkapplog: "Sprawdź dziennik aplikacji, aby uzyskać szczegóły."
+        checkapplog: "Sprawdź dziennik aplikacji, aby uzyskać szczegóły.",
+        workercrash: "Worker uległ awarii!",
+        workercrashsub: "Kliknij tutaj, aby ponownie uruchomić Worker i ponowić śledzenie gry"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Gry",
             content: {
-                linkedgames: "Gry z automatycznym zwalnianiem",
+                linkedgames: "Powiązane gry",
+                autoreleasegames: "Gry z automatycznym zwalnianiem",
                 themeswitch: "Automatyczna zmiana motywów",
                 exclusionlist: "Lista wyłączeń",
                 inclusionlist: "Lista dołączania",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulatory",
                 rauser: "Nazwa użytkownika",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Oczekiwanie na zdarzenie gry",
                 start: "Rozpoczynanie gry",
                 stop: "Zatrzymywanie gry",
-                achievement: "Osiągnięcie odblokowane"
+                achievement: "Osiągnięcie odblokowane",
+                raui: "Użyj interfejsu wyświetlania gry"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Skala",
                 customtext: "Niestandardowy Tekst",
                 usegametitle: "Użyj Tytułu Gry",
-                customfont: "Niestandardowa Czcionka"
+                customfont: "Niestandardowa Czcionka",
+                platcustomtext: "Niestandardowy tekst 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Pokaż procent odblokowania osiągnięcia zamiast wartości XP/S",
         displaytime: "Ustaw liczbę sekund, przez które będzie wyświetlane powiadomienie",
         scale: "Zwiększ lub zmniejsz rozmiar powiadomienia",
-        customtext: "Ustaw niestandardową wiadomość do wyświetlenia w powiadomieniu",
+        customtext: `Ustaw niestandardową wiadomość wyświetlaną w powiadomieniu<br><br><span class="ttdesc">Ta opcja będzie ukryta, gdy Customiser > Ustawienie wstępne > Elementy powiadomień > Wiadomość odblokowania jest wyłączona</span>`,
         usegametitle: "Wyświetl tytuł bieżącej gry w powiadomieniu",
         customfont: "Wczytaj niestandardową czcionkę do użycia w powiadomieniu",
         soundmode: "Wybierz pojedynczy plik dźwiękowy lub losowo wybrany plik dźwiękowy z folderu zawierającego wiele plików dźwiękowych, gdy wystąpi powiadomienie",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Lokalizacja, w której będą przechowywane obrazy powiadomień generowane przez tę opcję",
         ssenabled: "Włącz lub wyłącz generowanie multimediów dla tego typu",
         checkforupdates: `Sprawdź, czy na GitHubie została wydana nowa wersja aplikacji. Jeśli aktualizacja jest dostępna, zostanie automatycznie pobrana i zainstalowana po potwierdzeniu w oknie dialogowym <span class="hl">Aktualizacja dostępna</span>`,
-        linkedgames: `Ominięcie <span class="hl">automatycznego śledzenia procesów</span> dla konkretnych gier na platformie Steam<br><br><span class="ttdesc">Ta opcja powinna być używana tylko w bardzo konkretnych scenariuszach. Użytkownicy nie powinni potrzebować jej w normalnych warunkach!</span>`,
+        linkedgames: `Pomiń <span class="hl">SANWatcher</span> dla określonych gier Steam<br><br><span class="ttdesc">Ta opcja powinna być używana wyłącznie w bardzo specyficznych sytuacjach. W normalnych okolicznościach użytkownicy nie powinni z niej korzystać!</span>`,
+        autoreleasegames: `Pomiń <span class="hl">automatyczne śledzenie procesów</span> dla określonych gier Steam<br><br><span class="ttdesc">Ta opcja powinna być używana wyłącznie w bardzo specyficznych sytuacjach. W normalnych okolicznościach użytkownicy nie powinni z niej korzystać!</span>`,
         exclusionlist: `Zapobieganie śledzeniu osiągnięć w konkretnych grach na platformie Steam przez aplikację<br><br><span class="ttdesc">Ta opcja powinna być używana tylko w bardzo konkretnych scenariuszach. Użytkownicy nie powinni potrzebować jej w normalnych warunkach!</span>`,
         inclusionlist: `Zablokuj śledzenie wszystkich gier Steam przez aplikację, chyba że zostały określone<br><br><span class="ttdesc">Ta opcja powinna być używana tylko w bardzo specyficznych przypadkach. Użytkownicy nie powinni jej potrzebować w normalnych okolicznościach!</span>`,
         ovx: "Przesuń powiadomienie wyświetlane na zrzucie ekranu poziomo",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Ustaw kolor używany w osadzaniu webhooka, gdy odblokowywane jest osiągnięcie $rare",
         webhookembedcolorplat: "Ustaw kolor używany w osadzaniu webhooka, gdy odblokowywane jest osiągnięcie $plat",
         raemus: "Wyświetlaj powiadomienia, gdy gry są wykrywane w obsługiwanych emulatorach",
-        rauser: "Ustaw nazwę użytkownika Retro Achievements do śledzenia osiągnięć",
-        rakey: `Ustaw klucz Web API, który będzie używany do autentykacji z API Retro Achievements<br><br><span class="ttdesc">Klucz Web API może zostać skopiowany lub ponownie wygenerowany, logując się na stronie Retro Achievements i przechodząc do <span class="hl">Ustawienia > Klucze > Web API Key</span><br><br>🔒 Podany klucz zostanie zaszyfrowany przed zapisaniem go lokalnie w systemie (jeśli aktualny system operacyjny wspiera szyfrowanie)</span>`,
+        rauser: "Ustaw nazwę użytkownika RetroAchievements do śledzenia osiągnięć",
+        rakey: `Ustaw klucz Web API, który będzie używany do autentykacji z API RetroAchievements<br><br><span class="ttdesc">Klucz Web API może zostać skopiowany lub ponownie wygenerowany, logując się na stronie RetroAchievements i przechodząc do <span class="hl">Ustawienia > Klucze > Web API Key</span><br><br>🔒 Podany klucz zostanie zaszyfrowany przed zapisaniem go lokalnie w systemie (jeśli aktualny system operacyjny wspiera szyfrowanie)</span>`,
         rapercenttype: "Ustaw, czy chcesz wyświetlać procenty odblokowanych osiągnięć w trybie Hardcore lub Softcore w powiadomieniach",
-        retroarch: `Wyświetl powiadomienia Retro Achievements dla gier emulowanych za pomocą RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Ustawienia > Logowanie</span> musi być skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Szczegółowość logowania</span>: <span class="hlgreen">WŁĄCZONE</span></li><li><span class="hllb">Poziom logowania interfejsu</span>: <span class="hlgreen">1 (Informacje)</span></li><li><span class="hllb">Logowanie do pliku</span>: <span class="hlgreen">WŁĄCZONE</span></li><li><span class="hllb">Znaczniki czasowe dla plików logów</span>: <span class="hlred">WYŁĄCZONE</span></li></ul></span>`,
-        dolphin: `Wyświetl powiadomienia Retro Achievements dla gier emulowanych za pomocą Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Widok > Pokaż konfigurację logów</span> musi być skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Szczegółowość</span>: <span class="hlgreen">Informacje</span></li><li><span class="hllb">Wyniki logowania</span> > <span class="hlgreen">Zapisz do pliku</span></li><li><span class="hllb">Typy logów</span> > <span class="hlgreen">Osiągnięcia (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Wyświetl powiadomienia Retro Achievements dla gier emulowanych za pomocą PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Narzędzia > Włącz logowanie do pliku</span> musi być włączone</span>`,
-        duckstation: `Wyświetl powiadomienia Retro Achievements dla gier emulowanych za pomocą Duckstation<br><br><span class="ttdesc">❗ Plik <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> musi zostać pobrany i przeniesiony do <span class="hl">folderu instalacyjnego Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Ustawienia > Osiągnięcia > RAIntegration (Tylko dla deweloperów)</span> musi być włączone</span>`,
-        ppsspp: `Wyświetlaj powiadomienia Retro Achievements dla gier emulowanych za pomocą PPSSPP<br><br><span class="ttdesc"><span class="hl">Ustawienia > Narzędzia > Narzędzia deweloperskie > Ogólne > Zapisuj do pliku</span> musi być włączone i skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Osiągnięcia</span>: <span class="hlgreen">Informacje</span></span>`,
+        retroarch: `Wyświetl powiadomienia RetroAchievements dla gier emulowanych za pomocą RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Ustawienia > Logowanie</span> musi być skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Szczegółowość logowania</span>: <span class="hlgreen">WŁĄCZONE</span></li><li><span class="hllb">Poziom logowania interfejsu</span>: <span class="hlgreen">1 (Informacje)</span></li><li><span class="hllb">Logowanie do pliku</span>: <span class="hlgreen">WŁĄCZONE</span></li><li><span class="hllb">Znaczniki czasowe dla plików logów</span>: <span class="hlred">WYŁĄCZONE</span></li></ul></span>`,
+        dolphin: `Wyświetl powiadomienia RetroAchievements dla gier emulowanych za pomocą Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Widok > Pokaż konfigurację logów</span> musi być skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Szczegółowość</span>: <span class="hlgreen">Informacje</span></li><li><span class="hllb">Wyniki logowania</span> > <span class="hlgreen">Zapisz do pliku</span></li><li><span class="hllb">Typy logów</span> > <span class="hlgreen">Osiągnięcia (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Wyświetl powiadomienia RetroAchievements dla gier emulowanych za pomocą PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Narzędzia > Włącz logowanie do pliku</span> musi być włączone</span>`,
+        duckstation: `Wyświetl powiadomienia RetroAchievements dla gier emulowanych za pomocą Duckstation<br><br><span class="ttdesc">❗ Plik <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> musi zostać pobrany i przeniesiony do <span class="hl">folderu instalacyjnego Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Ustawienia > Osiągnięcia > RAIntegration (Tylko dla deweloperów)</span> musi być włączone</span>`,
+        ppsspp: `Wyświetlaj powiadomienia RetroAchievements dla gier emulowanych za pomocą PPSSPP<br><br><span class="ttdesc"><span class="hl">Ustawienia > Narzędzia > Narzędzia deweloperskie > Ogólne > Zapisuj do pliku</span> musi być włączone i skonfigurowane z następującymi ustawieniami:<br><br><ul><li><span class="hllb">Osiągnięcia</span>: <span class="hlgreen">Informacje</span></span>`,
         retroarchpath: `Ustaw ścieżkę do pliku logu <span class="hl">"retroarch.log"</span> RetroArcha<br><br><span class="ttdesc">Przy domyślnych ustawieniach instalacji, <span class="hl">"retroarch.log"</span> jest przechowywany w <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Ustaw ścieżkę do pliku logu <span class="hl">"dolphin.log"</span> Dolphin<br><br><span class="ttdesc">Przy domyślnych ustawieniach instalacji, <span class="hl">"dolphin.log"</span> jest przechowywany w jednym z następujących miejsc:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Ustaw ścieżkę do pliku logu <span class="hl">"emulog.txt"</span> PCSX2<br><br><span class="ttdesc">Przy domyślnych ustawieniach instalacji, <span class="hl">"emulog.txt"</span> jest przechowywany w <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Wyłącza wszystkie skróty klawiaturowe w aplikacji<br><br><span class="ttdesc">Po włączeniu <u>wszystkie skróty w aplikacji przestaną działać</u>. Wszystkie opcje związane ze skrótami klawiaturowymi również zostaną ukryte</span>`,
         extwinnotify: "Przełącz widoczność wszystkich powiadomień ekranowych podczas korzystania ze Stream Notifications",
         usesanwatcher: `Włącz nowy monitor procesów gier SAN<br><br><span class="ttdesc">Różnice między nowym SANWatcher a starymi metodami automatycznego śledzenia procesów są następujące:<br><br><div class="wrapper sanwatcher"><span class="hl">ON</span><ul><li>Aktywnie monitoruje zdarzenia uruchomienia/zakończenia dla każdego procesu znajdującego się w katalogu instalacyjnym gry</li><li>Nie wymaga znajomości pliku wykonywalnego gry, aby zwolnić bieżącą grę</li><li>Zachowanie programów uruchamiających przed startem gry może się różnić, dlatego pełna kompatybilność ze wszystkimi grami Steam nie jest gwarantowana</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">OFF</span><ul><li>Po uruchomieniu gry skanuje katalog instalacyjny gry w poszukiwaniu uruchomionych plików wykonywalnych</li><li>Wymaga znajomości pliku wykonywalnego gry, aby zwolnić bieżącą grę</li><li>Jeśli proces gry nie może zostać określony automatycznie, użytkownik musi ręcznie dodać nowy wpis do <span class="hl">Gry z automatycznym zwalnianiem</span>, aby gry były automatycznie zwalniane</li></ul></div>`,
-        releasewaittime: `Ustaw, jak długo SANWatcher ma czekać na uruchomienie nowych procesów gry przed zwolnieniem bieżącej gry<br><br><span class="ttdesc">Na przykład, jeśli bieżąca gra uruchamia program startowy lub okno konfiguracji przed uruchomieniem właściwej gry, to ustawienie określa liczbę sekund, przez które SANWatcher będzie czekać na pojawienie się właściwego okna gry po zamknięciu programu startowego lub okna konfiguracji<br><br>Jeśli w tym czasie oczekiwania zostanie wykryty nowy aktywny proces gry, zwolnienie zostanie anulowane, a zamiast tego śledzony będzie nowo aktywny proces<br><br>💡 Nazwa gry będzie <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">migać</span> w polu <span class="hl">Wyświetlanie Gry</span>, gdy bieżąca gra oczekuje na zwolnienie</span>`
+        releasewaittime: `Ustaw, jak długo SANWatcher ma czekać na uruchomienie nowych procesów gry przed zwolnieniem bieżącej gry<br><br><span class="ttdesc">Na przykład, jeśli bieżąca gra uruchamia program startowy lub okno konfiguracji przed uruchomieniem właściwej gry, to ustawienie określa liczbę sekund, przez które SANWatcher będzie czekać na pojawienie się właściwego okna gry po zamknięciu programu startowego lub okna konfiguracji<br><br>Jeśli w tym czasie oczekiwania zostanie wykryty nowy aktywny proces gry, zwolnienie zostanie anulowane, a zamiast tego śledzony będzie nowo aktywny proces<br><br>💡 Nazwa gry będzie <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">migać</span> w polu <span class="hl">Wyświetlanie Gry</span>, gdy bieżąca gra oczekuje na zwolnienie</span>`,
+        platcustomtext: `Ustaw niestandardową wiadomość ukończenia gry w 100%, która będzie wyświetlana w powiadomieniu<br><br><span class="ttdesc">Ta opcja będzie ukryta, gdy Customiser > Ustawienie wstępne > Elementy powiadomień > Opis osiągnięcia jest wyłączony</span>`,
+        raui: "Wyświetlaj nazwy wykrytych gier RetroAchievements w interfejsie wyświetlania gry/obszarze powiadomień systemowych"
     },
     update: {
         updateavailable: "Dostępna aktualizacja",
@@ -912,23 +890,59 @@ export const translations = {
     linkgame: {
         content: {
             exepath: "Ścieżka do pliku wykonywalnego",
+            linkedgame: "Powiąż grę",
+            autoreleasegame: "Automatyczne zwalnianie gry",
+            linkedgamessub: [
+                `Zastąp wszystkie uruchomione procesy gier śledzone automatycznie przez <span class="hl">SANWatcher</span> i zamiast tego sprawdzaj tylko, czy wybrany <span class="hl">plik wykonywalny gry</span> jest aktualnie aktywny`,
+                `Powiąż <span class="hl">AppID</span> dowolnej gry z docelowym <span class="hl">plikiem wykonywalnym gry</span> lub <span class="hl">usuń</span> istniejące powiązanie`
+            ],
+            autoreleasegamessub: [
+                `Jeśli Steam nadal pokazuje grę jako <i>Uruchomioną</i> po zamknięciu okna gry, spróbuj dodać nowy wpis w <span class="hl">$linkgame</span>`,
+                `Dodaj <span class="hl">AppID</span> określonej gry wraz z odpowiadającym jej <span class="hl">plikiem wykonywalnym gry</span> lub <span class="hl">usuń</span> istniejący wpis`,
+            ],
             managesub: [
-                `Jeśli Steam nadal pokazuje grę jako <i>W grze</i> po zamknięciu okna gry, spróbuj dodać nowy wpis do <span class="hl">Gry z automatycznym zwalnianiem</span>`,
-                `Dodaj <span class="hl">AppID</span> konkretnej gry wraz z oczekiwanym <span class="hl">plikiem wykonywalnym gry</span> lub <span class="hl">usuń</span> istniejący wpis`,
-                `Nowe wpisy można również dodać, <i>klikając prawym przyciskiem myszy</i> <span class="hl">ikonę zasobnika systemowego</span> > <span class="hl">Automatyczne zwalnianie gry</span>, gdy gra zostanie wykryta`,
+                `Po wykryciu gry nowe wpisy można również dodawać za pomocą <span class="hl">aktywnego okna</span>, klikając <i>prawym przyciskiem myszy</i> <span class="hl">ikonę w zasobniku systemowym</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>Jak znaleźć AppID gry Steam?</u></span>`
             ],
             linknew: "Nowy wpis",
             linknewsub: [
-                `Dodaj <span class="hl">AppID</span> nowej gry wraz z oczekiwanym <span class="hl">plikiem wykonywalnym gry</span>`,
-                `Po dodaniu wpisy można <span class="hl">usunąć</span> przez poprzednie menu <span class="hl">Gry z automatycznym zwalnianiem</span>`
+                `Powiąż <span class="hl">AppID</span> nowej gry z docelowym <span class="hl">plikiem wykonywalnym gry</span>`,
+                `Po dodaniu wpisy można <span class="hl">usunąć</span> z poprzedniego menu <span class="hl">$linkgame</span>`
             ],
             linkedit: "Edytuj wpis",
             linkeditsub: [
-                `Edytuj <span class="hl">AppID</span> istniejącej gry wraz z oczekiwanym <span class="hl">plikiem wykonywalnym gry</span>`,
-                `Po dodaniu wpisy można <span class="hl">usunąć</span> przez poprzednie menu <span class="hl">Gry z automatycznym zwalnianiem</span>`
+                `Edytuj istniejące powiązanie między <span class="hl">AppID</span> gry a docelowym <span class="hl">plikiem wykonywalnym gry</span>`,
+                `Po dodaniu wpisy można <span class="hl">usunąć</span> z poprzedniego menu <span class="hl">$linkgame</span>`
             ],
-            link: "Dodaj"
+            link: "Dodaj",
+            findappid: "Znajdź Steam AppID",
+            findappidsub: [
+                `Każda gra Steam ma przypisany unikalny numer zwany <span class="hl">AppID</span>. AppID dowolnej gry Steam można znaleźć na jeden z następujących sposobów:`,
+                `W <span class="hl">kliencie Steam</span> kliknij <i>prawym przyciskiem myszy</i> grę w <span class="hl">Bibliotece</span> i wybierz <i>Właściwości</i> > <i>Aktualizacje</i> — AppID będzie tam wyświetlone`,
+                `<span class="hl">Adres URL</span> <span class="hl">strony sklepu</span> gry — będzie to numer znajdujący się po <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Strony internetowe takie jak <span class="hl">SteamDB</span> — sekcja <span class="hl">App Info</span> zawiera AppID każdej gry`
+            ],
+            noexe: "Nie znaleziono pliku EXE gry!",
+            noexesub: "Kliknij tutaj, aby uzyskać więcej informacji",
+            noexedialogsub: [
+                `Steam Achievement Notifier nie mógł automatycznie zlokalizować pliku wykonywalnego tej gry. Lokalizacja pliku wykonywalnego gry jest wymagana, aby można było „zwolnić” grę po jej zamknięciu`,
+                `Aby ręcznie zwolnić grę po jej zamknięciu, <i>kliknij prawym przyciskiem myszy</i> <span class="hl">ikonę w zasobniku systemowym</span> > <span class="hl">Opcje</span> > <span class="hl">Zwolnij grę</span> lub użyj <span class="hl">skrótu Zwolnij grę</span>`,
+                `Alternatywnie kliknij poniższy przycisk <span class="hl">Dodaj</span>, aby dodać plik wykonywalny skojarzony z aktualnie aktywnym oknem do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>`,
+            ],
+            linkedgamefocussub: `Aby zastąpić wszystkie uruchomione procesy gier śledzone automatycznie przez <span class="hl">SANWatcher</span>, dodaj nowy wpis do <span class="hl">Powiązane gry</span>`,
+            autoreleasegamefocussub: `Jeśli Steam nadal pokazuje grę jako <i>Uruchomioną</i> po zamknięciu okna gry, spróbuj dodać nowy wpis do <span class="hl">Gry z automatycznym zwalnianiem</span>`,
+            focussub: `Aby zrobić to dla bieżącej gry, kliknij poniższy przycisk <span class="hl">Dodaj</span>, aby dodać plik wykonywalny skojarzony z aktualnie aktywnym oknem do <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Co się stanie po kliknięciu przycisku Dodaj?</u></span>`,
+            linkgamehelp: "Powiąż przez aktywne okno",
+            linkgamehelpsub: [
+                `Kliknięcie przycisku <span class="hl">Dodaj</span> automatycznie utworzy nowy wpis w <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, wykorzystując informacje z aktualnie aktywnego okna.`,
+                `Po kliknięciu przycisku <span class="hl">Dodaj</span> rozpocznie się 5-sekundowe odliczanie`,
+                `Przed zakończeniem odliczania przełącz fokus na okno gry`,
+                `Po zakończeniu odliczania zostanie dodany nowy wpis dla bieżącego <span class="hl">AppID</span> w <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, wykorzystujący plik wykonywalny skojarzony z aktywnym oknem`,
+                `Nowe próby zastąpią istniejące wpisy lub wpis można usunąć w <span class="hl">Ustawienia</span> > <span class="hl">Gry</span> > <span class="hl">Gry z automatycznym zwalnianiem</span>, klikając przycisk <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Nie udało się dodać okna",
+            addlinkfailedsub: `Kliknij przycisk <span class="hl">Dodaj</span>, aby spróbować ponownie`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Dodaj <span class="hl">AppID</span> dowolnej gry, aby automatycznie przełączać <span class="hl">motywy</span> po wykryciu`,
-                `Dowolny zapisany <span class="hl">motyw</span> można wybrać dla każdego typu powiadomienia, razem z żądaną monitorem, który ma być używany jako <span class="hl">Źródło zrzutu ekranu</span>`,
-                `<span class="hl" id="appidhelp"><u>Jak znaleźć AppID gry na Steamie?</u></span>`
+                `Dodaj <span class="hl">AppID</span>/<span class="hl">GameID</span> dowolnej gry, aby automatycznie przełączać <span class="hl">motywy</span> po jej wykryciu`,
+                `Każdy zapisany <span class="hl">motyw</span> może być wybrany dla każdego typu powiadomienia, wraz z wybranym monitorem używanym jako <span class="hl">źródło zrzutu ekranu</span>`,
+                `<span class="hl help" id="appidhelp"><u>Jak znaleźć AppID gry Steam?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Jak znaleźć GameID gry RetroAchievements?</u></span>`
             ],
             themeswitchnew: "Nowe automatyczne przełączanie",
             themeswitchnewsub: [
-                `Wprowadź <span class="hl">AppID</span> gry, razem z żądaną monitorem, który ma być używany jako <span class="hl">Źródło zrzutu ekranu</span>`,
-                `Wybierz, który <span class="hl">motyw</span> ma być używany dla każdego typu powiadomienia, gdy AppID tej gry zostanie wykryty`
+                `Wprowadź <span class="hl">AppID</span>/<span class="hl">GameID</span> gry oraz wybrany monitor jako <span class="hl">źródło zrzutu ekranu</span>`,
+                `Wiele <span class="hl">AppID</span>/<span class="hl">GameID</span> można wprowadzić jednocześnie, oddzielając je przecinkiem (<code>,</code>) lub średnikiem (<code>;</code>)`,
+                `Wybierz, na jaki <span class="hl">motyw</span> przełączyć się dla każdego typu powiadomienia po wykryciu <span class="hl">AppID</span>/<span class="hl">GameID</span> tej gry`
             ],
-            themeswitchedit: "Edytuj automatyczną zmianę",
+            themeswitchedit: "Edytuj automatyczne przełączanie",
             themeswitcheditsub: [
-                `Edytuj wybrany monitor używany jako <span class="hl">źródło zrzutów ekranu</span> dla <span class="hl">AppID</span> tej gry`,
-                `Zmień, na jaki <span class="hl">motyw</span> ma być przełączane dla każdego typu powiadomienia, gdy wykryty zostanie <span class="hl">AppID</span> tej gry`
+                `Edytuj wybrany monitor używany jako <span class="hl">źródło zrzutu ekranu</span> dla <span class="hl">AppID</span>/<span class="hl">GameID</span> tej gry`,
+                `Zmień, na jaki <span class="hl">motyw</span> przełączać się dla każdego typu powiadomienia po wykryciu <span class="hl">AppID</span>/<span class="hl">GameID</span> tej gry`
             ],
             themes: "Motywy",
             src: "Źródło zrzutu ekranu",
-            themedeleted: "Motyw usunięty"
+            themedeleted: "Motyw usunięty",
+            rafindgameid: "Znajdź GameID RA",
+            rafindgameidsub: [
+                `Każda gra RetroAchievements ma przypisany unikalny numer zwany <span class="hl">GameID</span>. Możesz znaleźć GameID dowolnej gry RetroAchievements, sprawdzając:`,
+                `Adres <span class="hl">URL</span> strony gry na stronie RetroAchievements — jest to numer po <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

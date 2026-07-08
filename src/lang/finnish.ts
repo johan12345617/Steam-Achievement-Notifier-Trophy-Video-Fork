@@ -61,36 +61,6 @@ export const translations = {
         resume: "Jatka",
         new: "Uusi...",
         nodata: "Ei tietoja",
-        findappid: "Etsi AppID",
-        findappidsub: [
-            `Jokaisella Steam-pelillä on siihen liittyvä yksilöllinen numero - kutsutaan <span class="hl">AppID:ksi</span>. Voit löytää minkä tahansa Steam-pelin AppID:n tarkistamalla yhden seuraavista tavoista:`,
-            `Steam-asiakkaassa, napsauta hiiren kakkospainikkeella peliä <span class="hl">Kirjastossa</span> ja valitse <i>Ominaisuudet</i> > <i>Päivitykset</i> - AppID näkyy täällä`,
-            `Pelin <span class="hl">Kaupan sivun URL-osoite</span> - se on numero, joka on listattu <span class="hl">app/</span> -jälkeen: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Verkkosivustot kuten <span class="hl">SteamDB</span> - <span class="hl">App-tiedot</span> -osio listaa AppID:n jokaiselle pelille`
-        ],
-        noexe: "Pelin EXE:tä ei löydy!",
-        noexesub: "Klikkaa tästä saadaksesi lisätietoja",
-        noexedialogsub: [
-            `Steam Achievement Notifier ei pystynyt paikantamaan tämän pelin suoritettavaa tiedostoa automaattisesti. Pelin suoritettavan tiedoston sijainti vaaditaan, jotta peli voidaan "vapauttaa" sen sulkemisen jälkeen`,
-            `Vapauttaaksesi pelin manuaalisesti sen sulkemisen jälkeen, <i>napsauta hiiren oikealla painikkeella</i> <span class="hl">System Tray -kuvaketta</span> > <span class="hl">Asetukset</span> > <span class="hl">Vapauta peli</span>, tai käytä <span class="hl">Pelin vapautuksen pikanäppäintä</span>`,
-            `Vaihtoehtoisesti napsauta alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi minkä tahansa aktiivisen ikkunan siihen liittyvän suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Pelien automaattinen vapautus</span>`,
-        ],
-        autorelease: "Pelien automaattinen vapautus",
-        autoreleasesub: [
-            `Jos Steam näyttää pelin edelleen tilassa <i>Pelaa</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">Pelien automaattinen vapautus</span>`,
-            `Tehdäksesi tämän nykyiselle pelille, napsauta alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi minkä tahansa aktiivisen ikkunan siihen liittyvän suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Pelien automaattinen vapautus</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Mitä tapahtuu, kun napsautan Lisää-painiketta?</u></span>`,
-        linkgamehelp: "Lisää merkintä fokuksen kautta",
-        linkgamehelpsub: [
-            `Napsauttamalla <span class="hl">Lisää</span>-painiketta lisätään automaattisesti uusi merkintä kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Pelien automaattinen vapautus</span>, käyttäen tietoja tällä hetkellä aktiivisesta ikkunasta.`,
-            `Lisää-painikkeen napsauttamisen jälkeen käynnistyy 5 sekunnin ajastin`,
-            `Ennen kuin ajastin päättyy, siirrä fokus pelin ikkunaan`,
-            `Kun ajastin on päättynyt, nykyiselle <span class="hl">AppID</span>:lle lisätään uusi merkintä kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Pelien automaattinen vapautus</span>, käyttäen aktiiviseen ikkunaan liittyvää suoritettavaa tiedostoa`,
-            `Uudet yritykset korvaavat olemassa olevat merkinnät, tai merkintä voidaan poistaa kohdasta <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Pelien automaattinen vapautus</span> napsauttamalla <span id="linkhelpunlink"></span>-painiketta`
-        ],
-        addlinkfailed: "Ikkunan lisääminen epäonnistui",
-        addlinkfailedsub: `Napsauta <span class="hl">Lisää</span>-painiketta yrittääksesi uudelleen`,
         webhookunlockmsg: "$user avasi saavutuksen",
         webhookunlockmsgplat: "$user avasi kaikki saavutukset",
         webhookingame: "pelissä $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Kiitos testauksesta! 💜"
         ],
         betaghreleases: "Julkaisut",
-        checkapplog: "Tarkista sovelluksen loki lisätietoja varten."
+        checkapplog: "Tarkista sovelluksen loki lisätietoja varten.",
+        workercrash: "Worker kaatui!",
+        workercrashsub: "Käynnistä Worker uudelleen ja yritä pelin seurantaa uudelleen napsauttamalla tästä"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Pelit",
             content: {
-                linkedgames: "Pelien automaattinen vapautus",
+                linkedgames: "Linkitetyt pelit",
+                autoreleasegames: "Automaattisesti vapautettavat pelit",
                 themeswitch: "Vaihda teemoja automaattisesti",
                 exclusionlist: "Poissulkemislista",
                 inclusionlist: "Sisällysluettelo",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulaattorit",
                 rauser: "Käyttäjätunnus",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Odottaminen pelitapahtumaa",
                 start: "Pelin aloitus",
                 stop: "Pelin lopetus",
-                achievement: "Saavutus avattu"
+                achievement: "Saavutus avattu",
+                raui: "Käytä pelinäyttökäyttöliittymää"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Mittakaava",
                 customtext: "Mukautettu Teksti",
                 usegametitle: "Käytä Pelin Otsikkoa",
-                customfont: "Mukautettu Fontti"
+                customfont: "Mukautettu Fontti",
+                platcustomtext: "Mukautettu 100 % -teksti"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Näytä saavutuksen lukitusprosentti XP/S-arvon sijaan",
         displaytime: "Aseta ilmoituksen näyttöaika sekunteina",
         scale: "Kasvata tai pienennä ilmoituksen kokoa",
-        customtext: "Aseta mukautettu viesti, joka näytetään ilmoituksessa",
+        customtext: `Aseta mukautettu viesti näytettäväksi ilmoituksessa<br><br><span class="ttdesc">Tämä asetus piilotetaan, kun Customiser > Esiasetus > Ilmoituksen elementit > Avausviesti on poistettu käytöstä</span>`,
         usegametitle: "Näytä nykyisen pelin nimi ilmoituksessa",
         customfont: "Lataa mukautettu fontti ilmoituksessa käytettäväksi",
         soundmode: "Valitse joko yksi äänitiedosto tai satunnaisesti valittu äänitiedosto kansiossa, joka sisältää useita äänitiedostoja, kun ilmoitus tapahtuu",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "De locatie waar meldingsafbeeldingen die door deze optie zijn gegenereerd, worden opgeslagen",
         ssenabled: "Ota käyttöön tai poista käytöstä median luonti tälle tyypille",
         checkforupdates: `Tarkista, onko GitHubissa julkaistu uusi sovellusversio. Jos päivitys on saatavilla, se ladataan ja asennetaan automaattisesti, kun se on vahvistettu <span class="hl">Päivitys saatavilla</span> -valintaikkunassa`,
-        linkedgames: `Ohita <span class="hl">automaattinen prosessin seuranta</span> tietyille Steam-peleille<br><br><span class="ttdesc">Tätä vaihtoehtoa tulisi käyttää vain hyvin erityisissä tilanteissa. Käyttäjien ei pitäisi tarvita tätä vaihtoehtoa normaaleissa olosuhteissa!</span>`,
+        linkedgames: `Ohita <span class="hl">SANWatcher</span> tietyille Steam-peleille<br><br><span class="ttdesc">Tätä asetusta tulisi käyttää vain hyvin erityisissä tilanteissa. Normaalisti käyttäjien ei pitäisi tarvita tätä asetusta!</span>`,
+        autoreleasegames: `Ohita <span class="hl">automaattinen prosessien seuranta</span> tietyille Steam-peleille<br><br><span class="ttdesc">Tätä asetusta tulisi käyttää vain hyvin erityisissä tilanteissa. Normaalisti käyttäjien ei pitäisi tarvita tätä asetusta!</span>`,
         exclusionlist: `Estä saavutusten seuranta tietyissä Steam-peleissä sovelluksen avulla<br><br><span class="ttdesc">Tätä vaihtoehtoa tulisi käyttää vain hyvin erityisissä tilanteissa. Käyttäjien ei pitäisi tarvita tätä vaihtoehtoa normaaleissa olosuhteissa!</span>`,
         inclusionlist: `Estää kaikkien Steam-pelien seuraamisen sovelluksessa, ellei niitä ole erikseen määritetty<br><br><span class="ttdesc">Tätä vaihtoehtoa tulisi käyttää vain hyvin erityisissä tilanteissa. Käyttäjien ei normaalisti pitäisi tarvita tätä asetusta!</span>`,
         ovx: "Siirrä ilmoitusta, joka näkyy kuvakaappauksessa, vaakasuunnassa",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Aseta väri, jota käytetään webhook-upotuksessa, kun $rare saavutus avataan",
         webhookembedcolorplat: "Aseta väri, jota käytetään webhook-upotuksessa, kun $plat saavutus avataan",
         raemus: "Näytä ilmoitukset, kun pelejä havaitaan tuetuissa emulaattoreissa",
-        rauser: "Aseta Retro Achievements -käyttäjätunnus saavutusten seuraamista varten",
-        rakey: `Aseta Web API -avain, jota käytetään tunnistautumiseen Retro Achievements API:ssa<br><br><span class="ttdesc">Web API -avaimen voi kopioida tai luoda uudelleen kirjautumalla sisään Retro Achievements -sivustolle ja siirtymällä kohtaan <span class="hl">Asetukset > Avaimet > Web API -avain</span><br><br>🔒 Annettu avain salataan ennen sen tallentamista paikallisesti järjestelmään (jos nykyinen käyttöjärjestelmä tukee salausta)</span>`,
+        rauser: "Aseta RetroAchievements -käyttäjätunnus saavutusten seuraamista varten",
+        rakey: `Aseta Web API -avain, jota käytetään tunnistautumiseen RetroAchievements API:ssa<br><br><span class="ttdesc">Web API -avaimen voi kopioida tai luoda uudelleen kirjautumalla sisään RetroAchievements -sivustolle ja siirtymällä kohtaan <span class="hl">Asetukset > Avaimet > Web API -avain</span><br><br>🔒 Annettu avain salataan ennen sen tallentamista paikallisesti järjestelmään (jos nykyinen käyttöjärjestelmä tukee salausta)</span>`,
         rapercenttype: "Määritä, näytetäänkö ilmoituksissa Hardcore- vai Softcore-saavutusten avausprosentit",
-        retroarch: `Näytä Retro Achievements -ilmoitukset peleille, jotka emuloidaan RetroArchilla<br><br><span class="ttdesc"><span class="hl">RetroArch > Asetukset > Lokitus</span> on määritettävä seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Lokituksen yksityiskohtaisuus</span>: <span class="hlgreen">PÄÄLLÄ</span></li><li><span class="hllb">Frontend-lokitaso</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Kirjaa lokiin</span>: <span class="hlgreen">PÄÄLLÄ</span></li><li><span class="hllb">Aikaleimat lokitiedostoissa</span>: <span class="hlred">POIS PÄÄLTÄ</span></li></ul></span>`,
-        dolphin: `Näytä Retro Achievements -ilmoitukset peleille, jotka emuloidaan Dolphinilla<br><br><span class="ttdesc"><span class="hl">Dolphin > Näytä > Näytä lokiasetukset</span> on määritettävä seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Yksityiskohtaisuus</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Lokin ulostulot</span> > <span class="hlgreen">Kirjoita tiedostoon</span></li><li><span class="hllb">Lokityypit</span> > <span class="hlgreen">Saavutukset (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Näytä Retro Achievements -ilmoitukset peleille, jotka emuloidaan PCSX2illa<br><br><span class="ttdesc"><span class="hl">PCSX2 > Työkalut > Ota tiedostolokitus käyttöön</span> täytyy olla käytössä</span>`,
-        duckstation: `Näytä Retro Achievements -ilmoitukset Duckstationin kautta emuloiduista peleistä<br><br><span class="ttdesc">❗ Tiedosto <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> täytyy ladata ja siirtää <span class="hl">Duckstationin asennuskansioon</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Asetukset > Saavutukset > RAIntegration (Vain kehittäjille)</span> täytyy olla käytössä</span>`,
-        ppsspp: `Näytä Retro Achievements -ilmoitukset peleille, joita emuloidaan PPSSPP:n kautta<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> täytyy olla otettuna käyttöön ja määritetty seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Näytä RetroAchievements -ilmoitukset peleille, jotka emuloidaan RetroArchilla<br><br><span class="ttdesc"><span class="hl">RetroArch > Asetukset > Lokitus</span> on määritettävä seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Lokituksen yksityiskohtaisuus</span>: <span class="hlgreen">PÄÄLLÄ</span></li><li><span class="hllb">Frontend-lokitaso</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Kirjaa lokiin</span>: <span class="hlgreen">PÄÄLLÄ</span></li><li><span class="hllb">Aikaleimat lokitiedostoissa</span>: <span class="hlred">POIS PÄÄLTÄ</span></li></ul></span>`,
+        dolphin: `Näytä RetroAchievements -ilmoitukset peleille, jotka emuloidaan Dolphinilla<br><br><span class="ttdesc"><span class="hl">Dolphin > Näytä > Näytä lokiasetukset</span> on määritettävä seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Yksityiskohtaisuus</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Lokin ulostulot</span> > <span class="hlgreen">Kirjoita tiedostoon</span></li><li><span class="hllb">Lokityypit</span> > <span class="hlgreen">Saavutukset (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Näytä RetroAchievements -ilmoitukset peleille, jotka emuloidaan PCSX2illa<br><br><span class="ttdesc"><span class="hl">PCSX2 > Työkalut > Ota tiedostolokitus käyttöön</span> täytyy olla käytössä</span>`,
+        duckstation: `Näytä RetroAchievements -ilmoitukset Duckstationin kautta emuloiduista peleistä<br><br><span class="ttdesc">❗ Tiedosto <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> täytyy ladata ja siirtää <span class="hl">Duckstationin asennuskansioon</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Asetukset > Saavutukset > RAIntegration (Vain kehittäjille)</span> täytyy olla käytössä</span>`,
+        ppsspp: `Näytä RetroAchievements -ilmoitukset peleille, joita emuloidaan PPSSPP:n kautta<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> täytyy olla otettuna käyttöön ja määritetty seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Aseta polku RetroArchin <span class="hl">"retroarch.log"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksen mukaan <span class="hl">"retroarch.log"</span> tallennetaan sijaintiin <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Aseta polku Dolphin <span class="hl">"dolphin.log"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksen mukaan <span class="hl">"dolphin.log"</span> tallennetaan johonkin seuraavista sijainneista:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Aseta polku PCSX2 <span class="hl">"emulog.txt"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksilla <span class="hl">"emulog.txt"</span> tallennetaan polkuun <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Poistaa kaikki sovelluksen pikanäppäimet käytöstä<br><br><span class="ttdesc">Kun tämä on käytössä, <u>mikään sovelluksen pikanäppäimistä ei enää toimi</u>. Kaikki pikanäppäimiin liittyvät asetukset piilotetaan myös</span>`,
         extwinnotify: "Vaihtaa kaikkien näytöllä näkyvien ilmoitusten näkyvyyttä käytettäessä Stream Notifications -ominaisuutta",
         usesanwatcher: `Ota käyttöön SAN:n uusi peliprosessien valvonta<br><br><span class="ttdesc">Uuden SANWatcherin ja vanhojen automaattisten prosessienseurantamenetelmien erot ovat seuraavat:<br><br><div class="wrapper sanwatcher"><span class="hl">PÄÄLLÄ</span><ul><li>Valvoo aktiivisesti kaikkien pelin asennushakemistossa olevien prosessien käynnistys- ja lopetustapahtumia</li><li>Ei edellytä pelin suoritettavan tiedoston tuntemista nykyisen pelin vapauttamiseksi</li><li>Peliä edeltävien käynnistysohjelmien toiminta voi vaihdella, joten täyttä yhteensopivuutta kaikkien Steam-pelien kanssa ei voida taata</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">POIS PÄÄLTÄ</span><ul><li>Tarkistaa pelin asennushakemistosta käynnissä olevat suoritettavat tiedostot pelin käynnistyksen jälkeen</li><li>Edellyttää pelin suoritettavan tiedoston tuntemista nykyisen pelin vapauttamiseksi</li><li>Jos peliprosessia ei voida määrittää automaattisesti, käyttäjän on lisättävä manuaalisesti uusi merkintä kohtaan <span class="hl">Pelien automaattinen vapautus</span>, jotta pelit voidaan vapauttaa automaattisesti</li></ul></div>`,
-        releasewaittime: `Määritä, kuinka kauan SANWatcher odottaa uusien peliprosessien käynnistymistä ennen nykyisen pelin vapauttamista<br><br><span class="ttdesc">Jos esimerkiksi nykyinen peli käynnistää ennen varsinaista peliä esikäynnistys- tai asetusikkunan, tämä asetus määrittää, kuinka monta sekuntia SANWatcher odottaa varsinaisen peli-ikkunan ilmestymistä sen jälkeen, kun esikäynnistys- tai asetusikkuna on suljettu<br><br>Jos uusi aktiivinen peliprosessi havaitaan tämän odotusajan kuluessa, vapautus peruutetaan ja uutta aktiivista prosessia seurataan sen sijaan<br><br>💡 Pelin nimi <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">vilkkuu</span> <span class="hl">Pelinäyttö</span>-ruudussa, kun nykyinen peli odottaa vapauttamista</span>`
+        releasewaittime: `Määritä, kuinka kauan SANWatcher odottaa uusien peliprosessien käynnistymistä ennen nykyisen pelin vapauttamista<br><br><span class="ttdesc">Jos esimerkiksi nykyinen peli käynnistää ennen varsinaista peliä esikäynnistys- tai asetusikkunan, tämä asetus määrittää, kuinka monta sekuntia SANWatcher odottaa varsinaisen peli-ikkunan ilmestymistä sen jälkeen, kun esikäynnistys- tai asetusikkuna on suljettu<br><br>Jos uusi aktiivinen peliprosessi havaitaan tämän odotusajan kuluessa, vapautus peruutetaan ja uutta aktiivista prosessia seurataan sen sijaan<br><br>💡 Pelin nimi <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">vilkkuu</span> <span class="hl">Pelinäyttö</span>-ruudussa, kun nykyinen peli odottaa vapauttamista</span>`,
+        platcustomtext: `Aseta mukautettu viesti pelin 100 %:n läpäisystä näytettäväksi ilmoituksessa<br><br><span class="ttdesc">Tämä asetus piilotetaan, kun Customiser > Esiasetus > Ilmoituksen elementit > Saavutuksen kuvaus on poistettu käytöstä</span>`,
+        raui: "Näytä havaittujen RetroAchievements-pelien nimet pelinäyttö-/järjestelmäalueen käyttöliittymässä"
     },
     update: {
         updateavailable: "Päivitys saatavilla",
@@ -912,23 +890,59 @@ export const translations = {
     linkgame: {
         content: {
             exepath: "Suoritettavan tiedoston polku",
+            linkedgame: "Linkitä peli",
+            autoreleasegame: "Automaattisesti vapautettava peli",
+            linkedgamessub: [
+                `Ohita kaikki <span class="hl">SANWatcher</span>:n automaattisesti seuraamat käynnissä olevat peliprosessit ja tarkista sen sijaan vain, onko valittu <span class="hl">pelin suoritettava tiedosto</span> tällä hetkellä aktiivinen`,
+                `Linkitä minkä tahansa pelin <span class="hl">AppID</span> kohteena olevaan <span class="hl">pelin suoritettavaan tiedostoon</span> tai <span class="hl">poista</span> olemassa oleva linkitys`
+            ],
+            autoreleasegamessub: [
+                `Jos Steam näyttää pelin edelleen tilassa <i>Käynnissä</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">$linkgame</span>`,
+                `Lisää tietyn pelin <span class="hl">AppID</span> yhdessä odotetun <span class="hl">pelin suoritettavan tiedoston</span> kanssa tai <span class="hl">poista</span> olemassa oleva merkintä`,
+            ],
             managesub: [
-                `Jos Steam näyttää pelin edelleen tilassa <i>Pelaa</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">Pelien automaattinen vapautus</span>`,
-                `Lisää tietyn pelin <span class="hl">AppID</span> yhdessä sen odotetun <span class="hl">pelin suoritettavan tiedoston</span> kanssa, tai <span class="hl">poista</span> olemassa oleva merkintä`,
-                `Uusia merkintöjä voidaan myös lisätä <i>napsauttamalla hiiren oikealla painikkeella</i> <span class="hl">System Tray -kuvaketta</span> > <span class="hl">Pelien automaattinen vapautus</span>, kun peli on havaittu`,
+                `Kun peli on havaittu, uusia merkintöjä voidaan lisätä myös <span class="hl">ikkunan kohdistuksen</span> kautta <i>napsauttamalla hiiren oikealla painikkeella</i> <span class="hl">ilmoitusalueen kuvaketta</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>Miten löydän Steam-pelin AppID:n?</u></span>`
             ],
             linknew: "Uusi merkintä",
             linknewsub: [
-                `Lisää uuden pelin <span class="hl">AppID</span> yhdessä sen odotetun <span class="hl">pelin suoritettavan tiedoston</span> kanssa`,
-                `Lisäyksen jälkeen merkinnät voidaan <span class="hl">poistaa</span> edellisestä <span class="hl">Pelien automaattinen vapautus</span> -valikosta`
+                `Linkitä uuden pelin <span class="hl">AppID</span> kohteena olevaan <span class="hl">pelin suoritettavaan tiedostoon</span>`,
+                `Lisäämisen jälkeen merkinnät voidaan <span class="hl">poistaa</span> aiemmasta <span class="hl">$linkgame</span>-valikosta`
             ],
             linkedit: "Muokkaa merkintää",
             linkeditsub: [
-                `Muokkaa olemassa olevan pelin <span class="hl">AppID</span> yhdessä sen odotetun <span class="hl">pelin suoritettavan tiedoston</span> kanssa`,
-                `Lisäyksen jälkeen merkinnät voidaan <span class="hl">poistaa</span> edellisestä <span class="hl">Pelien automaattinen vapautus</span> -valikosta`
+                `Muokkaa olemassa olevaa linkitystä pelin <span class="hl">AppID</span>:n ja kohteena olevan <span class="hl">pelin suoritettavan tiedoston</span> välillä`,
+                `Lisäämisen jälkeen merkinnät voidaan <span class="hl">poistaa</span> aiemmasta <span class="hl">$linkgame</span>-valikosta`
             ],
-            link: "Lisää"
+            link: "Lisää",
+            findappid: "Etsi Steam AppID",
+            findappidsub: [
+                `Jokaisella Steam-pelillä on yksilöllinen numero, jota kutsutaan <span class="hl">AppID</span>:ksi. Voit löytää minkä tahansa Steam-pelin AppID:n jollakin seuraavista tavoista:`,
+                `Napsauta <span class="hl">Steam-asiakasohjelmassa</span> pelin nimeä <i>hiiren oikealla painikkeella</i> <span class="hl">Kirjastossasi</span> ja valitse <i>Ominaisuudet</i> > <i>Päivitykset</i> – AppID näkyy siellä`,
+                `Pelin <span class="hl">kauppasivun</span> <span class="hl">URL-osoitteesta</span> – se on numero, joka tulee kohdan <span class="hl">app/</span> jälkeen: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Sivustoilta, kuten <span class="hl">SteamDB</span> – <span class="hl">App Info</span> -osio näyttää jokaisen pelin AppID:n`
+            ],
+            noexe: "Pelin EXE-tiedostoa ei löytynyt!",
+            noexesub: "Napsauta tästä saadaksesi lisätietoja",
+            noexedialogsub: [
+                `Steam Achievement Notifier ei pystynyt löytämään tämän pelin suoritettavaa tiedostoa automaattisesti. Pelin suoritettavan tiedoston sijainti tarvitaan, jotta peli voidaan "vapauttaa" sen sulkemisen jälkeen`,
+                `Voit vapauttaa pelin manuaalisesti sen sulkemisen jälkeen napsauttamalla <span class="hl">ilmoitusalueen kuvaketta</span> <i>hiiren oikealla painikkeella</i> > <span class="hl">Asetukset</span> > <span class="hl">Vapauta peli</span> tai käyttämällä <span class="hl">Pelin vapautuksen pikanäppäintä</span>`,
+                `Vaihtoehtoisesti napsauta alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi aktiivisen ikkunan suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span>`,
+            ],
+            linkedgamefocussub: `Jos haluat ohittaa kaikki <span class="hl">SANWatcher</span>:n automaattisesti seuraamat käynnissä olevat peliprosessit, lisää uusi merkintä kohtaan <span class="hl">Linkitetyt pelit</span>`,
+            autoreleasegamefocussub: `Jos Steam näyttää pelin edelleen tilassa <i>Käynnissä</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">Automaattisesti vapautettavat pelit</span>`,
+            focussub: `Voit tehdä tämän nykyiselle pelille napsauttamalla alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi aktiivisen ikkunan suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Mitä tapahtuu, kun napsautan Lisää-painiketta?</u></span>`,
+            linkgamehelp: "Linkitä kohdistuksen kautta",
+            linkgamehelpsub: [
+                `Kun napsautat <span class="hl">Lisää</span>-painiketta, uusi merkintä lisätään automaattisesti kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> käyttäen parhaillaan aktiivisen ikkunan tietoja.`,
+                `Kun napsautat <span class="hl">Lisää</span>-painiketta, 5 sekunnin ajastin käynnistyy`,
+                `Kohdista peli-ikkuna ennen kuin ajastin päättyy`,
+                `Kun ajastin päättyy, uusi merkintä nykyiselle <span class="hl">AppID</span>:lle lisätään kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> käyttäen aktiivisen ikkunan suoritettavaa tiedostoa`,
+                `Uudet yritykset korvaavat olemassa olevat merkinnät, tai merkintä voidaan poistaa kohdasta <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> napsauttamalla painiketta <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Ikkunaa ei voitu lisätä",
+            addlinkfailedsub: `Yritä uudelleen napsauttamalla <span class="hl">Lisää</span>-painiketta`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Lisää minkä tahansa pelin <span class="hl">AppID</span> vaihtaaksesi automaattisesti <span class="hl">Teemaa</span> kun se havaitaan`,
-                `Kaikki tallennetut <span class="hl">Teemat</span> voidaan valita jokaista ilmoitustyyppiä varten, yhdessä halutun näytön kanssa käytettäväksi <span class="hl">Kuvakaappausten lähteenä</span>`,
-                `<span class="hl" id="appidhelp"><u>Miten löydän Steam-pelin AppID:n?</u></span>`
+                `Lisää minkä tahansa pelin <span class="hl">AppID</span>/<span class="hl">GameID</span>, jotta <span class="hl">Teemat</span> vaihtuvat automaattisesti, kun peli havaitaan`,
+                `Mikä tahansa tallennettu <span class="hl">Teema</span> voidaan valita jokaiselle ilmoitustyypille sekä haluttu näyttö käytettäväksi <span class="hl">Kuvakaappauslähteenä</span>`,
+                `<span class="hl help" id="appidhelp"><u>Miten löydän Steam-pelin AppID:n?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Miten löydän RetroAchievements-pelin GameID:n?</u></span>`
             ],
-            themeswitchnew: "Uusi Automaattinen Vaihto",
+            themeswitchnew: "Uusi automaattinen vaihto",
             themeswitchnewsub: [
-                `Anna pelin <span class="hl">AppID</span>, sekä haluttu näyttö käytettäväksi <span class="hl">Kuvakaappausten lähteenä</span>`,
-                `Valitse mikä <span class="hl">Teema</span> vaihtuu kullekin ilmoitustyypille, kun tämän pelin <span class="hl">AppID</span> havaitaan`
+                `Syötä pelin <span class="hl">AppID</span>/<span class="hl">GameID</span> sekä haluttu näyttö käytettäväksi <span class="hl">Kuvakaappauslähteenä</span>`,
+                `Useita <span class="hl">AppID</span>-/<span class="hl">GameID</span>-tunnuksia voidaan syöttää kerralla erottamalla ne pilkulla (<code>,</code>) tai puolipisteellä (<code>;</code>)`,
+                `Valitse, mihin <span class="hl">Teemaan</span> vaihdetaan kullekin ilmoitustyypille, kun tämän pelin <span class="hl">AppID</span>/<span class="hl">GameID</span> havaitaan`
             ],
             themeswitchedit: "Muokkaa automaattista vaihtoa",
             themeswitcheditsub: [
-                `Muokkaa haluttua näyttöä, jota käytetään <span class="hl">kuvakaappauslähteenä</span> tälle pelin <span class="hl">AppID:lle</span>`,
-                `Vaihda, mihin <span class="hl">teemaan</span> siirrytään kunkin ilmoitustyypin kohdalla, kun tämän pelin <span class="hl">AppID</span> havaitaan`
+                `Muokkaa haluttua näyttöä käytettäväksi <span class="hl">Kuvakaappauslähteenä</span> tämän pelin <span class="hl">AppID</span>/<span class="hl">GameID</span>:lle`,
+                `Vaihda, mihin <span class="hl">Teemaan</span> siirrytään kullekin ilmoitustyypille, kun tämän pelin <span class="hl">AppID</span>/<span class="hl">GameID</span> havaitaan`
             ],
             themes: "Teemat",
-            src: "Kuvakaappausten lähde",
-            themedeleted: "Teema poistettu"
+            src: "Kuvakaappauslähde",
+            themedeleted: "Teema poistettu",
+            rafindgameid: "Etsi RA GameID",
+            rafindgameidsub: [
+                `Jokaisella RetroAchievements-pelillä on yksilöllinen numero, jota kutsutaan <span class="hl">GameID</span>:ksi. Löydät minkä tahansa RetroAchievements-pelin GameID:n tarkistamalla:`,
+                `RetroAchievements-sivuston <span class="hl">pelisivun</span> <span class="hl">URL-osoitteen</span> – numero löytyy kohdan <span class="hl">game/</span> jälkeen: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

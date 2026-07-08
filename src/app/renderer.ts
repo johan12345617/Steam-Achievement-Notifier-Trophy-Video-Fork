@@ -23,13 +23,12 @@ declare global {
         steam3id: number,
         achnum?: number,
         gamename: string | null,
+        type: NotifyType | null,
         update: Function,
-        availabletest: Function
+        availabletest: Function,
+        resourceusage: Function
     }
 }
-
-const sanhelperlog = sanhelper.initlogger(path.join(sanhelper.appdata,"logs"))
-log.write("INFO",sanhelperlog)
 
 log.init("RENDERER")
 dialog.init()
@@ -43,6 +42,13 @@ errorbtn.onclick = () => {
 }
 
 sanhelper.errorhandler(log)
+
+const resourceusage = () => {
+    ipcRenderer.once("resourceusage",(event,resourceusage: ResourceUsage) => console.log(resourceusage))
+    ipcRenderer.send("resourceusage")
+}
+
+window.resourceusage = resourceusage
 
 const gpu = () => ipcRenderer.send("gpu")
 window.gpu = gpu
@@ -72,7 +78,7 @@ sanhelper.noanim(config.get("noanim"))
 sanhelper.trophymode(config.get("trophymode"),config)
 sanhelper.createclosedstate()
 config.set("logtype","san") // Reset App Log to "san.log" on launch
-    
+
 // Verifies all required localStorage objects (and creates if missing) on launch
 ;(async () => {
     for (const id of ([
@@ -104,7 +110,7 @@ ipcRenderer.on("displaysupdated",async () => {
     const monitorslist = await monitors.get()
     sanhelper.devmode && console.log(monitorslist)
 
-    ipcRenderer.once("monitorsupdated", () => sanhelper.updatetabs())
+    ipcRenderer.once("monitorsupdated",() => sanhelper.updatetabs())
     ipcRenderer.send("monitorsupdated")
 
     document.getElementById("webhookwrapper")?.remove()
@@ -163,31 +169,31 @@ const loadwebview = () => {
         sanhelper.devmode && webview && webview.closeDevTools()
         pause = false
         document.querySelector("#webviewbtns > #playback")!.toggleAttribute("paused",pause)
-    
+
         const type = sanhelper.type as NotifyType
-    
+
         return new Promise<void>(resolve => {
             removeelems([webview,nopreview])
             resolve()
         })
         .then(async () => {
             const os = config.get(`customisation.${type}.preset`) === "os"
-    
+
             if (os) {
                 nopreview = document.createElement("span")
                 nopreview.id = "nopreview"
                 nopreview.textContent = await language.get("nopreview")
                 return webview = null
             }
-    
+
             if (config.get("usecustomfiles")) {
                 const presetsdir = fs.readdirSync(path.join(sanhelper.appdata,"customfiles","notify","presets")).filter(file => file !== "presets.json")
                 const presetnames = JSON.parse(fs.readFileSync(path.join(sanhelper.appdata,"customfiles","notify","presets","presets.json")).toString())
                 const ordered = Object.keys(presetnames).filter(preset => presetsdir.includes(preset))
                 const presetselect = document.querySelector("select#preset")! as HTMLSelectElement
-    
+
                 presetselect.innerHTML = ""
-    
+
                 ordered.forEach(preset => {
                     const opt = document.createElement("option")
                     opt.value = preset
@@ -197,31 +203,31 @@ const loadwebview = () => {
 
                 presetselect.value = config.get(`customisation.${type}.preset`) as string
             }
-    
+
             webview = document.createElement("webview") as Electron.WebviewTag
             webview.webpreferences = "nodeIntegration=true, contextIsolation=false"
             webview.src = config.get("usecustomfiles") ? path.join(sanhelper.appdata,"customfiles","notify","base.html") : path.join(__root,"notify","base.html");
             webview.style.opacity = "0"
             webview.shadowRoot!.querySelector("iframe")!.style.width = "auto"
-    
+
             window.addEventListener("resize",resizewebview)
-    
+
             const cmds = new Map<string,string>([
                 ["scale",`"0.75"`],
                 ["overflow",`"visible"`]
             ])
-    
+
             const scaledpresets = [
                 "xqjan"
             ]
-    
+
             // Fixes an issue where the font size is displayed smaller in Customiser Previews, due to scaling used on these presets
             scaledpresets.forEach(preset => config.get(`customisation.${type}.preset`) === preset && cmds.set("fontSize",`"clamp(0.05rem,0.05rem + 4.25vmax,12.5rem)"`))
-    
-            webview.addEventListener("dom-ready", () => {
+
+            webview.addEventListener("dom-ready",() => {
                 resizewebview()
                 cmds.forEach((value,key) => webview!.executeJavaScript(`document.documentElement.style.${key} = ${value}`))
-    
+
                 // Fixes an issue where the "Glow" effect gets cut off in Customiser Previews when used in conjunction with the "Mask" option, due to scaling used on these presets
                 scaledpresets.forEach(preset => config.get(`customisation.${type}.preset`) === preset && webview!.executeJavaScript(`document.body.style.width = "calc(100vw + 50px)"`))
             })
@@ -325,17 +331,17 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
         const exclusionlist = settingscontent.querySelector("button#exclusionlist") as HTMLButtonElement
         const listmode = settingscontent.querySelector("button#listmode") as HTMLButtonElement
         const listmodevalue = `${config.get("inclusionlist") ? "in" : "ex"}clusion`
-        
+
         exclusionlist.textContent = await language.get(`${listmodevalue}list`,["settings","games","content"])
         listmode.setAttribute("mode",listmodevalue)
-        
+
         listmode.onclick = async () => {
             const { inclusionlist } = config.store
             const value = !inclusionlist
             const listmodevalue = `${value ? "in" : "ex"}clusion`
-            
+
             config.set("inclusionlist",value)
-            
+
             exclusionlist.textContent = await language.get(`${listmodevalue}list`,["settings","games","content"])
             listmode.setAttribute("mode",listmodevalue)
 
@@ -357,7 +363,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
         sanhelper.loadraemus(rasupported,config)
 
         synced && settingscontent.setAttribute("synced",synced)
-        
+
         const synclbl = settingscontent.querySelector(".synclbl")
         synclbl && synced && (synclbl.textContent = `${await language.get("syncedwith",["customiser","theme","content"])} ${await language.get((config.get("trophymode") ? "trophy" : "") + synced)}`)
 
@@ -380,7 +386,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
         const scaleelem = customiser.querySelector("#customiser .opt:has(#scale)")!
         scaleelem.querySelector(".lockedlbl")!.textContent = `${(await language.get("lockedby")).replace("$lock",await language.get("notifymax",["settings","notifications","content"]))}`
         scaleelem.toggleAttribute("locked",config.get("notifymax") > 1)
-        
+
         customiser.querySelectorAll(`#customisercontent .opt > input[type="checkbox"]`).forEach(elem => sanhelper.getcheckbox(config,elem,keypath))
         customiser.querySelectorAll(`#customisercontent .opt:has(input[type="checkbox"]) > span, #customisercontent .opt > input[type="checkbox"]`).forEach(opt => (opt as HTMLElement).onclick = (event: Event) => sanhelper.setcheckbox(config,event,keypath))
         customiser.querySelectorAll(`#customisercontent .opt > input[type="range"], #customisercontent .opt > input[type="color"], #customisercontent .opt > select, #customisercontent .opt > input[type="text"], #customisercontent .opt > input[type="number"]`).forEach(elem => sanhelper.setvalue(config,elem,keypath))
@@ -388,7 +394,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
         customiser.querySelectorAll(`#customisercontent .opt > .delbtn`).forEach(btn => (btn as HTMLButtonElement).onclick = async () => {
             const optbtn = btn.parentElement!.querySelector(`.optbtn`) as HTMLButtonElement
             const preset = config.get(`customisation.${type}.preset`) as string
-            const key = `${keypath}.${optbtn.classList.contains("customicon") ? `customicons.${optbtn.id === "plat" ? `plat` : `${config.get(`${keypath}.preset`)}.${(optbtn.id.includes("decoration") && Array.isArray(sanconfig.defaulticons.get(preset)!.decoration)) ? `decoration.${[parseInt(optbtn.id.replace(/[^\d]/g,"")) - 1]}` : optbtn.id.replace(/\d/,"")}`}` : optbtn.id}`         
+            const key = `${keypath}.${optbtn.classList.contains("customicon") ? `customicons.${optbtn.id === "plat" ? `plat` : `${config.get(`${keypath}.preset`)}.${(optbtn.id.includes("decoration") && Array.isArray(sanconfig.defaulticons.get(preset)!.decoration)) ? `decoration.${[parseInt(optbtn.id.replace(/[^\d]/g,"")) - 1]}` : optbtn.id.replace(/\d/,"")}`}` : optbtn.id}`
 
             const customiconkey = (): string => Array.isArray(key) ? key[parseInt(optbtn.id.replace(/[^\d]/g,"")) - 1] as string : key as string
             const defaultvalue = (): string => {
@@ -428,7 +434,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
 
         const soundpreviewbtn = customiser.querySelector("#customisercontent button.rect#preview")! as HTMLButtonElement
         const audio = document.querySelector("audio")!
-        
+
         soundpreviewbtn.onclick = () => handleaudio(keypath,audio,soundpreviewbtn)
         audio.onended = () => {
             audio.currentTime = 0
@@ -457,7 +463,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
             const { elems, preset } = config.store.customisation[type]
             const elem = opt.querySelector("input") as HTMLInputElement
             const elemid = elem.id.replace(/fontsize$/,"") as "unlockmsg" | "title" | "desc"
-            
+
             if (elems) {
                 const twolinepreset = elems.length <= 2 ? (unlockmsgtitlepresets.includes(preset) ? ["unlockmsg","title"] : titledescpresets.includes(preset) ? ["title","desc"] : null) : null
                 const twolinepresettype = twolinepreset ? ["unlockmsg","title"].every(id => twolinepreset.includes(id)) ? "unlockmsg" : "title" : null
@@ -470,7 +476,7 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
                 if (twolinepreset) {
                     const targetelemid = targetelem.querySelector("input")!.id // Gets the id of the actual element that will be displayed in the notification
                     const value = config.get(`customisation.${type}.${targetelemid}`) // Gets the config value of the actual element
-                    
+
                     elem.value = `${value}` // Assigns the actual element's config value to the relevant slider
                     opt.setAttribute("value",`${value}`) // Sets the "value" attribute to the actual element's config value, instead of the current value
 
@@ -495,14 +501,14 @@ window.addEventListener("tabchanged",async ({ detail }: CustomEventInit) => {
         })
 
         ;(customiser.querySelector("button#copycustompos")! as HTMLButtonElement).onclick = () => {
-            
+
             for (const type of (["main","semi","rare","plat"] as NotifyType[])) {
                 if (type === sanhelper.type) continue
-                
+
                 try {
                     config.set(`customisation.${type}.usecustompos`,true)
                     config.set(`customisation.${type}.custompos`,config.get(`customisation.${sanhelper.type}.custompos`))
-    
+
                     log.write("INFO",`Custom Position for "${sanhelper.type}" applied to "${type}"`)
                 } catch (err) {
                     log.write("ERROR",`Unable to apply Custom Position for "${sanhelper.type}" to "${type}": ${err as Error}`)
@@ -587,7 +593,7 @@ const closecustomiser = () => {
     ]
 
     document.body.setAttribute("closing","")
-    !noanim ? document.getElementById("maincontent")!.addEventListener("animationend", ({ animationName }) => resetwin(attrs,animationName),{ once: true }) : resetwin(attrs)
+    !noanim ? document.getElementById("maincontent")!.addEventListener("animationend",({ animationName }) => resetwin(attrs,animationName),{ once: true }) : resetwin(attrs)
 
     customisebtn.removeAttribute("active")
 }
@@ -601,7 +607,7 @@ const opencustomiser = () => {
     })()
 
     document.getElementById("main")!.insertAdjacentHTML("beforeend",fs.readFileSync(path.join(__dirname,"customiser.html")).toString())
-    
+
     document.body.setAttribute("opening","")
     document.body.setAttribute("customiser","")
 
@@ -648,9 +654,9 @@ const opencustomiser = () => {
         document.getElementById("savethemeiconbtn")!.onclick = () => document.querySelector(`.addhtml`)!.toggleAttribute(`icons`, !document.querySelector(`.addhtml`)!.hasAttribute(`icons`))
         document.querySelectorAll(`.wrapper#savethemeiconbtns > button`)!.forEach(btn => (btn as HTMLButtonElement).onclick = ({ target }: Event) => {
             const elem = target as HTMLElement
-            
+
             if (elem.id === "themeiconcustom") {
-                ipcRenderer.once("themeiconcustom", (event,file) => file && seticon(`url('${file[0]}')`))
+                ipcRenderer.once("themeiconcustom",(event,file) => file && seticon(`url('${file[0]}')`))
                 return ipcRenderer.send("themeiconcustom")
             }
 
@@ -685,12 +691,12 @@ const opencustomiser = () => {
                 click: () => {
                     const selectedtype = sanhelper.type as NotifyType
                     const selectedtheme = (config.get(`customisation.${selectedtype}.usertheme`) as UserTheme[]).find(theme => theme.enabled)
-                    
+
                     if (!selectedtheme) {
                         log.write("ERROR",`Unable to find enabled Theme for ${selectedtype}`)
                         return dialog.close()
                     }
-                    
+
                     const types: NotifyType[] = []
 
                     for (const elem of document.querySelectorAll(`.addhtml:has(.rect[id^="copytheme"]) > .rect[selected]`)) {
@@ -698,7 +704,7 @@ const opencustomiser = () => {
                             elem.id.endsWith(type) && types.push(elem.id.replace("copytheme","") as NotifyType)
                         }
                     }
-                    
+
                     if (!types.length) return log.write("WARN",`No types selected to copy Theme to`)
 
                     for (const type of types) {
@@ -720,7 +726,7 @@ const opencustomiser = () => {
 
         for (const e of document.querySelectorAll(`.addhtml:has(.rect[id^="copytheme"]) > .rect`)) {
             const elem = e as HTMLElement
-            
+
             elem.onclick = () => {
                 elem.toggleAttribute("selected",!elem.hasAttribute("selected"))
                 okbtn.tabIndex = !document.querySelectorAll(`.addhtml:has(.rect[id^="copytheme"]) > .rect[selected]`).length ? -1 : 0
@@ -741,9 +747,9 @@ const opencustomiser = () => {
 customisebtn.onclick = opencustomiser
 
 // Closes "extwin" if "config.soundonly" is true
-window.addEventListener("soundonly", () => ipcRenderer.send("closeopenwins"))
+window.addEventListener("soundonly",() => ipcRenderer.send("closeopenwins"))
 
-document.getElementById("maincontent")!.addEventListener("animationend", ({ animationName }) => animationName === "customiserin" && document.body.removeAttribute("opening"))
+document.getElementById("maincontent")!.addEventListener("animationend",({ animationName }) => animationName === "customiserin" && document.body.removeAttribute("opening"))
 document.querySelectorAll(".wrapper#tabs > .tab").forEach(btn => btn instanceof HTMLButtonElement && (btn!.onclick = (event: MouseEvent) => sanhelper.switchtab(event)))
 
 const notifyinfo = async (type: NotifyType,customobj: Customisation) => {
@@ -779,18 +785,18 @@ const notifyinfo = async (type: NotifyType,customobj: Customisation) => {
     return notify
 }
 
-let globaltype: NotifyType | null = null
+window.type = null
 
 // This needs to have no parameters to use in "removeEventListener"
 const sendtestnotify = async () => {
-    const type = globaltype || sanhelper.type
+    const type = window.type || sanhelper.type as NotifyType
     const customobj: Customisation = { ...config.get(`customisation.${type}`) as Customisation }
-    
+
     const notify = await notifyinfo(type,customobj)
 
     let { customisation } = notify
     let src = config.get("monitor")
-    
+
     if (webview) {
         webview.style.opacity = "1"
         webview.removeEventListener("dom-ready",sendtestnotify)
@@ -798,27 +804,29 @@ const sendtestnotify = async () => {
         sanhelper.devmode && webview.openDevTools()
     }
 
-    if (window.appid) {
-        const { themeswitchcustomisation, themeswitchsrc } = usertheme.themeswitchinfo(config,window.appid,{ customisation: notify.customisation, type: notify.type, getsrc: true })
+    const { appid, gameid } = window
+
+    if (gameid || appid) {
+        const { themeswitchcustomisation, themeswitchsrc } = usertheme.themeswitchinfo(config,gameid || appid,{ customisation: notify.customisation, type: notify.type, getsrc: true })
         customisation = themeswitchcustomisation || customisation
         src = themeswitchsrc || src
     }
 
     notify.customisation = customisation
-    
+
     ipcRenderer.send("notify",notify,webview !== null && "customiser",src)
     config.get("webhooktest") && !webview && ipcRenderer.emit("sendwebhook",null,notify)
-    globaltype && (globaltype = null)
+    window.type && (window.type = null)
 }
 
-ipcRenderer.on("appaudio", (event,type) => {
+ipcRenderer.on("appaudio",(event,type) => {
     const audio = document.querySelector("audio")!
     handleaudio(`customisation.${type}`,audio)
 })
 
 document.getElementById("test")!.onclick = sendtestnotify
 
-ipcRenderer.on("customisernotify", (event,obj: Info) => {
+ipcRenderer.on("customisernotify",(event,obj: Info) => {
     const wrapper = document.querySelector(".wrapper:has(> webview)")! as HTMLElement
     let { width, height } = sanhelper.getpresetbounds(obj.customisation.preset)
     !width && !height && log.write("WARN",`Error parsing "width"/"height" values for "${obj.customisation.preset}" preset: No <meta> tag found in body`)
@@ -841,12 +849,12 @@ ipcRenderer.on("customisernotify", (event,obj: Info) => {
     webview && webview.send("notify",obj)
 })
 
-ipcRenderer.on("queue", (event,queue: WinType[]) => {
+ipcRenderer.on("queue",(event,queue: WinType[]) => {
     log.write("INFO",`Queue Length: ${queue.length}`)
     console.log(queue)
 })
 
-ipcRenderer.on("poswinclosed", () => {
+ipcRenderer.on("poswinclosed",() => {
     const customiser = document.getElementById("customiser")! as HTMLElement
     customiser && customiser.removeAttribute("poswin")
 })
@@ -866,37 +874,40 @@ window.gamename = null
 const gamelbl =  document.querySelector(`.rect#game > span`)!
 gamelbl.addEventListener("updategamelbl",async () => await sanhelper.updategamelbl(window.gamename))
 
+ipcRenderer.on("gamedisplay",(event,gamedisplay: GameDisplayInfo) => {
+    window.gamename = gamedisplay.gamename // Fixes issue where gamename is reset to default upon opening a dialog
+    window.achnum = gamedisplay.achnum
+
+    gamelbl.parentElement!.toggleAttribute("novalue",!window.gamename)
+    sanhelper.updategamelbl(window.gamename)
+})
+
 ipcRenderer.on("appid",async (event,workerinfo: WorkerInfo) => {
-    const { appid, gamename, achnum } = workerinfo
-    
+    const { appid, gamename } = workerinfo
+
     if (!config.get("soundonly") && appid !== 0 && gamename) sanhelper.showtrack(gamename)
 
     for (const key of windownumkeys) {
         window[key] = workerinfo[key] || 0
     }
 
-    window.achnum = achnum
-    
-    // Fixes issue where gamename is reset to default upon opening a dialog
-    window.gamename = gamename || null
-    
-    gamelbl.parentElement!.toggleAttribute("novalue",!gamename)
-    sanhelper.updategamelbl(gamename)
-
     const enabled = appid ? usertheme.themeswitchinfo(config,appid).enabled : false
     enabled ? document.body.setAttribute("themeswitch",`${appid}`) : document.body.removeAttribute("themeswitch")
 })
 
+// Checks `skipui` (`config.store.raui`) - if true (inverted in `listeners.ts`), update `window.gameid`
+ipcRenderer.on("gameid",(event,workerinfo: WorkerInfo,skipui?: boolean) => !skipui && (window.gameid = workerinfo.appid))
+
 sanhelper.soundonly(config.get("soundonly"))
 
-ipcRenderer.on("soundonly", (event,type: NotifyType) => {
+ipcRenderer.on("soundonly",(event,type: NotifyType) => {
     const audio = document.querySelector("audio")!
     audio.src = config.get(`customisation.${type}.soundfile`) as string || sanhelper.setfilepath("sound",`notify${type !== "main" ? `_${type}` : ""}.wav`)
     audio.play()
 })
 
-ipcRenderer.on("shortcut",async (event,type) => {
-    globaltype = type
+ipcRenderer.on("shortcut",async (event,type: NotifyType) => {
+    window.type = type
     sendtestnotify()
 })
 
@@ -908,8 +919,8 @@ window.addEventListener("lang",async () => {
 
 const checkdialogstatus = (input: HTMLInputElement) => config.set(input.id,input.checked)
 
-ipcRenderer.on("releasegame", async (event,noreleasedialog: boolean) => {
-    if (noreleasedialog) return ipcRenderer.send("validateworker")
+ipcRenderer.on("releasegame",async (event,noreleasedialog: boolean) => {
+    if (noreleasedialog) return ipcRenderer.send("validateworker",true)
 
     dialog.open({
         title: await language.get("releasegame"),
@@ -923,14 +934,14 @@ ipcRenderer.on("releasegame", async (event,noreleasedialog: boolean) => {
             icon: sanhelper.setfilepath("icon","tick.svg"),
             click: () => {
                 checkdialogstatus(document.getElementById("noreleasedialog") as HTMLInputElement)
-                ipcRenderer.send("validateworker")
+                ipcRenderer.send("validateworker",true)
                 dialog.close()
             }
         }]
     })
 })
 
-ipcRenderer.on("notifyprogress", (event,displaytime: number,finish?: boolean) => {
+ipcRenderer.on("notifyprogress",(event,displaytime: number,finish?: boolean) => {
     const progresscircle = document.querySelector(".rect#test > #progresscircle")! as HTMLElement
     progresscircle.style.setProperty("--displaytime",`${displaytime * 1000}ms`)
 
@@ -938,7 +949,7 @@ ipcRenderer.on("notifyprogress", (event,displaytime: number,finish?: boolean) =>
     progresscircle.setAttribute("running","")
 })
 
-ipcRenderer.on("restartapp", async () => {
+ipcRenderer.on("restartapp",async () => {
     if (config.get("norestartdialog")) return ipcRenderer.send("restart",`System Tray > "Options" > "Restart" selected by User`)
 
     dialog.open({
@@ -960,7 +971,7 @@ ipcRenderer.on("restartapp", async () => {
     })
 })
 
-ipcRenderer.on("clearls", async () => {
+ipcRenderer.on("clearls",async () => {
     try {
         const msg = await new Promise<string>((resolve,reject) => {
             try {
@@ -977,7 +988,7 @@ ipcRenderer.on("clearls", async () => {
     }
 })
 
-ipcRenderer.on("updatemenu", (event,id) => {
+ipcRenderer.on("updatemenu",(event,id) => {
     if (id !== "debug") return
 
     const settings = document.querySelector("dialog > #content > #settingscontent")
@@ -995,8 +1006,8 @@ ipcRenderer.on("updatemenu", (event,id) => {
     })
 })
 
-ipcRenderer.on("workeractive", (event,value: boolean) => document.body.toggleAttribute("active",value))
-ipcRenderer.on("updatelogtype", (event,logtype,filename?: string) => sanhelper.updatelogwin(logtype,filename))
+ipcRenderer.on("workeractive",(event,value: boolean) => document.body.toggleAttribute("active",value))
+ipcRenderer.on("updatelogtype",(event,logtype,filename?: string) => sanhelper.updatelogwin(logtype,filename))
 
 const getsteamuser = async (): Promise<string | null> => {
     const VDF = await import("simple-vdf")
@@ -1052,7 +1063,7 @@ ipcRenderer.on("sendwebhook",async (event,notify: Notify,appid: number) => {
     config.get("webhooks") && sendwebhook(notify.type,config.get("webhookurl"),await embeds(notify,appid),notify.icon)
 })
 
-ipcRenderer.on("suspendresume", async (event,suspended: boolean) => {
+ipcRenderer.on("suspendresume",async (event,suspended: boolean) => {
     const settings = document.querySelector("dialog:has(#settingscontent)")
 
     if (settings) {
@@ -1062,39 +1073,46 @@ ipcRenderer.on("suspendresume", async (event,suspended: boolean) => {
     }
 })
 
-ipcRenderer.on("noexeclick",async (event,appid: number,skipnotify?: boolean) => {
-    if (!appid) return log.write("INFO",`Failed to init Add Link dialog - AppID is 0`)
-    ipcRenderer.send("noexeclose")
+ipcRenderer.on("errnotifyclick",async (event,appid: number,{ channel, skipnotify }: ErrNotify,ra?: boolean) => {
+    ipcRenderer.send("errnotifyclose")
+
+    if (!appid || channel === "workercrash") return ipcRenderer.send(ra ? "rastop" : "validateworker",ra)
+
+    const { usesanwatcher } = config.store
+    const menutype = `${usesanwatcher ? "linked" : "autorelease"}game` as const
+    const content = ["linkgame","content"]
 
     dialog.open({
-        title: await language.get(skipnotify ? "autorelease" : "noexe"),
+        title: await language.get(skipnotify ? menutype : "noexe",content),
         type: "default",
         icon: sanhelper.setfilepath("icon",`${skipnotify ? "link" : "error"}.svg`),
         sub: [
-            ...(skipnotify ? await language.get("autoreleasesub") : await language.get("noexedialogsub")),
-            await language.get("linkgamehelplink")
+            await language.get(`${skipnotify ? `${menutype}focus` : "noexedialog"}sub`,content),
+            (await language.get("focussub",content) as string).replace(/\$linkgame/,await language.get(`${menutype}s`,["settings","games","content"])),
+            await language.get("linkgamehelplink",content)
         ],
         addHTML: `<span id="noexeclick"></span>`,
         buttons: [{
             id: "addlink",
-            label: await language.get("link",["linkgame","content"]),
+            label: await language.get("link",content),
             icon: sanhelper.setfilepath("icon","newlink.svg"),
             click: async () => {
                 const { getFocusedWinPath } = await import("sanhelper.rs")
                 let count = 5
                 const addlinkbtn = document.getElementById("addlinkbtn") as HTMLButtonElement
-            
+
                 addlinkbtn.setAttribute("timer",`${count}`)
 
                 const timer: NodeJS.Timeout = setInterval(() => {
                     count--
 
                     if (!count) {
-                        const winpath = getFocusedWinPath().replace(/\\/g,"/")
+                        let winpath = getFocusedWinPath().replace(/\\/g,"/")
+                        winpath.endsWith("electron.exe") && (winpath = "")
 
                         // Re-check `appid` is not 0 (i.e. game is still open) before writing to localStorage
                         if (!winpath || !appid) {
-                            ipcRenderer.send("noexe",true)
+                            ipcRenderer.send("errnotify",{ channel: "addlinkfailed" } as ErrNotify)
                         } else {
                             const lsobj = JSON.parse(localStorage.getItem("linkgame")!)
                             lsobj[window.appid] = winpath
@@ -1105,7 +1123,7 @@ ipcRenderer.on("noexeclick",async (event,appid: number,skipnotify?: boolean) => 
 
                         addlinkbtn.removeAttribute("timer")
                         clearInterval(timer)
-                        
+
                         if (winpath && window.appid) {
                             dialog.close()
                             ipcRenderer.send("releasegame",true)
@@ -1120,17 +1138,22 @@ ipcRenderer.on("noexeclick",async (event,appid: number,skipnotify?: boolean) => 
         }]
     })
 
-    sanhelper.sethelpdialog(document.getElementById("linkgamehelp")!,"linkgamehelp")
+    sanhelper.sethelpdialog(document.getElementById("linkgamehelp")!,"linkgamehelp",content)
     document.querySelector(".wrapper#contentcontainer:has(#noexeclick)")!.toggleAttribute("autorelease",skipnotify)
 })
 
 ipcRenderer.on("ragame",async (event,status: "wait" | "idle" | "start" | "stop" | "achievement",ragame?: RAGame) => {
-    (["emu","gamename","gameid"] as const).forEach(attr => {
+    window.gameid = ragame?.gameid || 0
+
+    ;(["emu","gamename","gameid"] as const).forEach(attr => {
         ragame ? document.body.setAttribute(`ra${attr}`,`${ragame[attr]}`) : document.body.removeAttribute(`ra${attr}`)
         document.body.style.setProperty(`--ra${attr}`,ragame ? `"${ragame[attr]}"` : "")
     })
 
     document.body.style.setProperty(`--rastatus`,`"${await language.get(status,["settings","ra","content"])}"`)
+
+    const enabled = ragame ? usertheme.themeswitchinfo(config,ragame.gameid).enabled : false
+    enabled ? document.body.setAttribute("themeswitch",`${ragame?.gameid}`) : document.body.removeAttribute("themeswitch")
 })
 
 ipcRenderer.on("allowreplay",(event,replay: WinType | null) => {
@@ -1156,10 +1179,10 @@ ipcRenderer.on("stopgametimer",async (event,appid: number,active: "steam" | "ra"
 ipcRenderer.on("creategametimerentry",async (event,appid: number) => {
     try {
         if (!appid) throw new Error(`Invalid AppID ${appid} supplied to Game Timer`)
-        
+
         const { gametimer } = await import("./gametimer")
         const { json } = gametimer
-    
+
         if (!json[appid] || json[appid].elapsed === undefined) {
             json[appid] = { elapsed: 0, complete: false }
             localStorage.setItem("gametimer",JSON.stringify(json,null,4))
@@ -1170,7 +1193,20 @@ ipcRenderer.on("creategametimerentry",async (event,appid: number) => {
     }
 })
 
-ipcRenderer.on("releasing",(event,value: boolean) => {
-    const gamedisplay = document.getElementById("game")
-    gamedisplay && gamedisplay.toggleAttribute("releasing",value)
+const events = [
+    "releasing",
+    "workercrash"
+] as const
+
+const gamedisplayelem = document.getElementById("game") as HTMLElement
+
+for (const event of events) {
+    ipcRenderer.on(event,(_,value: boolean,ra?: boolean) => gamedisplayelem.toggleAttribute(`${ra ? "ra" : ""}${event}`,value))
+}
+
+ipcRenderer.on("activeprocesses",(event,appid: number,activeprocesses: boolean,linkedgame?: string) => {
+    if (!appid) return gamedisplayelem.removeAttribute("waiting")
+
+    log.write(activeprocesses ? "INFO" : "WARN",activeprocesses ? `Active ${linkedgame ? `linked game process (${linkedgame})` : "game process(es)"} found for AppID ${appid}` : `Waiting for ${linkedgame ? `linked game process (${linkedgame})` : "game process(es)"} for AppID ${appid} to start...`)
+    gamedisplayelem.toggleAttribute("waiting",!activeprocesses)
 })

@@ -61,36 +61,6 @@ export const translations = {
         resume: "Obnovit",
         new: "Nové...",
         nodata: "Žádná data",
-        findappid: "Najít AppID",
-        findappidsub: [
-            `Každá hra ve službě Steam má unikátní číslo - nazývané <span class="hl">AppID</span>. AppID každé hry ve službě Steam můžete najít pomocí následujících metod:`,
-            `V <span class="hl">klientu Steam</span> klikněte pravým tlačítkem myši na hru ve vaší <span class="hl">knihovně</span> a vyberte <i>Vlastnosti</i> > <i>Aktualizace</i> - AppID bude zde uveden`,
-            `URL adresa stránky <span class="hl">obchodu</span> s hrou - číslo bude uvedeno za <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Webové stránky jako <span class="hl">SteamDB</span> - sekce <span class="hl">Informace o aplikaci</span> bude seznamovat AppID pro každou hru`
-        ],
-        noexe: "Soubor EXE hry nebyl nalezen!",
-        noexesub: "Klikněte zde pro více informací",
-        noexedialogsub: [
-            `Steam Achievement Notifier se nepodařilo automaticky najít spustitelný soubor této hry. Umístění spustitelného souboru hry je vyžadováno, aby bylo možné hru po jejím zavření „uvolnit“`,
-            `Chcete-li hru po jejím zavření uvolnit ručně, <i>klikněte pravým tlačítkem</i> na <span class="hl">ikonu v System Tray</span> > <span class="hl">Možnosti</span> > <span class="hl">Uvolnit hru</span>, nebo použijte <span class="hl">Zkratku pro uvolnění hry</span>`,
-            `Případně klikněte na tlačítko <span class="hl">Přidat</span> níže a přidejte spustitelný soubor přiřazený k aktuálně aktivnímu oknu do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Automatické uvolnění her</span>`,
-        ],
-        autorelease: "Automatické uvolnění hry",
-        autoreleasesub: [
-            `Pokud Steam po zavření okna hry stále zobrazuje hru jako <i>Hraje se</i>, zkuste přidat novou položku do <span class="hl">Automatické uvolnění her</span>`,
-            `Chcete-li to provést pro aktuální hru, klikněte na tlačítko <span class="hl">Přidat</span> níže a přidejte spustitelný soubor přiřazený k aktuálně aktivnímu oknu do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Automatické uvolnění her</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Co se stane po kliknutí na tlačítko Přidat?</u></span>`,
-        linkgamehelp: "Přidat položku pomocí fokusu",
-        linkgamehelpsub: [
-            `Kliknutí na tlačítko <span class="hl">Přidat</span> automaticky přidá novou položku do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Automatické uvolnění her</span> s využitím informací z aktuálně aktivního okna.`,
-            `Po kliknutí na tlačítko <span class="hl">Přidat</span> se spustí 5sekundový časovač`,
-            `Před vypršením časovače přepněte fokus na okno hry`,
-            `Po vypršení časovače bude přidána nová položka pro aktuální <span class="hl">AppID</span> do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Automatické uvolnění her</span> s využitím spustitelného souboru přiřazeného k aktivnímu oknu`,
-            `Nové pokusy přepíší existující položky, případně lze položku odebrat přes <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Automatické uvolnění her</span> kliknutím na tlačítko <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "Nelze přidat okno",
-        addlinkfailedsub: `Klikněte na tlačítko <span class="hl">Přidat</span> a zkuste to znovu`,
         webhookunlockmsg: "$user odemkl úspěch",
         webhookunlockmsgplat: "$user odemkl všechny úspěchy",
         webhookingame: "ve $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Děkujeme za testování! 💜"
         ],
         betaghreleases: "Vydání",
-        checkapplog: "Zkontrolujte prosím protokol aplikace pro podrobnosti."
+        checkapplog: "Zkontrolujte prosím protokol aplikace pro podrobnosti.",
+        workercrash: "Worker selhal!",
+        workercrashsub: "Klikněte sem pro restartování Worker a opětovné spuštění sledování hry"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Hry",
             content: {
-                linkedgames: "Automatické uvolnění her",
+                linkedgames: "Propojené hry",
+                autoreleasegames: "Hry s automatickým uvolněním",
                 themeswitch: "Automatické přepínání témat",
                 exclusionlist: "Seznam vyloučení",
                 inclusionlist: "Seznam zahrnutí",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulátory",
                 rauser: "Uživatelské jméno",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Čekání na událost ve hře",
                 start: "Spuštění hry",
                 stop: "Zastavení hry",
-                achievement: "Odemknutý úspěch"
+                achievement: "Odemknutý úspěch",
+                raui: "Použít rozhraní zobrazení hry"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Měřítko",
                 customtext: "Vlastní text",
                 usegametitle: "Použít název hry",
-                customfont: "Vlastní písmo"
+                customfont: "Vlastní písmo",
+                platcustomtext: "Vlastní text pro 100%"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Zobrazit procento odemknutí úspěchu místo hodnoty XP/S",
         displaytime: "Nastavit počet sekund, po které bude oznámení zobrazeno",
         scale: "Zvětšit nebo zmenšit velikost oznámení",
-        customtext: "Nastavit vlastní zprávu, která se zobrazí v oznámení",
+        customtext: `Nastavte vlastní zprávu, která se zobrazí v oznámení<br><br><span class="ttdesc">Tato možnost bude skryta, pokud je vypnuto Customiser > Předvolba > Prvky oznámení > Zpráva o odemknutí</span>`,
         usegametitle: "Zobrazit název aktuální hry v oznámení",
         customfont: "Načíst vlastní písmo, které se použije v oznámení",
         soundmode: "Vyberte buď jediný zvukový soubor nebo náhodně vybraný zvukový soubor z adresáře obsahujícího více zvukových souborů, když dojde k oznámení",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Místo, kam budou uloženy obrázky oznámení generované touto možností",
         ssenabled: "Povolit nebo zakázat generování médií pro tento typ",
         checkforupdates: `Zkontrolujte, zda byla na GitHubu vydána nová verze aplikace. Pokud je k dispozici aktualizace, bude automaticky stažena a nainstalována po potvrzení v dialogovém okně <span class="hl">Aktualizace k dispozici</span>`,
-        linkedgames: `Přeskočit <span class="hl">automatické sledování procesů</span> pro konkrétní hry ve službě Steam<br><br><span class="ttdesc">Tuto možnost by měli používat pouze ve velmi specifických případech. Uživatelé by tuto možnost neměli používat za běžných okolností!</span>`,
+        linkedgames: `Obejít <span class="hl">SANWatcher</span> pro vybrané hry ve službě Steam<br><br><span class="ttdesc">Tato možnost by měla být použita pouze ve velmi specifických situacích. Za běžných okolností by ji uživatelé neměli potřebovat!</span>`,
+        autoreleasegames: `Obejít <span class="hl">automatické sledování procesů</span> pro vybrané hry ve službě Steam<br><br><span class="ttdesc">Tato možnost by měla být použita pouze ve velmi specifických situacích. Za běžných okolností by ji uživatelé neměli potřebovat!</span>`,
         exclusionlist: `Zabránit sledování úspěchů v konkrétních hrách ve službě Steam aplikací<br><br><span class="ttdesc">Tuto možnost by měli používat pouze ve velmi specifických případech. Uživatelé by tuto možnost neměli používat za běžných okolností!</span>`,
         inclusionlist: `Zabraňuje sledování všech her ze služby Steam aplikací, pokud nejsou výslovně uvedeny<br><br><span class="ttdesc">Tato možnost by měla být použita pouze ve velmi specifických případech. Uživatelé by tuto možnost za běžných okolností neměli potřebovat!</span>`,
         ovx: "Posunout upozornění zobrazené na snímku obrazovky horizontálně",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Nastavit barvu použitou ve vložené zprávě webhooku při odemčení $rare úspěchu",
         webhookembedcolorplat: "Nastavit barvu použitou ve vložené zprávě webhooku při odemčení $plat úspěchu",
         raemus: "Zobrazit oznámení, když jsou hry detekovány v podporovaných emulátorech",
-        rauser: "Nastavit uživatelské jméno Retro Achievements pro sledování úspěchů",
-        rakey: `Nastavte Web API klíč pro ověřování k Retro Achievements API<br><br><span class="ttdesc">Web API klíč lze zkopírovat nebo znovu vygenerovat po přihlášení na web Retro Achievements a přechodu na <span class="hl">Nastavení > Klíče > Web API klíč</span><br><br>🔒 Zadaný klíč bude před uložením na systém místně zašifrován (pokud aktuální OS podporuje šifrování)</span>`,
+        rauser: "Nastavit uživatelské jméno RetroAchievements pro sledování úspěchů",
+        rakey: `Nastavte Web API klíč pro ověřování k RetroAchievements API<br><br><span class="ttdesc">Web API klíč lze zkopírovat nebo znovu vygenerovat po přihlášení na web RetroAchievements a přechodu na <span class="hl">Nastavení > Klíče > Web API klíč</span><br><br>🔒 Zadaný klíč bude před uložením na systém místně zašifrován (pokud aktuální OS podporuje šifrování)</span>`,
         rapercenttype: "Nastavit, zda se v oznámeních zobrazí procento odemčených úspěchů pro Hardcore nebo Softcore režim",
-        retroarch: `Zobrazovat oznámení o Retro Achievements pro hry emulované v RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Nastavení > Záznam</span> musí být nakonfigurováno s následujícími nastaveními:<br><br><ul><li><span class="hllb">Podrobnost záznamu</span>: <span class="hlgreen">ZAPNUTO</span></li><li><span class="hllb">Úroveň záznamu uživatelského rozhraní</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Záznam do souboru</span>: <span class="hlgreen">ZAPNUTO</span></li><li><span class="hllb">Časové značky v logu</span>: <span class="hlred">VYPNUTO</span></li></ul></span>`,
-        dolphin: `Zobrazovat oznámení o Retro Achievements pro hry emulované v Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Zobrazit > Zobrazit konfiguraci záznamu</span> musí být nakonfigurováno s následujícími nastaveními:<br><br><ul><li><span class="hllb">Podrobnost</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Výstupy záznamu</span> > <span class="hlgreen">Zapsat do souboru</span></li><li><span class="hllb">Typy záznamu</span> > <span class="hlgreen">Úspěchy (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Zobrazovat oznámení o Retro Achievements pro hry emulované v PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Nástroje > Povolit protokolování do souboru</span> musí být povoleno</span>`,
-        duckstation: `Zobrazit oznámení Retro Achievements pro hry emulované pomocí Duckstation<br><br><span class="ttdesc">❗ Soubor <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> musí být stažen a přesunut do <span class="hl">instalační složky Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Nastavení > Úspěchy > RAIntegration (Pouze pro vývojáře)</span> musí být povoleno</span>`,
-        ppsspp: `Zobrazovat oznámení Retro Achievements pro hry emulované pomocí PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> musí být povoleno a nakonfigurováno s následujícím nastavením:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Zobrazovat oznámení o RetroAchievements pro hry emulované v RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Nastavení > Záznam</span> musí být nakonfigurováno s následujícími nastaveními:<br><br><ul><li><span class="hllb">Podrobnost záznamu</span>: <span class="hlgreen">ZAPNUTO</span></li><li><span class="hllb">Úroveň záznamu uživatelského rozhraní</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Záznam do souboru</span>: <span class="hlgreen">ZAPNUTO</span></li><li><span class="hllb">Časové značky v logu</span>: <span class="hlred">VYPNUTO</span></li></ul></span>`,
+        dolphin: `Zobrazovat oznámení o RetroAchievements pro hry emulované v Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Zobrazit > Zobrazit konfiguraci záznamu</span> musí být nakonfigurováno s následujícími nastaveními:<br><br><ul><li><span class="hllb">Podrobnost</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Výstupy záznamu</span> > <span class="hlgreen">Zapsat do souboru</span></li><li><span class="hllb">Typy záznamu</span> > <span class="hlgreen">Úspěchy (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Zobrazovat oznámení o RetroAchievements pro hry emulované v PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Nástroje > Povolit protokolování do souboru</span> musí být povoleno</span>`,
+        duckstation: `Zobrazit oznámení RetroAchievements pro hry emulované pomocí Duckstation<br><br><span class="ttdesc">❗ Soubor <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> musí být stažen a přesunut do <span class="hl">instalační složky Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Nastavení > Úspěchy > RAIntegration (Pouze pro vývojáře)</span> musí být povoleno</span>`,
+        ppsspp: `Zobrazovat oznámení RetroAchievements pro hry emulované pomocí PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> musí být povoleno a nakonfigurováno s následujícím nastavením:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Nastavte cestu k log souboru <span class="hl">"retroarch.log"</span> pro RetroArch<br><br><span class="ttdesc">Při výchozím nastavení instalace je <span class="hl">"retroarch.log"</span> uložen v <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Nastavte cestu k log souboru <span class="hl">"dolphin.log"</span> pro Dolphin<br><br><span class="ttdesc">Při výchozím nastavení instalace je <span class="hl">"dolphin.log"</span> uložen na jednom z následujících míst:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Nastavte cestu k log souboru <span class="hl">"emulog.txt"</span> pro PCSX2<br><br><span class="ttdesc">Při výchozím nastavení instalace je <span class="hl">"emulog.txt"</span> uložen v <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Zakáže všechny klávesové zkratky v aplikaci<br><br><span class="ttdesc">Pokud je povoleno, <u>všechny klávesové zkratky v aplikaci přestanou fungovat</u>. Všechny možnosti související s klávesovými zkratkami budou také skryty</span>`,
         extwinnotify: "Přepíná viditelnost všech oznámení na obrazovce při používání Stream Notifications",
         usesanwatcher: `Povolit nový sledovač herních procesů SAN<br><br><span class="ttdesc">Rozdíly mezi novým SANWatcherem a starými metodami automatického sledování procesů jsou následující:<br><br><div class="wrapper sanwatcher"><span class="hl">ZAPNUTO</span><ul><li>Aktivně sleduje události spuštění/ukončení všech procesů uložených v instalačním adresáři hry</li><li>Pro uvolnění aktuální hry není nutné znát spustitelný soubor hry</li><li>Chování spouštěčů před samotnou hrou se může lišit, proto není zaručena úplná kompatibilita se všemi hrami na Steam</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">VYPNUTO</span><ul><li>Po spuštění hry prohledává instalační adresář hry a hledá spuštěné spustitelné soubory</li><li>Pro uvolnění aktuální hry je nutné znát spustitelný soubor hry</li><li>Pokud nelze herní proces určit automaticky, musí uživatel ručně přidat novou položku do <span class="hl">Automatické uvolnění her</span>, aby byly hry uvolňovány automaticky</li></ul></div>`,
-        releasewaittime: `Nastavte, jak dlouho bude SANWatcher čekat na spuštění nových herních procesů, než uvolní aktuální hru<br><br><span class="ttdesc">Například pokud aktuální hra před spuštěním samotné hry otevře spouštěcí nebo konfigurační okno, toto nastavení určuje počet sekund, po které bude SANWatcher čekat na zobrazení skutečného herního okna po zavření spouštěcího nebo konfiguračního okna<br><br>Pokud bude během této čekací doby zjištěn nový aktivní herní proces, uvolnění bude zrušeno a místo toho bude sledován nově aktivní proces<br><br>💡 Název hry bude <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">blikat</span> v poli <span class="hl">Zobrazení hry</span>, zatímco aktuální hra čeká na uvolnění</span>`
+        releasewaittime: `Nastavte, jak dlouho bude SANWatcher čekat na spuštění nových herních procesů, než uvolní aktuální hru<br><br><span class="ttdesc">Například pokud aktuální hra před spuštěním samotné hry otevře spouštěcí nebo konfigurační okno, toto nastavení určuje počet sekund, po které bude SANWatcher čekat na zobrazení skutečného herního okna po zavření spouštěcího nebo konfiguračního okna<br><br>Pokud bude během této čekací doby zjištěn nový aktivní herní proces, uvolnění bude zrušeno a místo toho bude sledován nově aktivní proces<br><br>💡 Název hry bude <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">blikat</span> v poli <span class="hl">Zobrazení hry</span>, zatímco aktuální hra čeká na uvolnění</span>`,
+        platcustomtext: `Nastavte vlastní zprávu o 100% dokončení hry, která se zobrazí v oznámení<br><br><span class="ttdesc">Tato možnost bude skryta, pokud je vypnuto Customiser > Předvolba > Prvky oznámení > Popis achievementu</span>`,
+        raui: "Zobrazuje názvy rozpoznaných her RetroAchievements v rozhraní zobrazení hry / v oznamovací oblasti"
     },
     update: {
         updateavailable: "Aktualizace je k dispozici",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "Cesta k spustitelnému souboru",
+            exepath: "Cesta ke spustitelnému souboru",
+            linkedgame: "Propojit hru",
+            autoreleasegame: "Automatické uvolnění hry",
+            linkedgamessub: [
+                `Přepište automatické sledování všech spuštěných herních procesů pomocí <span class="hl">SANWatcher</span> a místo toho kontrolujte pouze, zda je vybraný <span class="hl">spustitelný soubor hry</span> aktuálně aktivní`,
+                `Propojte <span class="hl">AppID</span> libovolné hry s cílovým <span class="hl">spustitelným souborem hry</span> nebo <span class="hl">odstraňte</span> existující propojení`
+            ],
+            autoreleasegamessub: [
+                `Pokud Steam stále zobrazuje hru jako <i>Spuštěnou</i> i po zavření okna hry, zkuste přidat novou položku do <span class="hl">$linkgame</span>`,
+                `Přidejte <span class="hl">AppID</span> konkrétní hry spolu s očekávaným <span class="hl">spustitelným souborem hry</span> nebo <span class="hl">odstraňte</span> existující položku`,
+            ],
             managesub: [
-                `Pokud Steam po zavření okna hry stále zobrazuje hru jako <i>Hraje se</i>, zkuste přidat novou položku do <span class="hl">Automatické uvolnění her</span>`,
-                `Přidejte <span class="hl">AppID</span> konkrétní hry spolu s očekávaným <span class="hl">spustitelným souborem hry</span>, nebo <span class="hl">odeberte</span> existující položku`,
-                `Nové položky lze také přidat <i>kliknutím pravým tlačítkem</i> na <span class="hl">ikonu v System Tray</span> > <span class="hl">Automatické uvolnění hry</span> poté, co je hra detekována`,
-                `<span class="hl help" id="appidhelp"><u>Jak najdu AppID hry na Steamu?</u></span>`
+                `Jakmile je hra rozpoznána, lze nové položky přidávat také prostřednictvím <span class="hl">zaměření okna</span> kliknutím <i>pravým tlačítkem myši</i> na <span class="hl">ikonu v oznamovací oblasti</span> > <span class="hl">$linkgame</span>`,
+                `<span class="hl help" id="appidhelp"><u>Jak zjistím AppID hry ve službě Steam?</u></span>`
             ],
             linknew: "Nová položka",
             linknewsub: [
-                `Přidejte <span class="hl">AppID</span> nové hry spolu s očekávaným <span class="hl">spustitelným souborem hry</span>`,
-                `Po přidání lze položky <span class="hl">odebrat</span> prostřednictvím předchozí nabídky <span class="hl">Automatické uvolnění her</span>`
+                `Propojte <span class="hl">AppID</span> nové hry s cílovým <span class="hl">spustitelným souborem hry</span>`,
+                `Po přidání lze položky <span class="hl">odstranit</span> prostřednictvím předchozí nabídky <span class="hl">$linkgame</span>`
             ],
             linkedit: "Upravit položku",
             linkeditsub: [
-                `Upravte <span class="hl">AppID</span> existující hry spolu s očekávaným <span class="hl">spustitelným souborem hry</span>`,
-                `Po přidání lze položky <span class="hl">odebrat</span> prostřednictvím předchozí nabídky <span class="hl">Automatické uvolnění her</span>`
+                `Upravte existující propojení mezi <span class="hl">AppID</span> hry a cílovým <span class="hl">spustitelným souborem hry</span>`,
+                `Po přidání lze položky <span class="hl">odstranit</span> prostřednictvím předchozí nabídky <span class="hl">$linkgame</span>`
             ],
-            link: "Přidat"
+            link: "Přidat",
+            findappid: "Najít Steam AppID",
+            findappidsub: [
+                `Každá hra ve službě Steam má jedinečné číslo nazývané <span class="hl">AppID</span>. AppID libovolné hry ve službě Steam můžete zjistit jedním z následujících způsobů:`,
+                `V <span class="hl">klientu Steam</span> klikněte <i>pravým tlačítkem myši</i> na hru ve své <span class="hl">Knihovně</span> a vyberte <i>Vlastnosti</i> > <i>Aktualizace</i> – zde bude uvedeno AppID`,
+                `V <span class="hl">URL adrese</span> <span class="hl">stránky obchodu</span> hry – jedná se o číslo uvedené za <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Na webových stránkách, jako je <span class="hl">SteamDB</span> – sekce <span class="hl">App Info</span> obsahuje AppID každé hry`
+            ],
+            noexe: "Spustitelný soubor hry nebyl nalezen!",
+            noexesub: "Klikněte sem pro více informací",
+            noexedialogsub: [
+                `Steam Achievement Notifier nedokázal automaticky najít spustitelný soubor této hry. Umístění spustitelného souboru hry je vyžadováno, aby bylo možné hru po jejím ukončení „uvolnit“`,
+                `Chcete-li hru po jejím ukončení uvolnit ručně, klikněte <i>pravým tlačítkem myši</i> na <span class="hl">ikonu v oznamovací oblasti</span> > <span class="hl">Možnosti</span> > <span class="hl">Uvolnit hru</span> nebo použijte <span class="hl">Klávesovou zkratku pro uvolnění hry</span>`,
+                `Případně klikněte na tlačítko <span class="hl">Přidat</span> níže a přidejte spustitelný soubor aktuálně zaměřeného okna do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Hry s automatickým uvolněním</span>`,
+            ],
+            linkedgamefocussub: `Chcete-li přepsat automatické sledování všech spuštěných herních procesů pomocí <span class="hl">SANWatcher</span>, přidejte novou položku do <span class="hl">Propojených her</span>`,
+            autoreleasegamefocussub: `Pokud Steam stále zobrazuje hru jako <i>Spuštěnou</i> i po zavření okna hry, zkuste přidat novou položku do <span class="hl">Her s automatickým uvolněním</span>`,
+            focussub: `Chcete-li to provést pro aktuální hru, klikněte na tlačítko <span class="hl">Přidat</span> níže a přidejte spustitelný soubor aktuálně zaměřeného okna do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Co se stane, když kliknu na tlačítko Přidat?</u></span>`,
+            linkgamehelp: "Propojit pomocí zaměření",
+            linkgamehelpsub: [
+                `Kliknutím na tlačítko <span class="hl">Přidat</span> se automaticky přidá nová položka do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Hry s automatickým uvolněním</span> s využitím informací z aktuálně zaměřeného okna.`,
+                `Po kliknutí na tlačítko <span class="hl">Přidat</span> se spustí pětisekundový odpočet`,
+                `Před vypršením odpočtu zaměřte okno hry`,
+                `Po skončení odpočtu bude přidána nová položka pro aktuální <span class="hl">AppID</span> do <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Hry s automatickým uvolněním</span> s využitím spustitelného souboru aktuálně zaměřeného okna`,
+                `Nové pokusy přepíší existující položky nebo lze položku odstranit v <span class="hl">Nastavení</span> > <span class="hl">Hry</span> > <span class="hl">Hry s automatickým uvolněním</span> kliknutím na tlačítko <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Okno se nepodařilo přidat",
+            addlinkfailedsub: `Klikněte na tlačítko <span class="hl">Přidat</span> a zkuste to znovu`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Přidejte jakékoliv <span class="hl">AppID</span> hry pro automatické přepínání <span class="hl">Témat</span>, když je detekována`,
-                `Každé uložené <span class="hl">Téma</span> může být vybráno pro každý typ oznámení, spolu s požadovaným monitorem pro použití jako <span class="hl">Zdroj snímku obrazovky</span>`,
-                `<span class="hl" id="appidhelp"><u>Jak najdu AppID hry ve Steamu?</u></span>`
+                `Přidejte <span class="hl">AppID</span>/<span class="hl">GameID</span> libovolné hry, aby se při jejím rozpoznání automaticky přepínala <span class="hl">Témata</span>`,
+                `Pro každý typ oznámení lze vybrat jakékoli uložené <span class="hl">Téma</span> spolu s požadovaným monitorem, který se použije jako <span class="hl">Zdroj snímku obrazovky</span>`,
+                `<span class="hl help" id="appidhelp"><u>Jak zjistím AppID hry na Steamu?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Jak zjistím GameID hry na RetroAchievements?</u></span>`
             ],
             themeswitchnew: "Nové automatické přepínání",
             themeswitchnewsub: [
-                `Zadejte <span class="hl">AppID</span> hry, spolu s požadovaným monitorem pro použití jako <span class="hl">Zdroj snímku obrazovky</span>`,
-                `Vyberte, které <span class="hl">Téma</span> se má přepnout pro každý typ oznámení, když je detekováno <span class="hl">AppID</span> této hry`
+                `Zadejte <span class="hl">AppID</span>/<span class="hl">GameID</span> hry spolu s požadovaným monitorem, který se použije jako <span class="hl">Zdroj snímku obrazovky</span>`,
+                `Najednou lze zadat více <span class="hl">AppID</span>/<span class="hl">GameID</span>, pokud jsou odděleny čárkou (<code>,</code>) nebo středníkem (<code>;</code>)`,
+                `Vyberte, na které <span class="hl">Téma</span> se má přepnout pro každý typ oznámení, když bude rozpoznáno <span class="hl">AppID</span>/<span class="hl">GameID</span> této hry`
             ],
             themeswitchedit: "Upravit automatické přepínání",
             themeswitcheditsub: [
-                `Upravit požadovaný monitor, který se použije jako <span class="hl">zdroj snímků obrazovky</span> pro <span class="hl">AppID</span> této hry`,
-                `Změnit, na které <span class="hl">téma</span> se má přepnout pro každý typ oznámení, když je zjištěno <span class="hl">AppID</span> této hry`
+                `Upravte požadovaný monitor, který se použije jako <span class="hl">Zdroj snímku obrazovky</span> pro <span class="hl">AppID</span>/<span class="hl">GameID</span> této hry`,
+                `Změňte, na které <span class="hl">Téma</span> se má přepnout pro každý typ oznámení, když bude rozpoznáno <span class="hl">AppID</span>/<span class="hl">GameID</span> této hry`
             ],
             themes: "Témata",
             src: "Zdroj snímku obrazovky",
-            themedeleted: "Téma bylo smazáno"
+            themedeleted: "Téma bylo odstraněno",
+            rafindgameid: "Najít RA GameID",
+            rafindgameidsub: [
+                `Každá hra na RetroAchievements má jedinečné číslo, které je s ní spojeno – nazývá se <span class="hl">GameID</span>. GameID libovolné hry na RetroAchievements najdete zde:`,
+                `V <span class="hl">URL</span> <span class="hl">stránky hry</span> na webu RetroAchievements – jedná se o číslo uvedené za <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

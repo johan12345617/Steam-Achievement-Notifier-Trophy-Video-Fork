@@ -61,36 +61,6 @@ export const translations = {
         resume: "Återuppta",
         new: "Nytt...",
         nodata: "Inga Data",
-        findappid: "Hitta AppID",
-        findappidsub: [
-            `Varje Steam-spel har ett unikt nummer associerat med det - kallat <span class="hl">AppID</span>. Du kan hitta ett Steam-spels associerade AppID genom att kontrollera en av följande:`,
-            `I <span class="hl">Steam-klienten</span>, högerklicka på ett spel i ditt <span class="hl">Bibliotek</span> och välj <i>Egenskaper</i> > <i>Uppdateringar</i> - AppID:et kommer att listas här`,
-            `URL:en till spelets <span class="hl">Butikssida</span> - det kommer att vara numret listat efter <span class="hl">app/</span>: <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `Webbplatser som <span class="hl">SteamDB</span> - avsnittet <span class="hl">App Info</span> kommer att lista AppID för varje spel`
-        ],
-        noexe: "Spelets EXE-fil hittades inte!",
-        noexesub: "Klicka här för mer information",
-        noexedialogsub: [
-            `Steam Achievement Notifier kunde inte automatiskt hitta den körbara filen för detta spel. Platsen för spelets körbara fil krävs för att kunna "frigöra" spelet när det har stängts`,
-            `För att manuellt frigöra spelet när det har stängts, <i>högerklicka</i> på <span class="hl">Systemfältsikonen</span> > <span class="hl">Alternativ</span> > <span class="hl">Frigör Spel</span>, eller använd <span class="hl">Genväg för Frigör Spel</span>`,
-            `Alternativt kan du klicka på knappen <span class="hl">Lägg till</span> nedan för att lägga till den körbara filen som är associerad med ett fokuserat fönster i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Automatiskt Frigjorda Spel</span>`,
-        ],
-        autorelease: "Automatisk Frigöring av Spel",
-        autoreleasesub: [
-            `Om Steam fortfarande visar ett spel som <i>Spelar</i> efter att spelfönstret har stängts, försök att lägga till en ny post i <span class="hl">Automatiskt Frigjorda Spel</span>`,
-            `För att göra detta för det aktuella spelet, klicka på knappen <span class="hl">Lägg till</span> nedan för att lägga till den körbara filen som är associerad med ett fokuserat fönster i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Automatiskt Frigjorda Spel</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Vad händer när jag klickar på knappen Lägg till?</u></span>`,
-        linkgamehelp: "Lägg till Post via Fokus",
-        linkgamehelpsub: [
-            `Om du klickar på knappen <span class="hl">Lägg till</span> läggs en ny post automatiskt till i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Automatiskt Frigjorda Spel</span>, med information från det för närvarande fokuserade fönstret.`,
-            `Efter att du klickat på knappen <span class="hl">Lägg till</span> startar en timer på 5 sekunder`,
-            `Innan timern tar slut, fokusera spelfönstret`,
-            `När timern har avslutats läggs en ny post för det aktuella <span class="hl">AppID</span> till i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Automatiskt Frigjorda Spel</span>, med den körbara fil som är associerad med det fokuserade fönstret`,
-            `Nya försök kommer att skriva över befintliga poster, eller så kan posten tas bort via <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Automatiskt Frigjorda Spel</span> genom att klicka på knappen <span id="linkhelpunlink"></span>`
-        ],
-        addlinkfailed: "Det gick inte att lägga till fönstret",
-        addlinkfailedsub: `Klicka på knappen <span class="hl">Lägg till</span> för att försöka igen`,
         webhookunlockmsg: "$user har låst upp en prestation",
         webhookunlockmsgplat: "$user har låst upp alla prestationer",
         webhookingame: "i $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "Tack för att du testade! 💜"
         ],
         betaghreleases: "Uppdateringar",
-        checkapplog: "Vänligen kontrollera apploggen för mer information."
+        checkapplog: "Vänligen kontrollera apploggen för mer information.",
+        workercrash: "Worker har kraschat!",
+        workercrashsub: "Klicka här för att starta om Worker och försöka spåra spelet igen"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "Spel",
             content: {
-                linkedgames: "Automatiskt Frigjorda Spel",
+                linkedgames: "Länkade spel",
+                autoreleasegames: "Automatiskt Frigjorda Spel",
                 themeswitch: "Automatisk byte av teman",
                 exclusionlist: "Undantagslista",
                 inclusionlist: "Inklusionslista",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "Emulatorer",
                 rauser: "Användarnamn",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "Väntar på spelhändelse",
                 start: "Startar spelet",
                 stop: "Stoppar spelet",
-                achievement: "Uppnåelse upplåst"
+                achievement: "Uppnåelse upplåst",
+                raui: "Använd spelvisningsgränssnitt"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "Skala",
                 customtext: "Anpassad text",
                 usegametitle: "Använd speltitel",
-                customfont: "Anpassad typsnitt"
+                customfont: "Anpassad typsnitt",
+                platcustomtext: "Anpassad 100%-text"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "Visa låsningsprocenten för prestationen, istället för XP/S-värdet",
         displaytime: "Ange antalet sekunder som aviseringen kommer att visas",
         scale: "Öka eller minska storleken på aviseringen",
-        customtext: "Ange ett anpassat meddelande som ska visas i aviseringen",
+        customtext: `Ställ in ett anpassat meddelande som ska visas i aviseringen<br><br><span class="ttdesc">Detta alternativ döljs när Customiser > Förinställning > Aviseringselement > Upplåsningsmeddelande är inaktiverat</span>`,
         usegametitle: "Visa titeln på det aktuella spelet i aviseringen",
         customfont: "Ladda en anpassad typsnitt som ska användas i aviseringen",
         soundmode: "Välj antingen en enskild ljudfil eller en slumpmässigt vald ljudfil från en mapp som innehåller flera ljudfiler när en avisering inträffar",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "Platsen där meddelandebilder genererade av detta alternativ kommer att sparas",
         ssenabled: "Aktivera eller inaktivera generering av media för denna typ",
         checkforupdates: `Kontrollera om en ny appversion har släppts på GitHub. Om en uppdatering är tillgänglig kommer den automatiskt att laddas ner och installeras när den bekräftas via dialogrutan <span class="hl">Uppdatering tillgänglig</span>`,
-        linkedgames: `Bypassa <span class="hl">automatisk processpårning</span> för specifika Steam-spel<br><br><span class="ttdesc">Denna alternativ bör endast användas i mycket specifika scenarier. Användare bör inte behöva använda detta alternativ under normala omständigheter!</span>`,
+        linkedgames: `Bypassa <span class="hl">SANWatcher</span> för specifika Steam-spel<br><br><span class="ttdesc">Det här alternativet ska endast användas i mycket specifika situationer. Under normala omständigheter ska användare inte behöva använda detta alternativ!</span>`,
+        autoreleasegames: `Bypassa <span class="hl">automatisk processövervakning</span> för specifika Steam-spel<br><br><span class="ttdesc">Det här alternativet ska endast användas i mycket specifika situationer. Under normala omständigheter ska användare inte behöva använda detta alternativ!</span>`,
         exclusionlist: `Förhindra att prestationer i specifika Steam-spel spåras av appen<br><br><span class="ttdesc">Denna alternativ bör endast användas i mycket specifika scenarier. Användare bör inte behöva använda detta alternativ under normala omständigheter!</span>`,
         inclusionlist: `Förhindra att alla Steam-spel spåras av appen om de inte anges<br><br><span class="ttdesc">Detta alternativ bör endast användas i mycket specifika situationer. Användare ska normalt inte behöva använda detta alternativ!</span>`,
         ovx: "Förskjutning av meddelandet som visas i skärmdumpen horisontellt",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "Ange färgen som används i webhook-embed när en $rare prestation låses upp",
         webhookembedcolorplat: "Ange färgen som används i webhook-embed när en $plat prestation låses upp",
         raemus: "Visa meddelanden när spel detekteras i stödda emulatorer",
-        rauser: "Ställ in användarnamnet för Retro Achievements för att spåra prestationer",
-        rakey: `Ställ in Web API-nyckeln som ska användas för autentisering med Retro Achievements API<br><br><span class="ttdesc">En Web API-nyckel kan kopieras eller regenereras genom att logga in på Retro Achievements-webbplatsen och navigera till <span class="hl">Inställningar > Nycklar > Web API Key</span><br><br>🔒 Den angivna nyckeln kommer att krypteras innan den lagras lokalt på systemet (om det aktuella operativsystemet stöder kryptering)</span>`,
+        rauser: "Ställ in användarnamnet för RetroAchievements för att spåra prestationer",
+        rakey: `Ställ in Web API-nyckeln som ska användas för autentisering med RetroAchievements API<br><br><span class="ttdesc">En Web API-nyckel kan kopieras eller regenereras genom att logga in på RetroAchievements-webbplatsen och navigera till <span class="hl">Inställningar > Nycklar > Web API Key</span><br><br>🔒 Den angivna nyckeln kommer att krypteras innan den lagras lokalt på systemet (om det aktuella operativsystemet stöder kryptering)</span>`,
         rapercenttype: "Ställ in om du vill visa Hardcore eller Softcore prestationers upplåsningsprocent i meddelandena",
-        retroarch: `Visa Retro Achievements-notifikationer för spel som emuleras via RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Inställningar > Loggning</span> måste konfigureras med följande inställningar:<br><br><ul><li><span class="hllb">Loggningsverbositet</span>: <span class="hlgreen">PÅ</span></li><li><span class="hllb">Frontend Loggningsnivå</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Logga till fil</span>: <span class="hlgreen">PÅ</span></li><li><span class="hllb">Tidsstämpel för loggfiler</span>: <span class="hlred">AV</span></li></ul></span>`,
-        dolphin: `Visa Retro Achievements-notifikationer för spel som emuleras via Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Visa > Visa loggkonfiguration</span> måste konfigureras med följande inställningar:<br><br><ul><li><span class="hllb">Verbosity</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Logger Outputs</span> > <span class="hlgreen">Skriv till fil</span></li><li><span class="hllb">Loggtyper</span> > <span class="hlgreen">Prestationer (RetroAchievements)</span></li></ul></span>`,
-        pcsx2: `Visa Retro Achievements-notifikationer för spel som emuleras via PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Verktyg > Aktivera filinspelning</span> måste vara aktiverat</span>`,
-        duckstation: `Visa Retro Achievements-notifikationer för spel emulerade via Duckstation<br><br><span class="ttdesc">❗ Filen <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> måste laddas ner och flyttas till <span class="hl">Duckstations installationsmapp</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Inställningar > Prestationer > RAIntegration (Endast för utvecklare)</span> måste vara aktiverat</span>`,
-        ppsspp: `Visa Retro Achievements-notiser för spel som emuleras via PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> måste vara aktiverat och konfigurerat med följande inställningar:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `Visa RetroAchievements-notifikationer för spel som emuleras via RetroArch<br><br><span class="ttdesc"><span class="hl">RetroArch > Inställningar > Loggning</span> måste konfigureras med följande inställningar:<br><br><ul><li><span class="hllb">Loggningsverbositet</span>: <span class="hlgreen">PÅ</span></li><li><span class="hllb">Frontend Loggningsnivå</span>: <span class="hlgreen">1 (Info)</span></li><li><span class="hllb">Logga till fil</span>: <span class="hlgreen">PÅ</span></li><li><span class="hllb">Tidsstämpel för loggfiler</span>: <span class="hlred">AV</span></li></ul></span>`,
+        dolphin: `Visa RetroAchievements-notifikationer för spel som emuleras via Dolphin<br><br><span class="ttdesc"><span class="hl">Dolphin > Visa > Visa loggkonfiguration</span> måste konfigureras med följande inställningar:<br><br><ul><li><span class="hllb">Verbosity</span>: <span class="hlgreen">Info</span></li><li><span class="hllb">Logger Outputs</span> > <span class="hlgreen">Skriv till fil</span></li><li><span class="hllb">Loggtyper</span> > <span class="hlgreen">Prestationer (RetroAchievements)</span></li></ul></span>`,
+        pcsx2: `Visa RetroAchievements-notifikationer för spel som emuleras via PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Verktyg > Aktivera filinspelning</span> måste vara aktiverat</span>`,
+        duckstation: `Visa RetroAchievements-notifikationer för spel emulerade via Duckstation<br><br><span class="ttdesc">❗ Filen <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> måste laddas ner och flyttas till <span class="hl">Duckstations installationsmapp</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Inställningar > Prestationer > RAIntegration (Endast för utvecklare)</span> måste vara aktiverat</span>`,
+        ppsspp: `Visa RetroAchievements-notiser för spel som emuleras via PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> måste vara aktiverat och konfigurerat med följande inställningar:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `Ange sökvägen till RetroArchs <span class="hl">"retroarch.log"</span> loggfil<br><br><span class="ttdesc">Med standardinstallationen lagras <span class="hl">"retroarch.log"</span> i <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Ange sökvägen till Dolphins <span class="hl">"dolphin.log"</span> loggfil<br><br><span class="ttdesc">Med standardinstallationen lagras <span class="hl">"dolphin.log"</span> i en av följande platser:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Ange sökvägen till PCSX2s <span class="hl">"emulog.txt"</span> loggfil<br><br><span class="ttdesc">Med standardinstallationen lagras <span class="hl">"emulog.txt"</span> i <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `Inaktiverar alla tangentbordsgenvägar i appen<br><br><span class="ttdesc">När detta är aktiverat kommer <u>alla genvägar i appen inte längre att fungera</u>. Alla alternativ relaterade till tangentbordsgenvägar kommer också att döljas</span>`,
         extwinnotify: "Växla synlighet för alla skärmnotifikationer vid användning av Stream Notifications",
         usesanwatcher: `Aktivera SAN:s nya övervakare för spelprocesser<br><br><span class="ttdesc">Skillnaderna mellan den nya SANWatcher och den gamla metoden för automatisk processövervakning är följande:<br><br><div class="wrapper sanwatcher"><span class="hl">PÅ</span><ul><li>Övervakar aktivt start- och avslutningshändelser för alla processer som finns i spelets installationskatalog</li><li>Kräver inte att spelets körbara fil är känd för att frigöra det aktuella spelet</li><li>Beteendet hos startprogram före spelets start kan variera, så full kompatibilitet med alla Steam-spel kan inte garanteras</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">AV</span><ul><li>Söker igenom spelets installationskatalog efter körbara filer som är igång efter att spelet har startats</li><li>Kräver att spelets körbara fil är känd för att frigöra det aktuella spelet</li><li>Om spelprocessen inte kan fastställas automatiskt måste användaren manuellt lägga till en ny post i <span class="hl">Automatiskt Frigjorda Spel</span> för att spel ska frigöras automatiskt</li></ul></div>`,
-        releasewaittime: `Ange hur länge SANWatcher ska vänta på att nya spelprocesser startas innan det aktuella spelet släpps<br><br><span class="ttdesc">Om det aktuella spelet till exempel startar ett förstartsfönster/en konfigurationsruta innan själva spelet startas, avgör denna inställning hur många sekunder SANWatcher ska vänta på att det faktiska spelfönstret ska startas efter att förstartsfönstret/konfigurationsrutan har stängts<br><br>Om en ny aktiv spelprocess upptäcks inom denna väntetid kommer frigöringen att avbrytas och den nyaktiva processen kommer i stället att spåras<br><br>💡 Spelnamnet kommer att <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">blinka</span> i rutan <span class="hl">Spelvisning</span> medan det aktuella spelet väntar på att släppas</span>`
+        releasewaittime: `Ange hur länge SANWatcher ska vänta på att nya spelprocesser startas innan det aktuella spelet släpps<br><br><span class="ttdesc">Om det aktuella spelet till exempel startar ett förstartsfönster/en konfigurationsruta innan själva spelet startas, avgör denna inställning hur många sekunder SANWatcher ska vänta på att det faktiska spelfönstret ska startas efter att förstartsfönstret/konfigurationsrutan har stängts<br><br>Om en ny aktiv spelprocess upptäcks inom denna väntetid kommer frigöringen att avbrytas och den nyaktiva processen kommer i stället att spåras<br><br>💡 Spelnamnet kommer att <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">blinka</span> i rutan <span class="hl">Spelvisning</span> medan det aktuella spelet väntar på att släppas</span>`,
+        platcustomtext: `Ställ in ett anpassat meddelande för 100% spelklarering som ska visas i aviseringen<br><br><span class="ttdesc">Detta alternativ döljs när Customiser > Förinställning > Aviseringselement > Beskrivning av prestation är inaktiverat</span>`,
+        raui: "Visa namnen på upptäckta RetroAchievements-spel i spelvisningsgränssnittet/systemfältets användargränssnitt"
     },
     update: {
         updateavailable: "Uppdatering tillgänglig",
@@ -911,24 +889,60 @@ export const translations = {
     },
     linkgame: {
         content: {
-            exepath: "Sökväg till Körbar Fil",
+            exepath: "Sökväg till körbar fil",
+            linkedgame: "Länka spel",
+            autoreleasegame: "Automatisk frigöring av spel",
+            linkedgamessub: [
+                `Åsidosätt alla spelprocesser som körs och automatiskt spåras av <span class="hl">SANWatcher</span>, och kontrollera istället bara om den valda <span class="hl">spelens körbara fil</span> är aktiv`,
+                `Länka ett spels <span class="hl">AppID</span> till en målsatt <span class="hl">spelbar körbar fil</span>, eller <span class="hl">ta bort</span> en befintlig länk`
+            ],
+            autoreleasegamessub: [
+                `Om Steam fortfarande visar ett spel som <i>Körs</i> efter att spel-fönstret har stängts, försök lägga till en ny post i <span class="hl">$linkgame</span>`,
+                `Lägg till ett specifikt spels <span class="hl">AppID</span> tillsammans med dess förväntade <span class="hl">körbara fil</span>, eller <span class="hl">ta bort</span> en befintlig post`,
+            ],
             managesub: [
-                `Om Steam fortfarande visar ett spel som <i>Spelar</i> efter att spelfönstret har stängts, försök att lägga till en ny post i <span class="hl">Automatiskt Frigjorda Spel</span>`,
-                `Lägg till ett specifikt spels <span class="hl">AppID</span> tillsammans med dess förväntade <span class="hl">körbara spelfil</span>, eller <span class="hl">ta bort</span> en befintlig post`,
-                `Nya poster kan också läggas till genom att <i>högerklicka</i> på <span class="hl">Systemfältsikonen</span> > <span class="hl">Automatisk Frigöring av Spel</span> när ett spel har upptäckts`,
-                `<span class="hl help" id="appidhelp"><u>Hur hittar jag AppID för ett Steam-spel?</u></span>`
+                `När ett spel har upptäckts kan nya poster också läggas till via <span class="hl">det aktiva fönstret</span> genom att <i>högerklicka</i> på <span class="hl">systemfältsikonen</span> > <span class="hl">$linkgame</span>`,
+                `<span class="hl help" id="appidhelp"><u>Hur hittar jag ett Steam-spels AppID?</u></span>`
             ],
-            linknew: "Ny Post",
+            linknew: "Ny post",
             linknewsub: [
-                `Lägg till ett nytt spels <span class="hl">AppID</span> tillsammans med dess förväntade <span class="hl">körbara spelfil</span>`,
-                `När de har lagts till kan poster <span class="hl">tas bort</span> via den tidigare menyn <span class="hl">Automatiskt Frigjorda Spel</span>`
+                `Länka ett nytt spels <span class="hl">AppID</span> till en målsatt <span class="hl">spelbar körbar fil</span>`,
+                `När de har lagts till kan poster <span class="hl">tas bort</span> via den tidigare <span class="hl">$linkgame</span>-menyn`
             ],
-            linkedit: "Redigera Post",
+            linkedit: "Redigera post",
             linkeditsub: [
-                `Redigera ett befintligt spels <span class="hl">AppID</span> tillsammans med dess förväntade <span class="hl">körbara spelfil</span>`,
-                `När de har lagts till kan poster <span class="hl">tas bort</span> via den tidigare menyn <span class="hl">Automatiskt Frigjorda Spel</span>`
+                `Redigera en befintlig länk mellan ett spels <span class="hl">AppID</span> och den målsatta <span class="hl">spelbara körbara filen</span>`,
+                `När de har lagts till kan poster <span class="hl">tas bort</span> via den tidigare <span class="hl">$linkgame</span>-menyn`
             ],
-            link: "Lägg till"
+            link: "Lägg till",
+            findappid: "Hitta Steam AppID",
+            findappidsub: [
+                `Varje Steam-spel har ett unikt nummer som kallas <span class="hl">AppID</span>. Du kan hitta AppID för vilket Steam-spel som helst på något av följande sätt:`,
+                `I <span class="hl">Steam-klienten</span>, <i>högerklicka</i> på ett spel i ditt <span class="hl">bibliotek</span> och välj <i>Egenskaper</i> > <i>Uppdateringar</i> – AppID visas där`,
+                `Spelets <span class="hl">butikssidas URL</span> – det är numret efter <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Webbplatser som <span class="hl">SteamDB</span> – avsnittet <span class="hl">App Info</span> visar AppID för varje spel`
+            ],
+            noexe: "Spel-EXE hittades inte!",
+            noexesub: "Klicka här för mer information",
+            noexedialogsub: [
+                `Steam Achievement Notifier kunde inte automatiskt hitta spelets körbara fil. Platsen för spelets körbara fil krävs för att kunna "frige" spelet när det stängs`,
+                `För att manuellt frige spelet efter stängning, <i>högerklicka</i> på <span class="hl">systemfältsikonen</span> > <span class="hl">Alternativ</span> > <span class="hl">Frige spel</span>, eller använd <span class="hl">snabbtangenten för Frige spel</span>`,
+                `Alternativt, klicka på <span class="hl">Lägg till</span>-knappen nedan för att lägga till det fokuserade fönstrets körbara fil till <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Spel med automatisk frigöring</span>`,
+            ],
+            linkedgamefocussub: `För att åsidosätta alla spelprocesser som automatiskt spåras av <span class="hl">SANWatcher</span>, lägg till en ny post i <span class="hl">Länkade spel</span>`,
+            autoreleasegamefocussub: `Om Steam fortfarande visar ett spel som <i>Körs</i> efter att spel-fönstret har stängts, försök lägga till en ny post i <span class="hl">Spel med automatisk frigöring</span>`,
+            focussub: `För att göra detta för det aktuella spelet, klicka på <span class="hl">Lägg till</span>-knappen nedan för att lägga till det fokuserade fönstrets körbara fil till <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Vad händer när jag klickar på Lägg till-knappen?</u></span>`,
+            linkgamehelp: "Länka via fokus",
+            linkgamehelpsub: [
+                `När du klickar på <span class="hl">Lägg till</span>-knappen läggs en ny post automatiskt till i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Spel med automatisk frigöring</span>, baserat på information från det fokuserade fönstret.`,
+                `Efter att du klickat på <span class="hl">Lägg till</span>-knappen startar en 5-sekunders nedräkning`,
+                `Innan nedräkningen är slut, fokusera spel-fönstret`,
+                `När nedräkningen är klar läggs en ny post för det aktuella <span class="hl">AppID</span> till i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Spel med automatisk frigöring</span>, med den körbara fil som är kopplad till det fokuserade fönstret`,
+                `Nya försök skriver över befintliga poster, eller så kan posten tas bort i <span class="hl">Inställningar</span> > <span class="hl">Spel</span> > <span class="hl">Spel med automatisk frigöring</span> genom att klicka på knappen <span id="linkhelpunlink"></span>`
+            ],
+            addlinkfailed: "Kunde inte lägga till fönster",
+            addlinkfailedsub: `Klicka på <span class="hl">Lägg till</span>-knappen för att försöka igen`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `Lägg till vilket spels <span class="hl">AppID</span> som helst för att automatiskt byta <span class="hl">Teman</span> när det upptäcks`,
-                `Vilket sparat <span class="hl">Tema</span> som helst kan väljas för varje notifieringstyp, tillsammans med den önskade monitorn som ska användas som <span class="hl">Skärmdumpkälla</span>`,
-                `<span class="hl" id="appidhelp"><u>Hur hittar jag ett Steam-spels AppID?</u></span>`
+                `Lägg till ett spels <span class="hl">AppID</span>/<span class="hl">GameID</span> för att automatiskt byta <span class="hl">teman</span> när det upptäcks`,
+                `Alla sparade <span class="hl">teman</span> kan väljas för varje aviseringstyp, tillsammans med önskad skärm som används som <span class="hl">skärmdumpskälla</span>`,
+                `<span class="hl help" id="appidhelp"><u>Hur hittar jag ett Steam-spels AppID?</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>Hur hittar jag ett RetroAchievements-spels GameID?</u></span>`
             ],
-            themeswitchnew: "Nytt automatiskt byte",
+            themeswitchnew: "Ny automatisk växling",
             themeswitchnewsub: [
-                `Ange spelets <span class="hl">AppID</span>, tillsammans med den önskade monitorn som ska användas som <span class="hl">Skärmdumpkälla</span>`,
-                `Välj vilket <span class="hl">Tema</span> som ska bytas till för varje notifieringstyp när detta spels <span class="hl">AppID</span> upptäcks`
+                `Ange spelets <span class="hl">AppID</span>/<span class="hl">GameID</span> samt önskad skärm som ska användas som <span class="hl">skärmdumpskälla</span>`,
+                `Flera <span class="hl">AppID</span>/<span class="hl">GameID</span> kan anges samtidigt genom att separera dem med komma (<code>,</code>) eller semikolon (<code>;</code>)`,
+                `Välj vilket <span class="hl">tema</span> som ska användas för varje aviseringstyp när detta spels <span class="hl">AppID</span>/<span class="hl">GameID</span> upptäcks`
             ],
             themeswitchedit: "Redigera automatisk växling",
             themeswitcheditsub: [
-                `Redigera den önskade skärmen som ska användas som <span class="hl">källan för skärmbilder</span> för detta spels <span class="hl">AppID</span>`,
-                `Ändra vilket <span class="hl">tema</span> som ska växlas till för varje notifikationstyp när detta spels <span class="hl">AppID</span> upptäcks`
+                `Redigera önskad skärm som ska användas som <span class="hl">skärmdumpskälla</span> för detta spels <span class="hl">AppID</span>/<span class="hl">GameID</span>`,
+                `Ändra vilket <span class="hl">tema</span> som ska användas för varje aviseringstyp när detta spels <span class="hl">AppID</span>/<span class="hl">GameID</span> upptäcks`
             ],
             themes: "Teman",
-            src: "Skärmdumpkälla",
-            themedeleted: "Tema raderat"
+            src: "Skärmdumpskälla",
+            themedeleted: "Tema borttaget",
+            rafindgameid: "Hitta RA GameID",
+            rafindgameidsub: [
+                `Varje RetroAchievements-spel har ett unikt nummer kopplat till sig som kallas <span class="hl">GameID</span>. Du kan hitta GameID för vilket RetroAchievements-spel som helst genom att kontrollera:`,
+                `URL:en till <span class="hl">spelens sida</span> på RetroAchievements-webbplatsen – det är numret efter <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }

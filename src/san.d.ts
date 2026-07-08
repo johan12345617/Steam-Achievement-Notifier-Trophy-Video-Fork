@@ -135,6 +135,7 @@ declare interface Config {
     rauser: string,
     rakey: string,
     rauseemudir: boolean,
+    raui: boolean,
     exportachdata: boolean,
     colorprofile: "none" | "srgb" | "display-p3-d65" | "color-spin-gamma24" | "scrgb-linear" | "hdr10",
     replaynotifyshortcut: string,
@@ -165,6 +166,7 @@ declare interface Config {
     usesanwatcher: boolean,
     releasewaittime: number,
     workerdebug: boolean,
+    platcustomtext: string,
     customisation: {
         main: Customisation,
         semi: Customisation,
@@ -646,6 +648,15 @@ declare interface ExtWinConfig {
     minHeight: number
 }
 
+declare type Platform = "steam" | "ra" | null
+
+declare interface ExtWinsPayload {
+    win: ExtWins,
+    state: Platform
+}
+
+declare type ExtWinsState = Record<ExtWins,Platform>
+
 declare interface WorkerInfo {
     appid: number,
     gamename?: string | null,
@@ -669,6 +680,32 @@ declare interface LastKnownGame {
     appid: number,
     installdir: string | null
 }
+
+declare type ErrNotifyType = "noexe" | "addlinkfailed" | "workercrash"
+
+declare interface ErrNotify {
+    channel: ErrNotifyType
+    skipnotify?: boolean
+}
+
+declare interface ResourceUsage {
+    processes: number,
+    cpupercent: number,
+    memmainMB: number,
+    memperprocessMB: {
+        type: Electron.ProcessMetric["type"],
+        MB: number
+    }[],
+    memtotalMB: number
+}
+
+declare interface GameDisplayInfo {
+    gamename: string | null,
+    achnum?: number,
+    releasing?: boolean
+}
+
+declare type GameDisplay = Record<Platform,GameDisplayInfo>
 
 declare module "simple-vdf"
 declare module "adm-zip"

@@ -61,36 +61,6 @@ export const translations = {
         resume: "恢复",
         new: "新建...",
         nodata: "无数据",
-        findappid: "查找 AppID",
-        findappidsub: [
-            `每个 Steam 游戏都有一个唯一的数字与之关联 - 称为 <span class="hl">AppID</span>。您可以通过以下任一方法找到任何 Steam 游戏的关联 AppID：`,
-            `在 <span class="hl">Steam 客户端</span> 中，右键单击 <span class="hl">库</span> 中的游戏，然后选择 <i>属性</i> > <i>更新</i> - 这里将列出 AppID`,
-            `游戏的 <span class="hl">商店页面</span> 的 <span class="hl">URL</span> - 它将在 <span class="hl">app/</span> 之后列出的数字： <code class="appidhelpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-            `诸如 <span class="hl">SteamDB</span> 之类的网站 - <span class="hl">App 信息</span> 部分将列出每个游戏的 AppID`
-        ],
-        noexe: "未找到游戏的 EXE 文件！",
-        noexesub: "点击这里获取更多信息",
-        noexedialogsub: [
-            `Steam Achievement Notifier 无法自动定位此游戏的可执行文件。要在游戏关闭后“释放”游戏，需要提供游戏可执行文件的位置`,
-            `要在游戏关闭后手动释放游戏，请<i>右键单击</i><span class="hl">系统托盘图标</span> > <span class="hl">选项</span> > <span class="hl">释放游戏</span>，或使用 <span class="hl">释放游戏快捷键</span>`,
-            `或者，点击下方的 <span class="hl">添加</span> 按钮，将当前获得焦点的窗口所关联的可执行文件添加到 <span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>`,
-        ],
-        autorelease: "自动释放游戏",
-        autoreleasesub: [
-            `如果在游戏窗口关闭后 Steam 仍显示游戏为<i>正在游玩</i>，请尝试在 <span class="hl">自动释放游戏</span> 中添加新条目`,
-            `要对当前游戏执行此操作，请点击下方的 <span class="hl">添加</span> 按钮，将当前获得焦点的窗口所关联的可执行文件添加到 <span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>`,
-        ],
-        linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>点击“添加”按钮会发生什么？</u></span>`,
-        linkgamehelp: "通过焦点添加条目",
-        linkgamehelpsub: [
-            `点击 <span class="hl">添加</span> 按钮后，将使用当前获得焦点的窗口的信息，自动在 <span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span> 中添加一个新条目。`,
-            `点击 <span class="hl">添加</span> 按钮后，将开始一个 5 秒的计时器`,
-            `在计时器结束前，请将焦点切换到游戏窗口`,
-            `计时器结束后，将使用获得焦点窗口所关联的可执行文件，在 <span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span> 中为当前 <span class="hl">AppID</span> 添加一个新条目`,
-            `新的尝试将覆盖现有条目，或者可以通过 <span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span> 点击 <span id="linkhelpunlink"></span> 按钮来移除条目`
-        ],
-        addlinkfailed: "无法添加窗口",
-        addlinkfailedsub: `点击 <span class="hl">添加</span> 按钮以重试`,
         webhookunlockmsg: "$user 解锁了一个成就",
         webhookunlockmsgplat: "$user 解锁了所有成就",
         webhookingame: "在 $gamename",
@@ -192,7 +162,9 @@ export const translations = {
             "感谢您的测试！ 💜"
         ],
         betaghreleases: "版本发布",
-        checkapplog: "请查看应用程序日志以获取详细信息。"
+        checkapplog: "请查看应用程序日志以获取详细信息。",
+        workercrash: "Worker 已崩溃！",
+        workercrashsub: "点击此处重新启动 Worker 并重新尝试游戏跟踪"
     },
     app: {
         content: {
@@ -256,7 +228,8 @@ export const translations = {
         games: {
             title: "游戏",
             content: {
-                linkedgames: "自动释放游戏",
+                linkedgames: "关联游戏",
+                autoreleasegames: "自动释放游戏",
                 themeswitch: "自动切换主题",
                 exclusionlist: "排除列表",
                 inclusionlist: "包含列表",
@@ -376,7 +349,7 @@ export const translations = {
             }
         },
         ra: {
-            title: "Retro Achievements",
+            title: "RetroAchievements",
             content: {
                 raemus: "模拟器",
                 rauser: "用户名",
@@ -399,7 +372,8 @@ export const translations = {
                 idle: "等待游戏事件",
                 start: "启动游戏",
                 stop: "停止游戏",
-                achievement: "成就解锁"
+                achievement: "成就解锁",
+                raui: "使用游戏显示界面"
             }
         },
         misc: {
@@ -424,7 +398,8 @@ export const translations = {
                 scale: "比例",
                 customtext: "自定义文本",
                 usegametitle: "使用游戏标题",
-                customfont: "自定义字体"
+                customfont: "自定义字体",
+                platcustomtext: "自定义100%文本"
             }
         },
         sound: {
@@ -689,7 +664,7 @@ export const translations = {
         usepercent: "显示成就解锁百分比，而不是XP/S值",
         displaytime: "设置通知显示的秒数",
         scale: "增加或减小通知的大小",
-        customtext: "设置要在通知中显示的自定义消息",
+        customtext: `设置要在通知中显示的自定义消息<br><br><span class="ttdesc">当 Customiser > 预设 > 通知元素 > 解锁消息 被禁用时，此选项将被隐藏</span>`,
         usegametitle: "在通知中显示当前游戏的标题",
         customfont: "加载要在通知中使用的自定义字体",
         soundmode: "在通知发生时选择单个音频文件或从包含多个音频文件的文件夹中随机选择音频文件",
@@ -762,7 +737,8 @@ export const translations = {
         imgpath: "此选项生成的通知图像将保存在的位置",
         ssenabled: "启用或禁用对此类型的媒体生成",
         checkforupdates: `检查是否在GitHub上发布了新的应用版本。如果有可用的更新，将在通过<span class="hl">更新可用</span>对话框确认后自动下载并安装，`,
-        linkedgames: `针对特定的Steam游戏绕过<span class="hl">自动进程跟踪</span><br><br><span class="ttdesc">此选项仅应在非常特定的情况下使用。用户不应在正常情况下使用此选项！</span>`,
+        linkedgames: `为特定 Steam 游戏绕过 <span class="hl">SANWatcher</span><br><br><span class="ttdesc">此选项仅应在极少数特殊情况下使用。正常情况下，用户无需使用此选项！</span>`,
+        autoreleasegames: `为特定 Steam 游戏绕过<span class="hl">自动进程跟踪</span><br><br><span class="ttdesc">此选项仅应在极少数特殊情况下使用。正常情况下，用户无需使用此选项！</span>`,
         exclusionlist: `防止应用程序跟踪特定Steam游戏中的成就<br><br><span class="ttdesc">此选项仅应在非常特定的情况下使用。用户不应在正常情况下使用此选项！</span>`,
         inclusionlist: `阻止应用程序跟踪所有 Steam 游戏，除非已指定<br><br><span class="ttdesc">此选项仅应在非常特定的情况下使用。正常情况下用户无需使用此选项！</span>`,
         ovx: "水平偏移屏幕截图中显示的通知",
@@ -849,14 +825,14 @@ export const translations = {
         webhookembedcolorrare: "设置在解锁 $rare 成就时 webhook 嵌入使用的颜色",
         webhookembedcolorplat: "设置在解锁 $plat 成就时 webhook 嵌入使用的颜色",
         raemus: "当游戏在受支持的模拟器中被检测到时显示通知",
-        rauser: "设置 Retro Achievements 用户名以跟踪成就",
-        rakey: `设置用于与 Retro Achievements API 进行身份验证的 Web API 密钥<br><br><span class="ttdesc">可以通过登录 Retro Achievements 网站并导航至 <span class="hl">设置 > 密钥 > Web API Key</span> 来复制或重新生成 Web API 密钥<br><br>🔒 提供的密钥将在本地系统上保存之前进行加密（如果当前操作系统支持加密）</span>`,
+        rauser: "设置 RetroAchievements 用户名以跟踪成就",
+        rakey: `设置用于与 RetroAchievements API 进行身份验证的 Web API 密钥<br><br><span class="ttdesc">可以通过登录 RetroAchievements 网站并导航至 <span class="hl">设置 > 密钥 > Web API Key</span> 来复制或重新生成 Web API 密钥<br><br>🔒 提供的密钥将在本地系统上保存之前进行加密（如果当前操作系统支持加密）</span>`,
         rapercenttype: "设置是否在通知中显示 Hardcore 或 Softcore 成就解锁百分比",
-        retroarch: `显示 Retro Achievements 的通知，适用于通过 RetroArch 模拟的游戏<br><br><span class="ttdesc"><span class="hl">RetroArch > 设置 > 日志</span> 必须按照以下设置进行配置：<br><br><ul><li><span class="hllb">日志详细级别</span>: <span class="hlgreen">开启</span></li><li><span class="hllb">前端日志级别</span>: <span class="hlgreen">1（信息）</span></li><li><span class="hllb">记录到文件</span>: <span class="hlgreen">开启</span></li><li><span class="hllb">时间戳日志文件</span>: <span class="hlred">关闭</span></li></ul></span>`,
-        dolphin: `显示 Retro Achievements 的通知，适用于通过 Dolphin 模拟的游戏<br><br><span class="ttdesc"><span class="hl">Dolphin > 查看 > 显示日志配置</span> 必须按照以下设置进行配置：<br><br><ul><li><span class="hllb">详细级别</span>: <span class="hlgreen">信息</span></li><li><span class="hllb">日志输出</span> > <span class="hlgreen">写入文件</span></li><li><span class="hllb">日志类型</span> > <span class="hlgreen">成就（RetroAchievements）</span></li></ul></span>`,
-        pcsx2: `显示 Retro Achievements 通知，对于通过 PCSX2 模拟的游戏<br><br><span class="ttdesc"><span class="hl">PCSX2 > 工具 > 启用文件日志</span> 必须启用</span>`,
-        duckstation: `显示通过 Duckstation 模拟的游戏的 Retro Achievements 通知<br><br><span class="ttdesc">❗ 文件 <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> 必须下载并移动到 <span class="hl">Duckstation 的安装目录</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > 设置 > 成就 > RAIntegration（仅限开发者）</span> 必须启用</span>`,
-        ppsspp: `为通过 PPSSPP 模拟的游戏显示 Retro Achievements 通知<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> 必须启用并按以下设置进行配置：<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        retroarch: `显示 RetroAchievements 的通知，适用于通过 RetroArch 模拟的游戏<br><br><span class="ttdesc"><span class="hl">RetroArch > 设置 > 日志</span> 必须按照以下设置进行配置：<br><br><ul><li><span class="hllb">日志详细级别</span>: <span class="hlgreen">开启</span></li><li><span class="hllb">前端日志级别</span>: <span class="hlgreen">1（信息）</span></li><li><span class="hllb">记录到文件</span>: <span class="hlgreen">开启</span></li><li><span class="hllb">时间戳日志文件</span>: <span class="hlred">关闭</span></li></ul></span>`,
+        dolphin: `显示 RetroAchievements 的通知，适用于通过 Dolphin 模拟的游戏<br><br><span class="ttdesc"><span class="hl">Dolphin > 查看 > 显示日志配置</span> 必须按照以下设置进行配置：<br><br><ul><li><span class="hllb">详细级别</span>: <span class="hlgreen">信息</span></li><li><span class="hllb">日志输出</span> > <span class="hlgreen">写入文件</span></li><li><span class="hllb">日志类型</span> > <span class="hlgreen">成就（RetroAchievements）</span></li></ul></span>`,
+        pcsx2: `显示 RetroAchievements 通知，对于通过 PCSX2 模拟的游戏<br><br><span class="ttdesc"><span class="hl">PCSX2 > 工具 > 启用文件日志</span> 必须启用</span>`,
+        duckstation: `显示通过 Duckstation 模拟的游戏的 RetroAchievements 通知<br><br><span class="ttdesc">❗ 文件 <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> 必须下载并移动到 <span class="hl">Duckstation 的安装目录</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > 设置 > 成就 > RAIntegration（仅限开发者）</span> 必须启用</span>`,
+        ppsspp: `为通过 PPSSPP 模拟的游戏显示 RetroAchievements 通知<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> 必须启用并按以下设置进行配置：<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
         retroarchpath: `设置 RetroArch 的 <span class="hl">"retroarch.log"</span> 日志文件路径<br><br><span class="ttdesc">使用默认安装设置时，<span class="hl">"retroarch.log"</span> 存储在 <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `设置 Dolphin 的 <span class="hl">"dolphin.log"</span> 日志文件路径<br><br><span class="ttdesc">使用默认安装设置时，<span class="hl">"dolphin.log"</span> 存储在以下位置之一：<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `设置 PCSX2 的 <span class="hl">"emulog.txt"</span> 日志文件路径<br><br><span class="ttdesc">使用默认安装设置，<span class="hl">"emulog.txt"</span> 文件存储在 <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
@@ -898,7 +874,9 @@ export const translations = {
         noshortcuts: `禁用所有应用内键盘快捷键<br><br><span class="ttdesc">启用后，<u>所有应用内快捷键将不再生效</u>。所有与键盘快捷键相关的选项也将被隐藏</span>`,
         extwinnotify: "切换使用 Stream Notifications 时所有屏幕通知的可见性",
         usesanwatcher: `启用 SAN 的新游戏进程监视器<br><br><span class="ttdesc">新 SANWatcher 与旧自动进程跟踪方法之间的区别如下：<br><br><div class="wrapper sanwatcher"><span class="hl">开启</span><ul><li>主动监视存储在游戏安装目录中的任何进程的启动和退出事件</li><li>无需已知游戏可执行文件即可释放当前游戏</li><li>游戏启动前启动器的行为可能有所不同，因此无法保证与所有 Steam 游戏完全兼容</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">关闭</span><ul><li>在游戏启动后扫描游戏安装目录中的所有正在运行的可执行文件</li><li>需要已知游戏可执行文件才能释放当前游戏</li><li>如果无法自动确定游戏进程，用户必须手动向 <span class="hl">自动释放游戏</span> 添加新条目，游戏才能自动释放</li></ul></div>`,
-            releasewaittime: `设置 SANWatcher 在释放当前游戏之前等待新游戏进程启动的时间长度<br><br><span class="ttdesc">例如，如果当前游戏会先启动一个游戏前启动器/配置窗口，然后再启动实际游戏，此设置将决定在游戏前启动器/配置窗口关闭后，SANWatcher 等待实际游戏窗口启动的秒数<br><br>如果在此等待时间内检测到新的活动游戏进程，则释放操作将被取消，并改为跟踪新激活的进程<br><br>💡 当当前游戏正在等待释放时，游戏名称将在<span class="hl">游戏显示</span>框中<span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">闪烁</span></span>`
+        releasewaittime: `设置 SANWatcher 在释放当前游戏之前等待新游戏进程启动的时间长度<br><br><span class="ttdesc">例如，如果当前游戏会先启动一个游戏前启动器/配置窗口，然后再启动实际游戏，此设置将决定在游戏前启动器/配置窗口关闭后，SANWatcher 等待实际游戏窗口启动的秒数<br><br>如果在此等待时间内检测到新的活动游戏进程，则释放操作将被取消，并改为跟踪新激活的进程<br><br>💡 当当前游戏正在等待释放时，游戏名称将在<span class="hl">游戏显示</span>框中<span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">闪烁</span></span>`,
+        platcustomtext: `设置在游戏100%完成时要在通知中显示的自定义消息<br><br><span class="ttdesc">当 Customiser > 预设 > 通知元素 > 成就描述 被禁用时，此选项将被隐藏</span>`,
+        raui: "在游戏显示界面/系统托盘界面中显示已检测到的 RetroAchievements 游戏名称"
     },
     update: {
         updateavailable: "有可用更新",
@@ -912,23 +890,59 @@ export const translations = {
     linkgame: {
         content: {
             exepath: "可执行文件路径",
+            linkedgame: "关联游戏",
+            autoreleasegame: "自动释放游戏",
+            linkedgamessub: [
+                `覆盖 <span class="hl">SANWatcher</span> 自动跟踪的所有正在运行的游戏进程，改为仅检查所选<span class="hl">游戏可执行文件</span>当前是否处于活动状态`,
+                `将任意游戏的<span class="hl">AppID</span>关联到目标<span class="hl">游戏可执行文件</span>，或<span class="hl">删除</span>现有关联`
+            ],
+            autoreleasegamessub: [
+                `如果游戏窗口关闭后 Steam 仍显示游戏为<i>正在运行</i>，请尝试在 <span class="hl">$linkgame</span> 中添加新条目`,
+                `添加特定游戏的<span class="hl">AppID</span>及其对应的<span class="hl">游戏可执行文件</span>，或<span class="hl">删除</span>现有条目`,
+            ],
             managesub: [
-                `如果在游戏窗口关闭后 Steam 仍显示游戏为<i>正在游玩</i>，请尝试在 <span class="hl">自动释放游戏</span> 中添加新条目`,
-                `添加指定游戏的 <span class="hl">AppID</span> 及其预期的 <span class="hl">游戏可执行文件</span>，或 <span class="hl">移除</span> 现有条目`,
-                `在检测到游戏后，也可以通过<i>右键单击</i><span class="hl">系统托盘图标</span> > <span class="hl">自动释放游戏</span> 来添加新条目`,
+                `检测到游戏后，也可以通过<span class="hl">当前焦点窗口</span>添加新条目：<i>右键单击</i><span class="hl">系统托盘图标</span> > <span class="hl">$linkgame</span>`,
                 `<span class="hl help" id="appidhelp"><u>如何查找 Steam 游戏的 AppID？</u></span>`
             ],
             linknew: "新建条目",
             linknewsub: [
-                `添加新游戏的 <span class="hl">AppID</span> 及其预期的 <span class="hl">游戏可执行文件</span>`,
-                `添加后，可通过之前的 <span class="hl">自动释放游戏</span> 菜单 <span class="hl">移除</span> 条目`
+                `将新游戏的<span class="hl">AppID</span>关联到目标<span class="hl">游戏可执行文件</span>`,
+                `添加后，可通过之前的 <span class="hl">$linkgame</span> 菜单<span class="hl">删除</span>条目`
             ],
             linkedit: "编辑条目",
             linkeditsub: [
-                `编辑现有游戏的 <span class="hl">AppID</span> 及其预期的 <span class="hl">游戏可执行文件</span>`,
-                `添加后，可通过之前的 <span class="hl">自动释放游戏</span> 菜单 <span class="hl">移除</span> 条目`
+                `编辑游戏<span class="hl">AppID</span>与目标<span class="hl">游戏可执行文件</span>之间的现有关联`,
+                `添加后，可通过之前的 <span class="hl">$linkgame</span> 菜单<span class="hl">删除</span>条目`
             ],
-            link: "添加"
+            link: "添加",
+            findappid: "查找 Steam AppID",
+            findappidsub: [
+                `每个 Steam 游戏都有一个唯一编号，称为<span class="hl">AppID</span>。您可以通过以下任一方式查找 Steam 游戏的 AppID：`,
+                `在<span class="hl">Steam 客户端</span>中，<i>右键单击</i><span class="hl">库</span>中的游戏，选择<i>属性</i> > <i>更新</i>，即可看到 AppID`,
+                `游戏<span class="hl">商店页面</span>的<span class="hl">URL</span>中，<span class="hl">app/</span> 后面的数字就是 AppID：<code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `在 <span class="hl">SteamDB</span> 等网站中，<span class="hl">App Info</span> 部分会列出每个游戏的 AppID`
+            ],
+            noexe: "未找到游戏 EXE 文件！",
+            noexesub: "点击此处了解更多信息",
+            noexedialogsub: [
+                `Steam Achievement Notifier 无法自动定位此游戏的可执行文件。要在游戏关闭后“释放”游戏，必须知道游戏可执行文件的位置`,
+                `若要在游戏关闭后手动释放游戏，请<i>右键单击</i><span class="hl">系统托盘图标</span> > <span class="hl">选项</span> > <span class="hl">释放游戏</span>，或使用<span class="hl">释放游戏快捷键</span>`,
+                `或者，点击下方的<span class="hl">添加</span>按钮，将当前焦点窗口对应的可执行文件添加到<span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>`,
+            ],
+            linkedgamefocussub: `若要覆盖 <span class="hl">SANWatcher</span> 自动跟踪的所有正在运行的游戏进程，请在<span class="hl">关联游戏</span>中添加新条目`,
+            autoreleasegamefocussub: `如果游戏窗口关闭后 Steam 仍显示游戏为<i>正在运行</i>，请尝试在<span class="hl">自动释放游戏</span>中添加新条目`,
+            focussub: `若要对当前游戏执行此操作，请点击下方的<span class="hl">添加</span>按钮，将当前焦点窗口对应的可执行文件添加到<span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">$linkgame</span>`,
+            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>点击“添加”按钮后会发生什么？</u></span>`,
+            linkgamehelp: "通过焦点窗口关联",
+            linkgamehelpsub: [
+                `点击<span class="hl">添加</span>按钮后，将使用当前焦点窗口的信息，自动在<span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>中添加一个新条目。`,
+                `点击<span class="hl">添加</span>按钮后，将开始 5 秒倒计时`,
+                `请在倒计时结束前将焦点切换到游戏窗口`,
+                `倒计时结束后，将使用焦点窗口对应的可执行文件，在<span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>中为当前<span class="hl">AppID</span>添加一个新条目`,
+                `新的尝试将覆盖现有条目，或者您也可以在<span class="hl">设置</span> > <span class="hl">游戏</span> > <span class="hl">自动释放游戏</span>中点击<span id="linkhelpunlink"></span>按钮删除该条目`
+            ],
+            addlinkfailed: "无法添加窗口",
+            addlinkfailedsub: `点击<span class="hl">添加</span>按钮重试`
         }
     },
     exclusions: {
@@ -1009,23 +1023,30 @@ export const translations = {
     themeswitch: {
         content: {
             managesub: [
-                `将任何游戏的 <span class="hl">AppID</span> 添加到自动切换 <span class="hl">主题</span> 时`,
-                `可以为每种通知类型选择任何保存的 <span class="hl">主题</span>，以及所需的显示器作为 <span class="hl">截图源</span>`,
-                `<span class="hl" id="appidhelp"><u>我如何找到 Steam 游戏的 AppID？</u></span>`
+                `添加任意游戏的 <span class="hl">AppID</span>/<span class="hl">GameID</span>，在检测到时自动切换 <span class="hl">主题</span>`,
+                `每个通知类型都可以选择任意已保存的 <span class="hl">主题</span>，并可指定用于 <span class="hl">截图来源</span> 的显示器`,
+                `<span class="hl help" id="appidhelp"><u>如何查找 Steam 游戏的 AppID？</u></span>`,
+                `<span class="hl help" id="ragameidhelp"><u>如何查找 RetroAchievements 游戏的 GameID？</u></span>`
             ],
             themeswitchnew: "新自动切换",
             themeswitchnewsub: [
-                `输入游戏的 <span class="hl">AppID</span>，以及所需的显示器作为 <span class="hl">截图源</span>`,
-                `选择在检测到该游戏的 <span class="hl">AppID</span> 时为每种通知类型切换到哪个 <span class="hl">主题</span>`
+                `输入游戏的 <span class="hl">AppID</span>/<span class="hl">GameID</span>，以及用于 <span class="hl">截图来源</span> 的显示器`,
+                `多个 <span class="hl">AppID</span>/<span class="hl">GameID</span> 可用逗号（<code>,</code>）或分号（<code>;</code>）分隔同时输入`,
+                `当检测到该游戏的 <span class="hl">AppID</span>/<span class="hl">GameID</span> 时，为每种通知类型选择要切换到的 <span class="hl">主题</span>`
             ],
             themeswitchedit: "编辑自动切换",
             themeswitcheditsub: [
-                `编辑用于此游戏<span class="hl">AppID</span>的<span class="hl">截图来源</span>的目标显示器`,
-                `更改检测到此游戏<span class="hl">AppID</span>时每种通知类型切换的<span class="hl">主题</span>`
+                `编辑用于该游戏 <span class="hl">AppID</span>/<span class="hl">GameID</span> 的 <span class="hl">截图来源</span> 显示器`,
+                `更改当检测到该游戏 <span class="hl">AppID</span>/<span class="hl">GameID</span> 时，每种通知类型要切换到的 <span class="hl">主题</span>`
             ],
             themes: "主题",
-            src: "截图源",
-            themedeleted: "主题已删除"
+            src: "截图来源",
+            themedeleted: "主题已删除",
+            rafindgameid: "查找 RA GameID",
+            rafindgameidsub: [
+                `每个 RetroAchievements 游戏都有一个唯一编号，称为 <span class="hl">GameID</span>。你可以通过以下方式查找任意 RetroAchievements 游戏的 GameID：`,
+                `RetroAchievements 网站上的 <span class="hl">游戏页面</span> URL —— 即 <span class="hl">game/</span> 后面的数字：<code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
+            ]
         }
     }
 }
