@@ -1,7 +1,8 @@
 import { app } from "electron"
 import fs from "fs"
 import path from "path"
-import { spawn, spawnSync } from "child_process"
+import { ChildProcess, spawn, spawnSync } from "child_process"
+import { once } from "events"
 import OBSWebSocket, { EventSubscription } from "obs-websocket-js"
 import { log } from "./log"
 import { savupload } from "./savupload"
@@ -13,7 +14,10 @@ interface ObsWebSocketConfig {
     server_port?: number
 }
 
-const obsConfigPath = path.join(process.env.APPDATA || "","obs-studio","plugin_config","obs-websocket","config.json")
+const obsRoot = path.join(process.env.APPDATA || "","obs-studio")
+const obsConfigPath = path.join(obsRoot,"plugin_config","obs-websocket","config.json")
+const obsCollectionsPath = path.join(obsRoot,"basic","scenes")
+const obsReplayScene = "SAN Recorder"
 const obsCandidatePaths = [
     "C:/Program Files/obs-studio/bin/64bit/obs64.exe",
     "C:/Program Files (x86)/obs-studio/bin/64bit/obs64.exe",
@@ -23,18 +27,16 @@ const obsLaunchTimeoutMs = 30000
 const obsLaunchPollMs = 1000
 const obsShutdownGraceMs = 5000
 const obsShutdownTimeoutMs = 10000
+const obsStatusTimeoutMs = 3000
 
 let obs: OBSWebSocket | null = null
 let warmupPromise: Promise<boolean> | null = null
 let captureQueue: Promise<void> = Promise.resolve()
 let lifecycleQueue: Promise<void> = Promise.resolve()
-let launchedObsPid: number | null = null
-let replayBufferStartedByFork = false
+let launchedObs: ChildProcess | null = null
+let replayBufferOwner: OBSWebSocket | null = null
 let gameDetected = false
 let shutdownTimer: NodeJS.Timeout | null = null
-let shutdownPluginAvailable: boolean | null = null
-let shutdownPluginVendor: string | null = null
-let managedObsSession = false
 const warned = new Set<string>()
 
 const warnOnce = (key: string,msg: string) => {
@@ -71,65 +73,81 @@ const readObsConfig = (): ObsWebSocketConfig | null => {
     }
 }
 
-const getObsProcessIds = (): number[] => {
+const findReplayCollection = (): string | null => {
+    const matches = new Set<string>()
+
+    try {
+        for (const entry of fs.readdirSync(obsCollectionsPath,{ withFileTypes: true })) {
+            if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".json")) continue
+
+            try {
+                const collection = JSON.parse(fs.readFileSync(path.join(obsCollectionsPath,entry.name),"utf8"))
+                if (typeof collection?.name !== "string" || !collection.name.trim()) continue
+
+                const hasScene = Array.isArray(collection.scene_order) && collection.scene_order.some((scene: { name?: string } | null) => scene?.name === obsReplayScene)
+                const hasSceneSource = Array.isArray(collection.sources) && collection.sources.some((source: { id?: string, name?: string } | null) => source?.id === "scene" && source.name === obsReplayScene)
+                if (hasScene || hasSceneSource) matches.add(collection.name)
+            } catch (err) {
+                warnOnce(`obs-collection-${entry.name}`,`Unable to read OBS scene collection file "${entry.name}": ${err}`)
+            }
+        }
+    } catch (err) {
+        warnOnce("obs-collections-unavailable",`Unable to read OBS scene collections: ${err}`)
+        return null
+    }
+
+    if (matches.size === 1) return matches.values().next().value ?? null
+
+    warnOnce("obs-replay-collection",matches.size
+        ? `OBS was not started because "${obsReplayScene}" appears in more than one scene collection.`
+        : `OBS was not started because no scene collection contains "${obsReplayScene}". Create and save that scene in OBS first.`)
+    return null
+}
+
+const isObsRunning = (): boolean | null => {
     try {
         const result = spawnSync("tasklist",["/FI","IMAGENAME eq obs64.exe","/FO","CSV","/NH"],{
             encoding: "utf8",
             windowsHide: true
         })
 
-        if (result.status !== 0 || !result.stdout.trim())
-            return []
+        if (result.status !== 0) return null
 
-        return result.stdout
-            .trim()
-            .split(/\r?\n/)
-            .filter(line => line && !line.startsWith("INFO:"))
-            .map(line => line.split('","')[1]?.replace(/"/g,""))
-            .map(value => parseInt(value || "",10))
-            .filter(pid => !Number.isNaN(pid))
+        return /^\s*"obs64\.exe",/im.test(result.stdout)
     } catch {
-        return []
+        return null
     }
 }
 
-const killObsProcesses = (pids?: number[]) => {
-    const args = pids?.length
-        ? pids.flatMap(pid => ["/PID",`${pid}`])
-        : ["/IM","obs64.exe"]
-
-    try {
-        spawnSync("taskkill",[...args,"/T","/F"],{
-            encoding: "utf8",
-            windowsHide: true
-        })
-    } catch (err) {
-        log.write("WARN",`Unable to terminate stale OBS processes: ${err}`)
-    }
-}
-
-const isObsProcessRunning = (pid: number): boolean => getObsProcessIds().includes(pid)
-
-const launchObs = (): boolean => {
+const launchObs = async (): Promise<ChildProcess | null> => {
     const obsPath = obsCandidatePaths.find(candidate => fs.existsSync(candidate))
-    if (!obsPath)
-        return false
+    if (!obsPath) {
+        warnOnce("obs-not-installed","OBS executable not found in the usual install locations.")
+        return null
+    }
+
+    const collection = findReplayCollection()
+    if (!collection) return null
 
     try {
-        const child = spawn(obsPath,["--minimize-to-tray","--startreplaybuffer"],{
+        const child = spawn(obsPath,["--collection",collection,"--scene",obsReplayScene,"--minimize-to-tray","--startreplaybuffer"],{
             cwd: path.dirname(obsPath),
             detached: true,
             stdio: "ignore",
             windowsHide: true
         })
 
-        launchedObsPid = child.pid || null
+        await once(child,"spawn")
+        launchedObs = child
+        child.once("exit",() => {
+            if (launchedObs === child) launchedObs = null
+        })
         child.unref()
-        log.write("INFO",`Started OBS from "${obsPath}" with working directory "${path.dirname(obsPath)}"`)
-        return true
+        log.write("INFO",`Started OBS on scene "${obsReplayScene}" in collection "${collection}"`)
+        return child
     } catch (err) {
         log.write("ERROR",`Unable to start OBS from "${obsPath}": ${err}`)
-        return false
+        return null
     }
 }
 
@@ -155,7 +173,8 @@ const connectObs = async (launchIfMissing = true): Promise<OBSWebSocket | null> 
     const connect = async () => {
         const client = new OBSWebSocket()
         client.on("ConnectionClosed",() => {
-            obs = null
+            if (obs === client) obs = null
+            if (replayBufferOwner === client) replayBufferOwner = null
             log.write("WARN","OBS websocket connection closed")
         })
 
@@ -164,10 +183,6 @@ const connectObs = async (launchIfMissing = true): Promise<OBSWebSocket | null> 
         })
 
         obs = client
-        shutdownPluginAvailable = null
-        shutdownPluginVendor = null
-        if (launchIfMissing)
-            managedObsSession = true
         log.write("INFO",`Connected to OBS websocket on ${address}`)
         return client
     }
@@ -182,23 +197,22 @@ const connectObs = async (launchIfMissing = true): Promise<OBSWebSocket | null> 
             return null
         }
 
-        const staleObsPids = getObsProcessIds()
-
-        if (staleObsPids.length) {
-            log.write("WARN",`OBS is running without a reachable websocket. Restarting stale OBS process${staleObsPids.length === 1 ? "" : "es"}: ${staleObsPids.join(", ")}`)
-            killObsProcesses(staleObsPids)
-            await sleep(1500)
-        }
-
-        if (!launchObs()) {
-            warnOnce("obs-connect-failed",`OBS is not reachable on ${address}. Ensure OBS is installed and running, or enable its websocket server.`)
+        const running = isObsRunning()
+        if (running !== false) {
+            warnOnce("obs-running-unreachable",running
+                ? "OBS is already open but its websocket is unreachable. Leaving the running OBS session untouched."
+                : "Could not check for a running OBS instance. Skipping automatic OBS launch.")
             return null
         }
 
+        const child = await launchObs()
+        if (!child) return null
+
         const start = Date.now()
 
-        while ((Date.now() - start) < obsLaunchTimeoutMs) {
+        while (launchedObs === child && (Date.now() - start) < obsLaunchTimeoutMs) {
             await sleep(obsLaunchPollMs)
+            if (launchedObs !== child) break
 
             try {
                 return await connect()
@@ -207,7 +221,7 @@ const connectObs = async (launchIfMissing = true): Promise<OBSWebSocket | null> 
             }
         }
 
-        warnOnce("obs-connect-retry-failed",`OBS websocket is still unavailable after launching OBS after waiting ${Math.round(obsLaunchTimeoutMs / 1000)} seconds.`)
+        warnOnce("obs-connect-retry-failed","OBS websocket did not become available after SAN launched OBS.")
         return null
     }
 }
@@ -218,6 +232,7 @@ const disconnectObs = async () => {
 
     const client = obs
     obs = null
+    if (replayBufferOwner === client) replayBufferOwner = null
 
     try {
         await client.disconnect()
@@ -226,124 +241,86 @@ const disconnectObs = async () => {
     }
 }
 
-const waitForObsProcessExit = async (pid: number,timeoutMs: number): Promise<boolean> => {
-    const start = Date.now()
+const waitForObsProcessExit = async (child: ChildProcess): Promise<boolean> => {
+    if (launchedObs !== child) return true
 
-    while ((Date.now() - start) < timeoutMs) {
-        await sleep(500)
+    return await new Promise(resolve => {
+        const onExit = () => {
+            clearTimeout(timeout)
+            resolve(true)
+        }
+        const timeout = setTimeout(() => {
+            child.off("exit",onExit)
+            resolve(false)
+        },obsShutdownTimeoutMs)
 
-        if (!isObsProcessRunning(pid))
-            return true
-    }
-
-    return !isObsProcessRunning(pid)
+        child.once("exit",onExit)
+    })
 }
 
-const shutdownObsViaPlugin = async (client: OBSWebSocket,pid: number): Promise<boolean> => {
+const obsOutputsIdle = async (client: OBSWebSocket): Promise<boolean> => {
+    let timer: NodeJS.Timeout | undefined
     try {
-        if (shutdownPluginAvailable === false) {
-            log.write("INFO","obs-shutdown-plugin not available in OBS; using fallback shutdown path")
-            return false
-        }
+        const [stream,recording] = await Promise.race([
+            Promise.all([client.call("GetStreamStatus"),client.call("GetRecordStatus")]),
+            new Promise<never>((_,reject) => {
+                timer = setTimeout(() => reject(new Error("OBS output status timed out")),obsStatusTimeoutMs)
+            })
+        ])
+        if (stream.outputActive === false && stream.outputReconnecting === false && recording.outputActive === false) return true
 
-        const vendorNames = shutdownPluginVendor ? [shutdownPluginVendor] : ["shutdown-plugin","obs-shutdown-plugin"]
-        let lastErr: unknown = null
-
-        for (const vendorName of vendorNames) {
-            try {
-                await client.call("CallVendorRequest",{
-                    vendorName,
-                    requestType: "shutdown",
-                    requestData: {
-                        reason: "Requested by Steam Achievement Notifier trophy video helper",
-                        support_url: "https://github.com/norihiro/obs-shutdown-plugin/issues",
-                        force: true
-                    }
-                })
-
-                shutdownPluginAvailable = true
-                shutdownPluginVendor = vendorName
-                log.write("INFO",`Requested OBS shutdown via ${vendorName} for process ${pid}`)
-                break
-            } catch (err) {
-                lastErr = err
-            }
-        }
-
-        if (!shutdownPluginAvailable || !shutdownPluginVendor)
-            throw lastErr instanceof Error ? lastErr : new Error(`${lastErr}`)
-
-        if (await waitForObsProcessExit(pid,obsShutdownTimeoutMs)) {
-            log.write("INFO",`Closed OBS process ${pid} via ${shutdownPluginVendor}`)
-            obs = null
-            return true
-        }
-
-        log.write("WARN",`${shutdownPluginVendor} did not close OBS process ${pid} within ${Math.round(obsShutdownTimeoutMs / 1000)} seconds`)
+        log.write("INFO","Leaving OBS running because it is streaming or recording")
     } catch (err) {
-        shutdownPluginAvailable = false
-        shutdownPluginVendor = null
-        log.write("WARN",`Unable to shut down OBS via obs-shutdown-plugin: ${err}`)
-        log.write("INFO","obs-shutdown-plugin not available in OBS; using fallback shutdown path")
+        log.write("WARN",`Leaving OBS running because its streaming or recording status could not be checked: ${err}`)
+    } finally {
+        clearTimeout(timer)
     }
-
     return false
 }
 
-const stopLaunchedObs = async () => {
-    if (!managedObsSession)
-        return
+const stopLaunchedObs = async (client: OBSWebSocket,child: ChildProcess) => {
+    const pid = child.pid
+    if (!pid) return
 
-    const pid = launchedObsPid
-    launchedObsPid = null
+    const stillManaged = () => launchedObs === child && !gameDetected
+    const mayClose = async () => stillManaged() && await obsOutputsIdle(client) && stillManaged()
+    let lastError: unknown
 
-    const client = obs || await connectObs(false)
+    for (const vendorName of ["shutdown-plugin","obs-shutdown-plugin"]) {
+        if (!await mayClose()) return
 
-    if (!pid) {
-        if (client) {
-            try {
-                await client.call("CallVendorRequest",{
-                    vendorName: shutdownPluginVendor || "shutdown-plugin",
-                    requestType: "shutdown",
-                    requestData: {
-                        reason: "Requested by Steam Achievement Notifier trophy video helper",
-                        support_url: "https://github.com/norihiro/obs-shutdown-plugin/issues",
-                        force: true
-                    }
-                })
-                log.write("INFO","Requested OBS shutdown for managed session without tracked PID")
-            } catch (err) {
-                log.write("WARN",`Unable to shut down OBS for managed session without tracked PID: ${err}`)
-            }
+        try {
+            await client.call("CallVendorRequest",{
+                vendorName,
+                requestType: "shutdown",
+                requestData: {
+                    reason: "Requested by Steam Achievement Notifier trophy video helper",
+                    support_url: "https://github.com/norihiro/obs-shutdown-plugin/issues",
+                    force: false
+                }
+            })
+        } catch (err) {
+            lastError = err
+            continue
         }
 
-        managedObsSession = false
+        log.write("INFO",`Requested OBS shutdown via ${vendorName} for process ${pid}`)
+        if (!await waitForObsProcessExit(child)) log.write("WARN",`OBS process ${pid} did not close after the plugin request. Leaving it running.`)
         return
     }
 
-    try {
-        if (client && await shutdownObsViaPlugin(client,pid))
-        {
-            managedObsSession = false
-            return
-        }
+    if (!await mayClose()) return
+    log.write("WARN",`Unable to shut down OBS via shutdown-plugin: ${lastError}. Requesting a normal Windows close.`)
 
-        spawn("taskkill",["/PID",`${pid}`,"/T"],{
+    try {
+        const closer = spawn("taskkill",["/PID",`${pid}`],{
             detached: true,
             stdio: "ignore",
             windowsHide: true
-        }).unref()
-        log.write("INFO",`Requested clean shutdown for OBS process ${pid} launched by trophy video helper`)
-
-        if (await waitForObsProcessExit(pid,obsShutdownTimeoutMs)) {
-            log.write("INFO",`Closed OBS process ${pid} launched by trophy video helper`)
-            managedObsSession = false
-            return
-        }
-
-        log.write("WARN",`OBS process ${pid} did not close cleanly within ${Math.round(obsShutdownTimeoutMs / 1000)} seconds; forcing shutdown`)
-        killObsProcesses([pid])
-        managedObsSession = false
+        })
+        await once(closer,"spawn")
+        closer.unref()
+        if (!await waitForObsProcessExit(child)) log.write("WARN",`OBS process ${pid} did not close after the Windows request. Leaving it running.`)
     } catch (err) {
         log.write("WARN",`Unable to close OBS process ${pid}: ${err}`)
     }
@@ -354,15 +331,14 @@ const ensureReplayBufferReady = async (): Promise<boolean> => {
         return warmupPromise
 
     warmupPromise = (async () => {
-        const client = await connectObs()
-        if (!client)
-            return false
-
         try {
+            const client = await connectObs()
+            if (!client) return false
+
             const { outputActive } = await client.call("GetReplayBufferStatus") as { outputActive?: boolean }
             if (!outputActive) {
                 await client.call("StartReplayBuffer")
-                replayBufferStartedByFork = true
+                replayBufferOwner = client
                 log.write("INFO","Started OBS replay buffer")
                 await sleep(1000)
             }
@@ -379,30 +355,37 @@ const ensureReplayBufferReady = async (): Promise<boolean> => {
     return warmupPromise
 }
 
-const stopManagedReplayBuffer = async () => {
-    const client = await connectObs(false)
-
-    if (client && replayBufferStartedByFork) {
-        try {
-            const { outputActive } = await client.call("GetReplayBufferStatus") as { outputActive?: boolean }
-            if (outputActive) {
-                await client.call("StopReplayBuffer")
-                log.write("INFO","Stopped OBS replay buffer started by trophy video helper")
-            }
-        } catch (err) {
-            log.write("WARN",`Unable to stop OBS replay buffer cleanly: ${err}`)
-        }
-    }
-
-    replayBufferStartedByFork = false
-}
-
 const stopManagedObs = async () => {
     log.write("INFO","Stopping managed OBS lifecycle")
     await captureQueue.catch(() => undefined)
-    await stopManagedReplayBuffer()
-    await stopLaunchedObs()
-    await disconnectObs()
+    if (gameDetected) return
+
+    try {
+        const child = launchedObs
+        const client = obs || (child && await connectObs(false))
+        if (!client) {
+            if (child) log.write("WARN","Leaving OBS running because its websocket is unavailable")
+            return
+        }
+
+        if (replayBufferOwner === client || (child && launchedObs === child)) {
+            if (!await obsOutputsIdle(client) || gameDetected) return
+
+            try {
+                const { outputActive } = await client.call("GetReplayBufferStatus")
+                if (outputActive && !gameDetected) {
+                    await client.call("StopReplayBuffer")
+                    log.write("INFO","Stopped OBS replay buffer started by trophy video helper")
+                }
+            } catch (err) {
+                log.write("WARN",`Unable to stop OBS replay buffer cleanly: ${err}`)
+            }
+        }
+
+        if (child) await stopLaunchedObs(client,child)
+    } finally {
+        if (!gameDetected) await disconnectObs()
+    }
 }
 
 const clearShutdownTimer = () => {

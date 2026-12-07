@@ -9,7 +9,7 @@ This repository is a custom fork of **Steam Achievement Notifier** focused on on
 - save an OBS replay clip automatically when a Steam or RetroAchievements achievement unlocks
 - I tried steam and game bar recorded but that apps doesnt record the SAN notification , so thats why use obs
 - The obs replay buffer has a hit on the gpu so if u have a weak gpu maybe can impact performance of the game
-- open OBS only while a tracked game is active, then close it again when the game is released
+- start OBS on the `SAN Recorder` scene for a tracked game, then close the OBS instance it started when the game ends if OBS is not streaming or recording
 
 The original project is here:
 
@@ -63,6 +63,7 @@ If you want the popup itself inside the video, use SAN's `Stream Notifications` 
 
 For full-screen desktop capture:
 
+- name the replay scene `SAN Recorder` and keep that name in only one OBS scene collection
 - add a `Display Capture` source
 - enable `Replay Buffer`
 - set your preferred replay length and quality
@@ -77,9 +78,10 @@ For capturing the SAN popup in the saved video:
 
 ## Important Notes
 
-- this fork can start OBS automatically when SAN detects a tracked game
-- this fork can stop Replay Buffer and close OBS again when the game is released
-- without the shutdown plugin, OBS may still need a fallback shutdown path that can show an unclean-close popup
+- when SAN starts OBS, it selects `SAN Recorder` in the collection that contains it, regardless of the last selected scene or collection
+- if OBS is already open, SAN uses its current scene and does not close that instance
+- when the game ends, SAN only closes OBS if SAN started it and OBS confirms it is not streaming or recording
+- a missing or duplicate `SAN Recorder` scene prevents automatic OBS launch so SAN does not start on the wrong scene
 - replay clips cover achievement unlocks and whole-game completion, not SAN 2.0's separate achievement-set completion notifications
 - this fork is tailored around OBS-based capture, not Steam Game Recording
 
@@ -104,7 +106,7 @@ This fork supports the OBS shutdown plugin so it can ask OBS to exit cleanly aft
 
 - Plugin project: [noris-plugins-for-obs/shutdown-plugin](https://github.com/noris-plugins-for-obs/shutdown-plugin)
 - For OBS `32.1.1`, use the `obs31` Windows build from the plugin release page
-- If the plugin is missing, SAN falls back to a Windows-side shutdown path
+- If the plugin is missing, SAN requests a normal Windows close without force-quitting OBS
 
 When the plugin is loaded correctly, SAN should log that it requested OBS shutdown through `shutdown-plugin` instead of using the fallback path.
 

@@ -8,6 +8,7 @@
     "scripts": {
         "dev": "npx tsc && electron ./dist/app/app.js --ozone-platform=x11",
         "dev:tmp": "npm run dev -- --user-data-dir=./temp/steamachievementnotifierv2.0",
+        "test:obs": "tsc && node --test tests/obs-lifecycle.test.cjs",
         "win": "npx tsc --build --clean && npx tsc && electron-builder --win=nsis --x64",
         "win:beta": "npx tsc --build --clean && npx tsc && electron-builder --win=nsis --x64 --config beta.json",
         "linux": "npx tsc --build --clean && npx tsc && electron-builder --linux",
