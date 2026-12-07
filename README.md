@@ -6,7 +6,7 @@
 
 This repository is a custom fork of **Steam Achievement Notifier** focused on one extra goal:
 
-- save an OBS replay clip automatically when a Steam achievement unlocks
+- save an OBS replay clip automatically when a Steam or RetroAchievements achievement unlocks
 - I tried steam and game bar recorded but that apps doesnt record the SAN notification , so thats why use obs
 - The obs replay buffer has a hit on the gpu so if u have a weak gpu maybe can impact performance of the game
 - open OBS only while a tracked game is active, then close it again when the game is released
@@ -16,6 +16,8 @@ The original project is here:
 - [SteamAchievementNotifier/SteamAchievementNotifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
 
 This fork is not the official upstream project. It builds on top of it.
+
+The current base is SAN 2.0.1. Steam tracking uses the local achievement stats files that Steam writes, so games without these files are not tracked for replay capture.
 
 ## What This Fork Adds
 
@@ -35,7 +37,7 @@ Example:
 
 ## Current Behavior
 
-When a supported Steam achievement unlocks, this fork:
+When a supported Steam or RetroAchievements achievement unlocks, this fork:
 
 1. waits long enough for the trophy popup to appear on screen
 2. asks OBS to save the Replay Buffer
@@ -78,7 +80,7 @@ For capturing the SAN popup in the saved video:
 - this fork can start OBS automatically when SAN detects a tracked game
 - this fork can stop Replay Buffer and close OBS again when the game is released
 - without the shutdown plugin, OBS may still need a fallback shutdown path that can show an unclean-close popup
-- replay clips currently target Steam achievements, not RetroAchievements
+- replay clips cover achievement unlocks and whole-game completion, not SAN 2.0's separate achievement-set completion notifications
 - this fork is tailored around OBS-based capture, not Steam Game Recording
 
 ## Installation

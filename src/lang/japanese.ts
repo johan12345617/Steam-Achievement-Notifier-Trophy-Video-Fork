@@ -34,6 +34,8 @@ export const translations = {
         gamecomplete: "100% 完了",
         achievementdesc: "テスト通知ボタンをクリックしました",
         gamecompletedesc: "すべての実績を解除しました！",
+        setname: "セット名",
+        setcomplete: "実績セットをすべて達成しました！",
         defaultcustomfont: "デフォルト（フォントが選択されていません）",
         defaultsoundfile: "デフォルト（ファイルが選択されていません）",
         defaultsounddir: "デフォルト（フォルダが選択されていません）",
@@ -44,11 +46,6 @@ export const translations = {
         show: "表示",
         exit: "終了",
         donotshowagain: "このダイアログを再度表示しない",
-        releasegame: "ゲームのリリース",
-        releasegamesub: [
-            `バックグラウンドのWorkerプロセスを再起動し、現在のゲームの追跡を解除します`,
-            `最近ゲームを閉じたがSteamがまだ実行中と表示されている場合、またはSteam Achievement Notifierがすでに閉じられたゲームの追跡をまだ表示している場合は、このオプションを試してみてください`
-        ],
         noupdateavailable: "利用可能な更新はありません",
         latestversion: "最新バージョンがインストールされています",
         missingdeps: "依存関係が不足しています",
@@ -62,6 +59,7 @@ export const translations = {
         new: "新規...",
         nodata: "データがありません",
         webhookunlockmsg: "$user がアチーブメントを解除しました",
+        webhookunlockmsgset: "$user が実績セットを完了しました",
         webhookunlockmsgplat: "$user がすべての実績を解除しました",
         webhookingame: "$gamename で",
         notconnected: "接続されていません",
@@ -153,6 +151,22 @@ export const translations = {
                         <li><span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></li>
                     </ul>
                 </div>
+            </details>`,
+            `<details>
+                <summary id="flycast">Flycast</summary>
+                <div>
+                    ❗ Flycast <span class="hl">v2.7-308-g40e9377fa</span> (2026年11月23日) 以降が必要です
+                    <br>
+                    <br>
+                    RetroAchievementsを有効にしてサインインした状態で、<span class="hl">Flycast > Settings > Advanced > Log to File</span> を有効にする必要があります
+                    <br>
+                    <br>
+                    デフォルトのインストール設定では、<span class="hl">"flycast.log"</span> は以下に保存されています：
+                    <br>
+                    <ul>
+                        <li><span class="hllb">Flycastのインストールディレクトリ</span></li>
+                    </ul>
+                </div>
             </details>`
         ],
         betaunsupported: "サポートされていないBeta版",
@@ -163,8 +177,18 @@ export const translations = {
         ],
         betaghreleases: "リリース",
         checkapplog: "詳細についてはアプリのログを確認してください。",
-        workercrash: "Worker がクラッシュしました！",
-        workercrashsub: "ここをクリックして Worker を再起動し、ゲームの追跡を再試行してください"
+        customtextvars: "変数",
+        customtextvarssub: `<span class="hl">変数</span>は、通知内にゲームや実績の情報を表示するために、<span class="hl">カスタムテキスト</span>内で使用できます：`,
+        customtextvarsdesc: {
+            game: "ゲームタイトル",
+            title: "実績タイトル",
+            desc: "実績の説明",
+            percent: "実績の解除率",
+            total: "解除済み/全実績数",
+            totalpercent: "解除済み/合計割合"
+        },
+        customtextvarsset: "実績セット名",
+        customtextvarsplat: `"$gamecomplete" メッセージ`
     },
     app: {
         content: {
@@ -196,10 +220,6 @@ export const translations = {
             content: {
                 rarity: "レア度の割合",
                 semirarity: "シルバーの割合",
-                rareonly: "レアのみ",
-                all: "すべて",
-                off: "オフ",
-                showpercent: "パーセンテージを表示",
                 soundonly: "サウンドのみ",
                 nowtracking: "トラッキング通知を表示する",
                 nowtrackingscale: "トラッキングスケール",
@@ -222,14 +242,18 @@ export const translations = {
                 trophymode: "トロフィーモード",
                 notifymax: "最大通知数", 
                 notifyspace: "通知間の間隔",
-                notify1line: "テキストを1行に制限"
+                notifylinemode: "行数モード",
+                single: "1行",
+                max: "最大",
+                notifyoverflow: "オーバーフローモード",
+                ellipsis: "省略記号",
+                scroll: "スクロール",
+                setplat: "100%達成通知"
             }
         },
         games: {
             title: "ゲーム",
             content: {
-                linkedgames: "リンク済みゲーム",
-                autoreleasegames: "自動解放ゲーム",
                 themeswitch: "テーマを自動切替",
                 exclusionlist: "除外リスト",
                 inclusionlist: "インクルージョンリスト",
@@ -241,8 +265,7 @@ export const translations = {
         media: {
             title: "メディア",
             content: {
-                steamss: "Steamスクリーンショットを撮る",
-                screenshots: "追加のメディア",
+                screenshots: "メディアタイプ",
                 off: "オフ",
                 ssonly: "スクリーンショットのみ",
                 overlay: "通知オーバーレイ付きスクリーンショット",
@@ -297,30 +320,40 @@ export const translations = {
                 `,
                 resetgametimerfailed: "タイマーをリセットできませんでした。",
                 resetgametimercomplete: "AppID $appid はすでに完了しています。",
-                extwinnotify: "オンスクリーン通知を表示"
+                extwinnotify: "オンスクリーン通知を表示",
+                statwintype: "オーバーレイの種類",
+                statwinunlockonly: "解除時のみ表示",
+                statwinunlockonlydisplaytime: "表示時間",
+                statwinunlockonlysync: "通知と同期",
+                default: "デフォルト",
+                progressbar: "進行状況バー"
             }
         },
         accessibility: {
             title: "アクセシビリティ",
             content: {
+                uimode: "UIモード",
+                basic: "基本",
+                advanced: "詳細",
                 noanim: "アプリウィンドウのアニメーションを無効にする",
                 noupdatedialog: "更新ダイアログを無効にする",
                 nvda: "NVDAサポートを有効にする",
                 tooltips: "ツールチップを表示",
                 showsystrayopts: "システムトレイオプションを表示",
-                releaseshortcut: "ゲームリリースショートカット",
                 noshortcuts: "キーボードショートカットを無効化"
+            }
+        },
+        plugins: {
+            title: "プラグイン",
+            content: {
+                plugins: "プラグインを使用",
+                loadplugin: "プラグインを読み込む"
             }
         },
         advanced: {
             title: "高度な設定",
             content: {
                 pollrate: "ポーリングレート",
-                initdelay: "トラッキング遅延",
-                releasedelay: "リリース遅延",
-                maxretries: "最大リトライ回数",
-                debug: "デバッグパネル",
-                userust: "代替処理モード",
                 notifydebug: "デバッグ通知の表示",
                 workerdebug: "Worker DevTools を表示",
                 exportachdata: "実績データをエクスポート",
@@ -328,6 +361,7 @@ export const translations = {
                 audiocooldown: "オーディオクールダウン",
                 usecustomfiles: "カスタムアプリファイルの使用",
                 showcustomfiles: "カスタムアプリファイルの表示",
+                cleariconcache: "アイコンキャッシュをクリア",
                 appdatadir: "AppDataフォルダーを表示",
                 backup: "バックアップ",
                 backuppath: "バックアップパス",
@@ -344,8 +378,7 @@ export const translations = {
                     "❗ 確認後、選択したバックアップファイルを復元するためにアプリが再起動します"
                 ],
                 restorefailed: "バックアップの復元に失敗しました。",
-                usesanwatcher: "SANWatcher",
-                releasewaittime: "解放待機時間"
+                logresourceusage: "リソース使用状況を記録"
             }
         },
         ra: {
@@ -359,6 +392,7 @@ export const translations = {
                 pcsx2: "PCSX2",
                 duckstation: "Duckstation",
                 ppsspp: "PPSSPP",
+                flycast: "Flycast",
                 installdir: "ログファイルのパス",
                 rapercenttype: "パーセンテージタイプ",
                 hard: "ハードコア",
@@ -392,14 +426,16 @@ export const translations = {
             content: {
                 preset: "通知プリセット",
                 iconanim: "レアアイコンアニメーション",
-                alldetails: "全詳細表示",
                 usepercent: "パーセンテージを使用",
                 displaytime: "表示時間",
                 scale: "スケール",
                 customtext: "カスタムテキスト",
-                usegametitle: "ゲームタイトルを使用",
                 customfont: "カスタムフォント",
-                platcustomtext: "カスタム100%テキスト"
+                usecustomtext: "カスタムテキスト",
+                customtextunlockmsg: "解除メッセージ",
+                customtexttitle: "実績タイトル",
+                customtextdesc: "実績の説明",
+                scrollrepeat: "スクロールの繰り返し"
             }
         },
         sound: {
@@ -435,7 +471,6 @@ export const translations = {
                 descfontsize: "説明",
                 textvspace: "テキストの間隔",
                 opacity: "不透明度",
-                bgonly: "背景のみ",
                 glow: "発光",
                 glowcolor: "色",
                 glowsize: "サイズ",
@@ -485,7 +520,8 @@ export const translations = {
                 fontshadowcolor: "フォントシャドウカラー",
                 fontshadowscale: "フォントのシャドウスケール",
                 fontshadowx: "水平オフセット",
-                fontshadowy: "垂直オフセット"
+                fontshadowy: "垂直オフセット",
+                decorationshadow: "装飾の影"
             }
         },
         icons: {
@@ -571,6 +607,14 @@ export const translations = {
                 copytheme: "テーマをコピー",
                 copythemesub: "選択したテーマをコピーする通知タイプを選択"
             }
+        },
+        platnotifytype: {
+            title: "カスタマイズ",
+            content: {
+                platsubtype: "サブタイプ",
+                game: "ゲーム",
+                set: "セット"
+            }
         }
     },
     logwin: {
@@ -594,6 +638,7 @@ export const translations = {
     error: {
         content: {
             subtitle: "Steam Achievement Notifierに問題が発生し、閉じる必要があります。",
+            steam: "Steamのインストールが見つかりません",
             details: "エラーの詳細は次のとおりです：",
             sub: "お好みのプラットフォームを使用して、この問題を報告するための下のボタンをクリックしてください。",
             report: "レポート",
@@ -610,8 +655,8 @@ export const translations = {
         discord: "Discordに参加する！",
         github: "問題を報告する",
         lang: "アプリ内で使用するUI言語を選択",
-        steamlang: `Steamのアプリケーションファイルにある翻訳を読み込んで、ユーザーが選択した言語で成果情報を表示しようとします<br><br><span class="ttdesc">このオプションは、Steamのアプリケーションデータに保存されているJSONファイル内で翻訳を探そうとします。現在の成果の翻訳が見つからない場合は、代わりにSteamworksから取得した成果情報が表示されます。</span>`,
-        maxsteamlangretries: `現在の成果の有効な翻訳を見つけるための試行回数（100msごと）<br><br><span class="ttdesc">Steamは現在、各ゲームに関連付けられたJSONファイルに少量の成果データしか保存していません。このファイルに存在しない成果は、成果がアンロックされた後に追加されます。<br><br>新しいデータの追加には時間がかかる可能性があるため、この値を増やすことで現在の成果の翻訳データが見つかる可能性が高くなりますが、この設定によって計算された時間だけ画面上に通知が表示されるのが遅れる可能性もあります。<br><br>現在の成果に対して有効な翻訳データが見つからない場合は、Steamworksで指定された言語に戻ります。</span>`,
+        steamlang: `Steamクライアントでユーザーが選択した言語で実績情報を表示するために、Steamのアプリケーションファイル内にある翻訳の読み込みを試みます<br><br><span class="ttdesc">このオプションは、Steamのアプリケーションデータ内に保存されているJSONファイルから翻訳を検索します。現在の実績の翻訳が見つからない場合は、Steamの内部バイナリファイルから取得した実績情報が代わりに表示されます</span>`,
+        maxsteamlangretries: `現在の実績に対して有効な翻訳を検索する試行回数（100msごと）<br><br><span class="ttdesc">現在、Steamは各ゲームに関連付けられたJSONファイル内に少量の実績データしか保存していません。このファイルに含まれていない実績は、ロック解除後に追加されます。<br><br>新しいデータの追加には時間がかかる場合があるため、この値を増やすと現在の実績の翻訳データが見つかる可能性が高くなります。ただし、この設定によって計算された時間分、通知の画面表示が遅れる場合があります。<br><br>現在の実績に対する有効な翻訳データが見つからない場合は、英語の翻訳が使用されます。</span>`,
         desktop: "アプリを実行するためのデスクトップショートカットを切り替える",
         startwin: "ログイン後にSteam Achievement Notifierを自動的に開始する",
         startmin: "起動後、システムトレイから開かれるまでアプリUIウィンドウを非表示にする",
@@ -619,7 +664,6 @@ export const translations = {
         litemode: "すべての対話型UI要素を無効にし、システムトレイアイコン経由で限定的なアプリ機能のみを提供する。アプリのリソース消費を改善する可能性があります",
         rarity: `レアな実績通知がトリガーされる割合。<br><br>この値を超える解除率の実績はメイン通知として表示されます<br><br><span class="ttdesc"><span class="hl">トロフィーモード</span>が有効な場合、この値を超える解除率の実績は代わりにシルバー通知として表示されます</span>`,
         semirarity: `"シルバー"通知要素（例：<span class="hl">レアリティバッジ</span>、<span class="hl">装飾</span>など）が表示される割合。<br><br>この値以下（または等しい）で、かつ<span class="hl">レアリティ割合</span>より上の解除率の実績は、「シルバー」レアリティ用に設定された通知要素を表示します。<br><br>この値を超える解除率の実績は、「ブロンズ」レアリティ用に設定された通知要素を表示します<br><br><span class="ttdesc"><span class="hl">トロフィーモード</span>が有効な場合、この値を超える解除率の実績は代わりにブロンズ通知として表示されます</span>`,
-        showpercent: "選択したタイプの通知に実績のアンロックパーセンテージを表示する",
         soundonly: "通知を無効にし、カスタマイザで設定されたサウンドのみ再生する",
         extwin: "画面に現在表示されているすべての通知を複製するウィンドウを作成します。このウィンドウは、OBSなどのストリーミングソフトウェアでウィンドウキャプチャソースとして追加できます",
         extwinframerate: "ストリーム通知の目標フレームレートを設定",
@@ -630,7 +674,6 @@ export const translations = {
         nowtrackingpos: `追跡通知の位置を設定します`,
         shortcuts: "キーボードショートカットを使用してテスト通知をトリガーします。各通知タイプごとにショートカットをカスタマイズできます",
         noiconcache: `ゲームの起動時に実績アイコンのキャッシュを無効にします。<br><br><span class="ttdesc">これにより、ゲームの起動時にアプリのパフォーマンスが大幅に向上し、多くの実績を持つゲームのトラッキング問題も解消される場合があります。ただし、アイコンキャッシュを無効にすると、稀に通知で実績アイコンが表示されなくなる場合があります</span>`,
-        steamss: "実績がアンロックされたときにSteamスクリーンショットを撮影する",
         screenshots: "通知が表示されるときに作成する追加メディアのタイプを選択します",
         monitors: "スクリーンショットを撮影するモニター",
         hdrmode: `HDR（High Dynamic Range）モニターを使用する方法と互換性のある方法でスクリーンショットを撮影する`,
@@ -645,11 +688,6 @@ export const translations = {
         tooltips: "特定のUI要素にマウスオーバーしたときにツールチップを表示する",
         colorprofile: `選択したカラープロファイルを使ってすべてのアプリケーションウィンドウをレンダリングするように強制します<br><br><span class="ttdesc">アプリの再起動が必要です</span>`,
         pollrate: `ゲームプレイ中の実績データの更新間隔を設定します<br><br><span class="ttdesc">値やシステムのハードウェアに応じて、パフォーマンスが向上または低下することがあります。通常、高い値はシステム負荷を低減させますが、通知の遅延を引き起こす可能性があります</span>`,
-        initdelay: `現在の <span class="hl">AppID</span> の検出とプロセス/達成のトラッキング開始の間の遅延を設定します<br><br><span class="ttdesc">この値を増やすことで、Steam が現在のゲームを起動できないシナリオを防ぐことができます（ゲームが開始する前に Steamworks がアプリを初期化するため）</span><br><br><span class="ttdesc">また、この値を増やすことで、ゲームの前の起動プロセスの誤検出を回避することもできます</span>`,
-        releasedelay: `現在のゲームがリリースされた後、バックグラウンドの Worker プロセスが再起動するまで待機する時間を設定します。自動プロセストラッキングと自動リリース ゲームの両方に影響します<br><br><span class="ttdesc">Steamworks がアプリから完全に解放されるまでの時間を長く確保できます。この値を増やすことで、以前に終了したゲームを追跡してしまうなどの異常な動作を防ぐことができます</span>`,
-        maxretries: `実行中のプロセスを検出された AppID にリンクする最大試行回数を設定します。自動プロセストラッキングと自動リリース ゲームの両方に影響します<br><br><span class="ttdesc">試行は 1 秒ごとに行われます。この回数以内に実行中のプロセスが現在の AppID にリンクされない場合、無効なプロセスが返されます。その場合、システムトレイ > オプション > ゲームをリリース から手動でゲームをリリースする必要があります</span>`,
-        debug: "デバッグパネルを開きます。これにより、プロセスの詳細なトラッキング情報が表示されます。",
-        userust: "システム上でトラックされたゲームプロセスが現在実行されているかどうかを確認するために、Rustベースの代替機能を使用します。チェックが外れている場合、代わりにデフォルトのNodeJSベースのプロセスチェックが使用されます。",
         notifydebug: "すべての通知に対してDevToolsウィンドウを作成します。通知のデバッグ/トラブルシューティングに便利です",
         workerdebug: "Worker プロセス用の DevTools ウィンドウを作成します。ゲーム追跡の問題のデバッグやトラブルシューティングに役立ちます",
         usecustomfiles: "ユーザーがカスタマイズ可能なファイルを通知に読み込むことを有効にします。通常のユーザーには注意が必要です",
@@ -660,12 +698,10 @@ export const translations = {
         replay: "通知プレビューのアニメーションを再起動する",
         preset: "カスタマイズする通知プリセットを選択",
         iconanim: "レアアイコンの枠とアニメーションを切り替える",
-        alldetails: "このプリセットではデフォルトで非表示になっているすべてのテキスト要素を通知内に表示する",
         usepercent: "XP/S値の代わりに実績の解除パーセンテージを表示",
         displaytime: "通知が表示される秒数を設定する",
         scale: "通知のサイズを拡大または縮小する",
         customtext: `通知内に表示するカスタムメッセージを設定します<br><br><span class="ttdesc">Customiser > プリセット > 通知要素 > アンロックメッセージ が無効になっている場合、このオプションは非表示になります</span>`,
-        usegametitle: "通知内に現在のゲームのタイトルを表示する",
         customfont: "通知内で使用するカスタムフォントを読み込む",
         soundmode: "通知が発生したときに、単一のオーディオファイルまたは複数のオーディオファイルが含まれるフォルダからランダムに選択されるオーディオファイルを選択する",
         soundfile: "通知が発生したときに再生するオーディオファイルを選択する",
@@ -682,7 +718,6 @@ export const translations = {
         roundness: "通知の角の丸みを設定する",
         fontsize: "通知で使用されるフォントのサイズを設定する",
         opacity: "通知の全体的な不透明度を設定する",
-        bgonly: "通知の背景の不透明度のみを設定し、他の要素は完全な不透明度のままにする",
         glow: "通知を囲むグローエフェクトを有効にします",
         glowcolor: "グローエフェクトの色を設定します",
         glowsize: "グローエフェクトのサイズを設定します",
@@ -750,6 +785,7 @@ export const translations = {
         webhooksemi: `$semi 実績がアンロックされたときに、Discordサーバーへ実績情報を投稿するか切り替え`,
         webhookrare: `$rare 実績がアンロックされたときに、Discordサーバーへ実績情報を投稿するか切り替え`,
         webhookplat: `$plat 実績がアンロックされたときに、Discordサーバーへ実績情報を投稿するか切り替え`,
+        webhookset: "実績セットの完了時に、Discordサーバーへ実績情報を投稿するかどうかを切り替えます",
         webhooktest: "任意の種類のテスト通知がトリガーされたときに、テスト情報をDiscordサーバーに投稿するかどうかを切り替え",
         webhookurl: `希望するDiscordサーバーのために<span class="hl">Webhook URL</span>を設定してください<br><br><span class="ttdesc">WebHook URLは、ユーザーまたはアプリケーションの代理でDiscordサーバー/チャンネルに投稿するために使用されます。Discordサーバーの新しいWebhookを設定するには、ユーザーがWebhookの作成を許可された役割を持っている必要があります<br><br><u>このオプションを使用するにはWebhook URLが必要です</u><br><br>詳細はDiscordの公式ドキュメントを参照してください</span>`,
         webhookspoilers: `Discordに投稿する際に「隠し」実績にネタバレタグを追加`,
@@ -759,8 +795,6 @@ export const translations = {
         desc: "$type 内のアチーブメントの説明の位置を設定します",
         notification: "通知",
         screenshot: "スクリーンショット",
-        percentpos: "$type 内のレアリティパーセンテージの位置を設定します",
-        sspercentpos: "$type 内のレアリティパーセンテージの位置を設定します",
         hiddeniconpos: "$type 内の隠し/秘密のアチーブメントアイコンの位置を設定します",
         sshiddeniconpos: "$type 内の隠し/秘密のアチーブメントアイコンの位置を設定します",
         decorationpos: "$type 内の装飾要素の位置を設定します",
@@ -796,7 +830,6 @@ export const translations = {
         themeswitch: `特定のゲームが検出されたときに保存された <span class="hl">テーマ</span> に自動的に切り替え`,
         userthemesync: `選択した <span class="hl">テーマ</span> のカスタマイズをすべての他の通知タイプに同期`,
         showsystrayopts: `通常 <span class="hl">システムトレイ</span> > <span class="hl">オプション</span> に位置するすべてのオプションを表示 <span class="hl">設定</span> > <span class="hl">その他</span>`,
-        releaseshortcut: "指定されたキーボードショートカットを使用して、現在追跡中のゲームをリリースします",
         themeselect: "以前に保存したテーマを選択",
         statwin: `現在のゲームの実績統計を外部ウィンドウで表示<br><br><span class="ttdesc">「<span class="hl">Steamの言語に実績を翻訳</span>」オプションと併用すると、特定の実績が解除されるまで一部の翻訳が利用できない場合があります</span>`,
         statwinaot: `「常に最前面」モードに設定することで、実績統計オーバーレイをゲームウィンドウの上に表示できます<br><br><span class="ttdesc">有効にすると、実績統計オーバーレイはユーザーの操作（「クリック」イベントなど）を登録しなくなります。ウィンドウとのインタラクションを再度有効にするには、このオプションを無効にする必要があります</span>`,
@@ -824,6 +857,7 @@ export const translations = {
         webhookembedcolorsemi: `$semi 実績がアンロックされたときにWebhookの埋め込みで使用される色を設定`,
         webhookembedcolorrare: `$rare 実績がアンロックされたときにWebhookの埋め込みで使用される色を設定`,
         webhookembedcolorplat: `$plat 実績がアンロックされたときにWebhookの埋め込みで使用される色を設定`,
+        webhookembedcolorset: "実績セットの完了時にWebhookの埋め込みメッセージで使用する色を設定します",
         raemus: "サポートされているエミュレータでゲームが検出されると通知を表示",
         rauser: "達成の追跡に使用するRetroAchievementsのユーザー名を設定",
         rakey: `RetroAchievements API の認証に使用する Web API キーを設定します<br><br><span class="ttdesc">Web API キーは RetroAchievements のウェブサイトにログインし、<span class="hl">設定 > キー > Web API キー</span>に移動することでコピーまたは再生成できます<br><br>🔒 提供されたキーは、システムにローカルで保存される前に暗号化されます（現在の OS が暗号化をサポートしている場合）</span>`,
@@ -833,16 +867,18 @@ export const translations = {
         pcsx2: `PCSX2 でエミュレートされたゲームの RetroAchievements 通知を表示する<br><br><span class="ttdesc"><span class="hl">PCSX2 > ツール > ファイルログの有効化</span> を有効にする必要があります</span>`,
         duckstation: `DuckstationでエミュレートされたゲームのRetroAchievements通知を表示<br><br><span class="ttdesc">❗ <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span>をダウンロードして、<span class="hl">Duckstationのインストールディレクトリ</span>に移動する必要があります</span><br><br><span class="ttdesc"><span class="hl">Duckstation > 設定 > 実績 > RAIntegration（開発者のみ）</span>を有効にする必要があります</span>`,
         ppsspp: `PPSSPP を介してエミュレートされたゲームの RetroAchievements 通知を表示<br><br><span class="ttdesc"><span class="hl">設定 > ツール > 開発者ツール > 一般 > ファイルにログを記録</span> を有効にし、次の設定で構成する必要があります:<br><br><ul><li><span class="hllb">実績</span>: <span class="hlgreen">情報</span></span>`,
+        flycast: `FlycastでエミュレートされたゲームのRetroAchievements通知を表示<br><br><span class="ttdesc">❗ Flycast <span class="hl">v2.7-308-g40e9377fa</span> (2026年11月23日) 以降が必要です</span><br><br><span class="ttdesc">RetroAchievementsを有効にしてサインインした状態で、<span class="hl">Flycast > Settings > Advanced > Log to File</span> を有効にする必要があります</span>`,
         retroarchpath: `RetroArchの <span class="hl">"retroarch.log"</span> ログファイルのパスを設定<br><br><span class="ttdesc">デフォルトのインストール設定では、<span class="hl">"retroarch.log"</span> は <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span> に保存されます。</span>`,
         dolphinpath: `Dolphinの <span class="hl">"dolphin.log"</span> ログファイルのパスを設定<br><br><span class="ttdesc">デフォルトのインストール設定では、<span class="hl">"dolphin.log"</span> は以下のいずれかの場所に保存されます:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `PCSX2 の <span class="hl">"emulog.txt"</span> ログファイルのパスを設定する<br><br><span class="ttdesc">デフォルトのインストール設定では、<span class="hl">"emulog.txt"</span> は <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span> に保存されます</span>`,
         duckstationpath: `Duckstationのログファイル <span class="hl">"RALog.txt"</span> のパスを設定<br><br><span class="ttdesc">デフォルトのインストール設定では、<span class="hl">"RALog.txt"</span> は <span class="hllb">%USERPROFILE%\\Downloads\\duckstation-windows-x64-release\\RACache</span> に保存されます</span>`,
         ppsspppath: `PPSSPP の <span class="hl">"log.txt"</span> ログファイルへのパスを設定<br><br><span class="ttdesc">デフォルトのインストール設定を使用している場合、<span class="hl">"log.txt"</span> は次の場所に保存されます: <span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></span>`,
+        flycastpath: `Flycastのログファイル <span class="hl">"flycast.log"</span> のパスを設定<br><br><span class="ttdesc">デフォルトのインストール設定では、<span class="hl">"flycast.log"</span> は<span class="hllb">Flycastのインストールディレクトリ</span>に保存されています</span>`,
         usecustomfontcolors: "通知内のテキスト要素の色を個別に設定",
         unlockmsgfontcolor: "最初のテキスト要素の色を設定",
         titlefontcolor: "2番目のテキスト要素の色を設定",
         descfontcolor: "3番目のテキスト要素の色を設定",
-        exportachdata: `実績が解除されると、実績データをJSONファイルとしてエクスポート<br><br><span class="ttdesc">有効にすると、<span class="ttcode">achdata.json</span>は以下の場所にエクスポートされます:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V1.9)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V1.9)</span></li></ul></span>`,
+        exportachdata: `実績が解除されると、実績データをJSONファイルとしてエクスポート<br><br><span class="ttdesc">有効にすると、<span class="ttcode">achdata.json</span>は以下の場所にエクスポートされます:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V$version)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V$version)</span></li></ul></span>`,
         textvspace: "通知内のテキスト要素間の縦の間隔を調整",
         ssmode: `スクリーンショットで、画面全体をキャプチャするか、現在のゲームウィンドウ<span style="color: red;">*</span>をキャプチャするかを設定します<br><br><span class="ttdesc">現在のゲームの <span class="hl">実行ファイル</span> が特定できない場合（<i><span class="hl">自動プロセストラッキング</span> 経由、または <span class="hl">自動リリース ゲーム</span> のエントリとして追加された場合のいずれでも</i>）、このオプションは既定で「スクリーン」モードになります</span>`,
         replaynotify: "最後の実績通知を再通知",
@@ -861,10 +897,10 @@ export const translations = {
         audiocooldown: `次の通知が新しいオーディオを再生できるようになるまでの待機時間を設定します<br><br><span class="ttdesc">最大通知数が 1 に設定されている場合、オーディオには影響しません</span>`,
         rauseemudir: "RetroAchievementsで解除されたスクリーンショット/通知画像を、指定されたスクリーンショット/画像パスディレクトリ内の現在のエミュレーター用サブフォルダに保存します",
         ssext: "通知オーバーレイ付きスクリーンショットオプションで生成されるスクリーンショットのファイル形式を設定します",
-        notify1line: `すべての通知に表示されるテキストの行数を1行に制限します<br><br><span class="ttdesc">1行に収まらないテキストは「...」で切り捨てられます</span>`,
         copytheme: "選択したテーマを別の通知タイプにコピーします",
         ssaddtosteam: "生成されたメディアを現在のゲームのSteamの録画およびスクリーンショットに自動的に追加",
         appdatadir: "アプリのAppDataフォルダーの場所を開く",
+        cleariconcache: "以前にキャッシュされたすべての実績アイコンを削除",
         backup: "アプリのAppDataフォルダーの内容を選択した場所にバックアップし、アプリの現在の状態の復元ポイントとして使用します",
         restore: "アプリのAppDataフォルダーの内容を以前のバックアップから復元します",
         gametimerwin: "現在のゲームのすべての achievement を解除するまでにかかった時間を表示するオンスクリーンタイマーを表示します",
@@ -873,10 +909,27 @@ export const translations = {
         resetgametimer: "現在のゲームのゲーム完了タイマーをリセットします",
         noshortcuts: `アプリ内のすべてのキーボードショートカットを無効にします<br><br><span class="ttdesc">有効にすると、<u>すべてのアプリ内ショートカットが機能しなくなります</u>。キーボードショートカットに関連するすべてのオプションも非表示になります</span>`,
         extwinnotify: "Stream Notifications 使用中のすべてのオンスクリーン通知の表示を切り替えます",
-        usesanwatcher: `SAN の新しいゲームプロセス監視機能を有効化<br><br><span class="ttdesc">新しい SANWatcher と従来の自動プロセス追跡方式の違いは次のとおりです。<br><br><div class="wrapper sanwatcher"><span class="hl">ON</span><ul><li>ゲームのインストールディレクトリ内に存在するすべてのプロセスの開始／終了イベントを積極的に監視します</li><li>現在のゲームを解放するためにゲームの実行ファイルを特定しておく必要はありません</li><li>ゲーム起動前ランチャーの動作はゲームごとに異なるため、すべての Steam ゲームとの完全な互換性は保証されません</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">OFF</span><ul><li>ゲーム起動後、ゲームのインストールディレクトリ内で実行中の実行ファイルをスキャンします</li><li>現在のゲームを解放するためにゲームの実行ファイルを特定しておく必要があります</li><li>ゲームプロセスを自動的に特定できない場合、ゲームを自動的に解放するにはユーザーが <span class="hl">自動リリース ゲーム</span> に新しいエントリを手動で追加する必要があります</li></ul></div>`,
-        releasewaittime: `現在のゲームを解放する前に、新しいゲームプロセスの起動をSANWatcherがどれくらい待機するかを設定します<br><br><span class="ttdesc">例えば、現在のゲームが実際のゲームを起動する前にランチャーや設定ウィンドウを表示する場合、この設定はランチャーや設定ウィンドウが閉じられた後に実際のゲームウィンドウが表示されるまでSANWatcherが待機する秒数を決定します<br><br>この待機時間内に新しいアクティブなゲームプロセスが検出された場合、解放はキャンセルされ、代わりに新たにアクティブになったプロセスが追跡されます<br><br>💡 現在のゲームが解放待機中の間、ゲーム名は<span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">点滅</span>し、<span class="hl">ゲーム表示</span>ボックス内で表示されます</span>`,
-        platcustomtext: `通知内に表示するゲーム100%達成時のカスタムメッセージを設定します<br><br><span class="ttdesc">Customiser > プリセット > 通知要素 > 実績の説明 が無効になっている場合、このオプションは非表示になります</span>`,
-        raui: "検出されたRetroAchievementsゲームの名前をゲーム表示UI/システムトレイUIに表示します"
+        raui: "検出されたRetroAchievementsゲームの名前をゲーム表示UI/システムトレイUIに表示します",
+        radefault: `RetroAchievements の実績が解除されるたびに、常にこの項目へ自動的に切り替えます<br><br><span class="ttdesc">すべての RetroAchievements 実績に対して既定として設定できる自動テーマ切り替えの項目は 1 つだけです。この既定設定は、特定の RetroAchievements の <span class="hl">GameID</span> 用に新しい自動テーマ切り替え項目を追加することで、ゲームごとに上書きすることもできます</span>`,
+        statwintype: "実績統計ウィンドウのレイアウトタイプを設定",
+        statwinunlockonly: "実績が解除されるまで実績統計ウィンドウを非表示にする",
+        statwinunlockonlydisplaytime: "実績が解除された際に実績統計ウィンドウを表示する秒数を設定",
+        statwinunlockonlysync: "実績統計ウィンドウの表示秒数を現在の通知の表示時間と同期",
+        logresourceusage: `実績通知がトリガーされた際に、アプリ/システムのリソース使用統計を記録<br><br><span class="ttdesc">実績の解除時に発生する特定のアプリ内の問題が、システム全体の負荷によって引き起こされているかどうかを判断するために使用できます</span>`,
+        decorationshadow: "フォントの影を装飾要素にも適用するかどうかを設定",
+        uimode: `設定/カスタマイズメニューに表示するオプションの数を選択<br><br><span class="ttdesc" nostar><ul><li><span class="hl">基本</span>: 使いやすいUIオプションの限られたセットのみを表示</li><li><span class="hl">詳細</span>: 利用可能なすべてのUIオプションを表示</li></ul></span>`,
+        usecustomtext: "通知内に表示するカスタムメッセージを設定",
+        customtextunlockmsg: `解除メッセージ要素に表示するカスタムメッセージを設定<br><br><span class="ttdesc">カスタマイズ > プリセット > 通知要素 > 解除メッセージが無効になっている場合、このオプションは非表示になります</span>`,
+        customtexttitle: `実績タイトル要素に表示するカスタムメッセージを設定<br><br><span class="ttdesc">カスタマイズ > プリセット > 通知要素 > 実績タイトルが無効になっている場合、このオプションは非表示になります</span>`,
+        customtextdesc: `実績の説明要素に表示するカスタムメッセージを設定<br><br><span class="ttdesc">カスタマイズ > プリセット > 通知要素 > 実績の説明が無効になっている場合、このオプションは非表示になります</span>`,
+        notifylinemode: "通知内に表示するテキストの最大行数を設定します",
+        notifyoverflow: "通知内でテキストがオーバーフローした場合の動作を設定します",
+        scrollrepeat: `通知が画面に表示されている間に、オーバーフローしたテキストをスクロールする回数を設定します<br><br><span class="ttdesc">スクロール速度は表示時間に依存しますが、繰り返し回数を増やすと一部のプリセットに適さない場合があります</span>`,
+        setplat: "対応ゲームで各実績セットを完了した際の通知を表示します",
+        platsubtype: `カスタマイズする<span class="hl">100%</span>通知のサブタイプを選択してください<br><br><span class="ttdesc" nostar><ul><li><span class="hl">ゲーム</span>: ゲーム内のすべての実績が解除されたときに表示される通知</li><li><span class="hl">セット</span>: 1つの実績セット内のすべての実績が解除されたときに表示される通知</li></ul></span>`,
+        plugins: `アプリ内プラグインの読み込み機能を有効化<br><br><span class="ttdesc">プラグインを使用すると、他のプラットフォームやゲームの実績を追跡し、アプリ内に通知を表示できるようになります</span>`,
+        loadplugin: "ディスクからプラグインを読み込み、アプリのプラグインディレクトリに展開",
+        ratestconnection: "指定された認証情報を使用してRetroAchievements APIへの接続をテスト"
     },
     update: {
         updateavailable: "アップデートが利用可能です",
@@ -886,64 +939,6 @@ export const translations = {
             `<span id="discordreleasenotes"></span>と<span id="githubreleasenotes"></span>で利用可能な完全なリリースノート`
         ],
         update: "アップデート"
-    },
-    linkgame: {
-        content: {
-            exepath: "実行ファイルのパス",
-            linkedgame: "ゲームをリンク",
-            autoreleasegame: "ゲームを自動解放",
-            linkedgamessub: [
-                `<span class="hl">SANWatcher</span> が自動追跡しているすべての実行中ゲームプロセスを上書きし、代わりに選択した<span class="hl">ゲーム実行ファイル</span>が現在アクティブかどうかのみを確認します`,
-                `ゲームの<span class="hl">AppID</span>を対象の<span class="hl">ゲーム実行ファイル</span>にリンクするか、既存のリンクを<span class="hl">削除</span>します`
-            ],
-            autoreleasegamessub: [
-                `ゲームウィンドウを閉じた後も Steam がゲームを<i>プレイ中</i>と表示し続ける場合は、<span class="hl">$linkgame</span>に新しいエントリを追加してみてください`,
-                `特定のゲームの<span class="hl">AppID</span>と対応する<span class="hl">ゲーム実行ファイル</span>を追加するか、既存のエントリを<span class="hl">削除</span>します`,
-            ],
-            managesub: [
-                `ゲームが検出された後は、<span class="hl">システムトレイアイコン</span>を<i>右クリック</i>して <span class="hl">$linkgame</span> を選択し、<span class="hl">フォーカス中のウィンドウ</span>から新しいエントリを追加することもできます`,
-                `<span class="hl help" id="appidhelp"><u>Steam ゲームの AppID はどのように確認できますか？</u></span>`
-            ],
-            linknew: "新しいエントリ",
-            linknewsub: [
-                `新しいゲームの<span class="hl">AppID</span>を対象の<span class="hl">ゲーム実行ファイル</span>にリンクします`,
-                `追加後は、以前の<span class="hl">$linkgame</span>メニューからエントリを<span class="hl">削除</span>できます`
-            ],
-            linkedit: "エントリを編集",
-            linkeditsub: [
-                `ゲームの<span class="hl">AppID</span>と対象の<span class="hl">ゲーム実行ファイル</span>との既存のリンクを編集します`,
-                `追加後は、以前の<span class="hl">$linkgame</span>メニューからエントリを<span class="hl">削除</span>できます`
-            ],
-            link: "追加",
-            findappid: "Steam AppIDを検索",
-            findappidsub: [
-                `Steam の各ゲームには<span class="hl">AppID</span>と呼ばれる固有の番号が割り当てられています。Steam ゲームの AppID は次のいずれかの方法で確認できます。`,
-                `<span class="hl">Steam クライアント</span>で<span class="hl">ライブラリ</span>内のゲームを<i>右クリック</i>し、<i>プロパティ</i> > <i>アップデート</i>を選択すると、AppID が表示されます`,
-                `ゲームの<span class="hl">ストアページ</span>の<span class="hl">URL</span>では、<span class="hl">app/</span>の後にある数字が AppID です: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-                `<span class="hl">SteamDB</span>などの Web サイトでは、<span class="hl">App Info</span>セクションに各ゲームの AppID が表示されます`
-            ],
-            noexe: "ゲームの EXE が見つかりません！",
-            noexesub: "詳細についてはここをクリックしてください",
-            noexedialogsub: [
-                `Steam Achievement Notifier はこのゲームの実行ファイルを自動的に見つけることができませんでした。ゲーム終了後にゲームを「解放」するには、ゲーム実行ファイルの場所が必要です`,
-                `ゲーム終了後に手動で解放するには、<span class="hl">システムトレイアイコン</span>を<i>右クリック</i>し、<span class="hl">オプション</span> > <span class="hl">ゲームを解放</span>を選択するか、<span class="hl">ゲーム解放ショートカット</span>を使用してください`,
-                `または、下の<span class="hl">追加</span>ボタンをクリックして、現在フォーカス中のウィンドウに関連付けられた実行ファイルを<span class="hl">設定</span> > <span class="hl">ゲーム</span> > <span class="hl">自動解放ゲーム</span>へ追加してください`,
-            ],
-            linkedgamefocussub: `<span class="hl">SANWatcher</span> が自動追跡しているすべての実行中ゲームプロセスを上書きするには、<span class="hl">リンク済みゲーム</span>に新しいエントリを追加してください`,
-            autoreleasegamefocussub: `ゲームウィンドウを閉じた後も Steam がゲームを<i>プレイ中</i>と表示し続ける場合は、<span class="hl">自動解放ゲーム</span>に新しいエントリを追加してみてください`,
-            focussub: `現在のゲームに対してこれを行うには、下の<span class="hl">追加</span>ボタンをクリックして、現在フォーカス中のウィンドウに関連付けられた実行ファイルを<span class="hl">設定</span> > <span class="hl">ゲーム</span> > <span class="hl">$linkgame</span>へ追加してください`,
-            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>追加ボタンをクリックするとどうなりますか？</u></span>`,
-            linkgamehelp: "フォーカスからリンク",
-            linkgamehelpsub: [
-                `<span class="hl">追加</span>ボタンをクリックすると、現在フォーカス中のウィンドウの情報を使用して、<span class="hl">設定</span> > <span class="hl">ゲーム</span> > <span class="hl">自動解放ゲーム</span>に新しいエントリが自動的に追加されます。`,
-                `<span class="hl">追加</span>ボタンをクリックすると、5 秒間のタイマーが開始されます`,
-                `タイマーが終了する前に、ゲームウィンドウをフォーカスしてください`,
-                `タイマーが終了すると、現在の<span class="hl">AppID</span>用の新しいエントリが、フォーカス中のウィンドウに関連付けられた実行ファイルを使用して<span class="hl">設定</span> > <span class="hl">ゲーム</span> > <span class="hl">自動解放ゲーム</span>へ追加されます`,
-                `新しい試行では既存のエントリが上書きされます。または、<span class="hl">設定</span> > <span class="hl">ゲーム</span> > <span class="hl">自動解放ゲーム</span>で<span id="linkhelpunlink"></span>ボタンをクリックしてエントリを削除できます`
-            ],
-            addlinkfailed: "ウィンドウを追加できませんでした",
-            addlinkfailedsub: `<span class="hl">追加</span>ボタンをクリックして再試行してください`
-        }
     },
     exclusions: {
         content: {
@@ -989,8 +984,6 @@ export const translations = {
             sshiddeniconpos: "隠しアイコン",
             decorationpos: "装飾",
             ssdecorationpos: "装飾",
-            percentpos: "レアリティパーセンテージ",
-            sspercentpos: "レアリティパーセンテージ",
             percentbadge: "パーセントバッジ",
             sspercentbadge: "パーセントバッジ",
             percentbadgepos: "バッジの位置",
@@ -1042,11 +1035,56 @@ export const translations = {
             themes: "テーマ",
             src: "スクリーンショットのソース",
             themedeleted: "テーマを削除しました",
+            findappid: "Steam AppIDを検索",
+            findappidsub: [
+                `Steam の各ゲームには<span class="hl">AppID</span>と呼ばれる固有の番号が割り当てられています。Steam ゲームの AppID は次のいずれかの方法で確認できます。`,
+                `<span class="hl">Steam クライアント</span>で<span class="hl">ライブラリ</span>内のゲームを<i>右クリック</i>し、<i>プロパティ</i> > <i>アップデート</i>を選択すると、AppID が表示されます`,
+                `ゲームの<span class="hl">ストアページ</span>の<span class="hl">URL</span>では、<span class="hl">app/</span>の後にある数字が AppID です: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `<span class="hl">SteamDB</span>などの Web サイトでは、<span class="hl">App Info</span>セクションに各ゲームの AppID が表示されます`
+            ],
             rafindgameid: "RA GameIDを検索",
             rafindgameidsub: [
                 `RetroAchievementsの各ゲームには、<span class="hl">GameID</span>と呼ばれる固有の番号が割り当てられています。RetroAchievementsゲームのGameIDは、次の方法で確認できます。`,
                 `RetroAchievementsサイトの<span class="hl">ゲームページ</span>の<span class="hl">URL</span>を確認してください。<span class="hl">game/</span>の後に表示される番号がGameIDです：<code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
-            ]
+            ],
+            radefault: "RetroAchievements の既定として設定"
+        }
+    },
+    raconnection: {
+        title: "接続テスト",
+        success: {
+            title: "接続済み",
+            sub: "RetroAchievementsへの接続に成功しました。"
+        },
+        failure: {
+            title: "未接続",
+            sub: "RetroAchievements APIに接続できませんでした。",
+            reason: {
+                credentials: {
+                    title: "認証情報エラー",
+                    sub: "RetroAchievementsのユーザー名とAPIキーの両方を入力する必要があります。"
+                },
+                decrypt: {
+                    title: "復号エラー",
+                    sub: "ディスクに保存されているRetroAchievements APIキーを復号できませんでした。RetroAchievements APIキーを再入力してください。"
+                },
+                auth: {
+                    title: "認証エラー",
+                    sub: "入力された認証情報ではRetroAchievementsに接続できませんでした。RetroAchievementsのユーザー名とAPIキーを確認してください。"
+                },
+                user: {
+                    title: "ユーザーが見つかりません",
+                    sub: `"$rauser" に一致するRetroAchievementsユーザーが見つかりませんでした。RetroAchievementsのユーザー名を確認してください。`
+                },
+                network: {
+                    title: "ネットワークエラー",
+                    sub: "RetroAchievementsに接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
+                },
+                server: {
+                    title: "サーバーエラー",
+                    sub: "サーバーエラーのためRetroAchievementsに接続できませんでした。しばらくしてからもう一度お試しください。"
+                }
+            }
         }
     }
 }

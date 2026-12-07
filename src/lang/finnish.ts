@@ -34,6 +34,8 @@ export const translations = {
         gamecomplete: "100% Valmis",
         achievementdesc: "Klikkasi Testi-ilmoituksen näyttöpainiketta",
         gamecompletedesc: "Olet avannut kaikki saavutukset!",
+        setname: "Sarjan nimi",
+        setcomplete: "Olet suorittanut saavutuskokonaisuuden!",
         defaultcustomfont: "Oletus (Ei valittua fonttia)",
         defaultsoundfile: "Oletus (Ei valittua äänitiedostoa)",
         defaultsounddir: "Oletus (Ei valittua kansioita)",
@@ -44,11 +46,6 @@ export const translations = {
         show: "Näytä",
         exit: "Poistu",
         donotshowagain: "Älä näytä tätä valintaikkunaa uudelleen",
-        releasegame: "Vapauta peli",
-        releasegamesub: [
-            `Käynnistä taustalla oleva Worker-prosessi uudelleen ja vapauta nykyinen peli seurannasta`,
-            `Kokeile tätä vaihtoehtoa, jos olet äskettäin sulkenut pelin, mutta Steam näyttää sen edelleen käynnissä olevana, tai jos Steam Achievement Notifier näyttää edelleen seuraavan jo suljettua peliä`
-        ],
         noupdateavailable: "Ei päivityksiä saatavilla",
         latestversion: "Uusin versio asennettu",
         missingdeps: "Puuttuva riippuvuus",
@@ -62,6 +59,7 @@ export const translations = {
         new: "Uusi...",
         nodata: "Ei tietoja",
         webhookunlockmsg: "$user avasi saavutuksen",
+        webhookunlockmsgset: "$user suoritti saavutusjoukon",
         webhookunlockmsgplat: "$user avasi kaikki saavutukset",
         webhookingame: "pelissä $gamename",
         notconnected: "Ei yhdistetty",
@@ -153,6 +151,22 @@ export const translations = {
                         <li><span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></li>
                     </ul>
                 </div>
+            </details>`,
+            `<details>
+                <summary id="flycast">Flycast</summary>
+                <div>
+                    ❗ Vaatii Flycast-version <span class="hl">v2.7-308-g40e9377fa</span> (23. marraskuuta 2026) tai uudemman
+                    <br>
+                    <br>
+                    <span class="hl">Flycast > Settings > Advanced > Log to File</span> on oltava käytössä, samoin RetroAchievements, ja sinun on oltava kirjautuneena sisään
+                    <br>
+                    <br>
+                    Oletusasennusasetuksilla <span class="hl">"flycast.log"</span> tallennetaan seuraavaan sijaintiin:
+                    <br>
+                    <ul>
+                        <li><span class="hllb">Flycastin asennushakemisto</span></li>
+                    </ul>
+                </div>
             </details>`
         ],
         betaunsupported: "Beta-versio ei ole tuettu",
@@ -163,8 +177,18 @@ export const translations = {
         ],
         betaghreleases: "Julkaisut",
         checkapplog: "Tarkista sovelluksen loki lisätietoja varten.",
-        workercrash: "Worker kaatui!",
-        workercrashsub: "Käynnistä Worker uudelleen ja yritä pelin seurantaa uudelleen napsauttamalla tästä"
+        customtextvars: "Muuttujat",
+        customtextvarssub: `<span class="hl">Muuttujia</span> voidaan käyttää <span class="hl">Mukautetussa tekstissä</span> peli-/saavutustietojen näyttämiseen ilmoituksissa:`,
+        customtextvarsdesc: {
+            game: "Pelin nimi",
+            title: "Saavutuksen nimi",
+            desc: "Saavutuksen kuvaus",
+            percent: "Saavutuksen avausprosentti",
+            total: "Avatut/kaikki saavutukset",
+            totalpercent: "Avattu/kokonaisprosentti"
+        },
+        customtextvarsset: "Saavutuskokoelman nimi",
+        customtextvarsplat: `"$gamecomplete"-viesti`
     },
     app: {
         content: {
@@ -196,10 +220,6 @@ export const translations = {
             content: {
                 rarity: "Harvinaisuusprosentti",
                 semirarity: "Hopeaprosentti",
-                rareonly: "Vain harvinaiset",
-                all: "Kaikki",
-                off: "Pois päältä",
-                showpercent: "Näytä prosenttiosuus",
                 soundonly: "Vain ääni",
                 nowtracking: "Näytä seurantan ilmoitus",
                 nowtrackingscale: "Seurantamittakaava",
@@ -222,14 +242,18 @@ export const translations = {
                 trophymode: "Trophymoodi",
                 notifymax: "Ilmoitusten enimmäismäärä", 
                 notifyspace: "Ilmoitusten väli",
-                notify1line: "Rajoita teksti yhteen riviin"
+                notifylinemode: "Rivitila",
+                single: "Yksittäinen",
+                max: "Enimmäismäärä",
+                notifyoverflow: "Ylivuototila",
+                ellipsis: "Kolme pistettä",
+                scroll: "Vieritys",
+                setplat: "100 %:n suoritusilmoitukset"
             }
         },
         games: {
             title: "Pelit",
             content: {
-                linkedgames: "Linkitetyt pelit",
-                autoreleasegames: "Automaattisesti vapautettavat pelit",
                 themeswitch: "Vaihda teemoja automaattisesti",
                 exclusionlist: "Poissulkemislista",
                 inclusionlist: "Sisällysluettelo",
@@ -241,8 +265,7 @@ export const translations = {
         media: {
             title: "Media",
             content: {
-                steamss: "Ota Steam-ruutukaappaus",
-                screenshots: "Lisämedia",
+                screenshots: "Mediatyyppi",
                 off: "Pois päältä",
                 ssonly: "Vain kuvakaappaus",
                 overlay: "Ruutukaappaus ilmoituksen päällekkäisyydellä",
@@ -297,30 +320,40 @@ export const translations = {
                 `,
                 resetgametimerfailed: "Ajastimen nollaaminen epäonnistui.",
                 resetgametimercomplete: "AppID $appid on jo suoritettu.",
-                extwinnotify: "Näytä ilmoitus näytöllä"
+                extwinnotify: "Näytä ilmoitus näytöllä",
+                statwintype: "Peittokuvan tyyppi",
+                statwinunlockonly: "Näytä vain avattaessa",
+                statwinunlockonlydisplaytime: "Näyttöaika",
+                statwinunlockonlysync: "Synkronoi ilmoituksen kanssa",
+                default: "Oletus",
+                progressbar: "Edistymispalkki"
             }
         },
         accessibility: {
             title: "Saatavuus",
             content: {
+                uimode: "Käyttöliittymätila",
+                basic: "Perus",
+                advanced: "Edistynyt",
                 noanim: "Poista sovellusikkunan animaatiot käytöstä",
                 noupdatedialog: "Poista päivitysikkuna käytöstä",
                 nvda: "Ota NVDA-tuki käyttöön",
                 tooltips: "Näytä työkaluvihjeet",
                 showsystrayopts: "Näytä järjestelmäpalkin asetukset",
-                releaseshortcut: "Pelin vapautuksen pikanäppäin",
                 noshortcuts: "Poista pikanäppäimet käytöstä"
+            }
+        },
+        plugins: {
+            title: "Liitännäiset",
+            content: {
+                plugins: "Käytä liitännäisiä",
+                loadplugin: "Lataa liitännäinen"
             }
         },
         advanced: {
             title: "Edistynyt",
             content: {
                 pollrate: "Kyselytaajuus",
-                initdelay: "Seurannan viive",
-                releasedelay: "Julkaisuviive",
-                maxretries: "Maksimi Uudelleenyritysmäärä",
-                debug: "Vianetsintäpaneeli",
-                userust: "Vaihtoehtoinen käsittelytila",
                 notifydebug: "Näytä Ilmoitus Vianmäärityksestä",
                 workerdebug: "Näytä Workerin DevTools",
                 exportachdata: "Vie saavutustiedot",
@@ -328,6 +361,7 @@ export const translations = {
                 audiocooldown: "Äänien viive",
                 usecustomfiles: "Käytä Mukautettuja Sovellustiedostoja",
                 showcustomfiles: "Näytä Mukautetut Sovellustiedostot",
+                cleariconcache: "Tyhjennä kuvakkeiden välimuisti",
                 appdatadir: "Näytä AppData-kansio",
                 backup: "Varmuuskopio",
                 backuppath: "Varmuuskopion sijainti",
@@ -344,8 +378,7 @@ export const translations = {
                     "❗ Vahvistamisen jälkeen sovellus käynnistyy uudelleen palauttaakseen valitun varmuuskopiotiedoston"
                 ],
                 restorefailed: "Varmuuskopion palautus epäonnistui.",
-                usesanwatcher: "SANWatcher",
-                releasewaittime: "Vapautuksen odotusaika"
+                logresourceusage: "Kirjaa resurssien käyttö"
             }
         },
         ra: {
@@ -359,6 +392,7 @@ export const translations = {
                 pcsx2: "PCSX2",
                 duckstation: "Duckstation",
                 ppsspp: "PPSSPP",
+                flycast: "Flycast",
                 installdir: "Lokitiedoston polku",
                 rapercenttype: "Prosenttityyppi",
                 hard: "Hardcore",
@@ -392,14 +426,16 @@ export const translations = {
             content: {
                 preset: "Ilmoituksen Esiasetus",
                 iconanim: "Harvinainen Ikonianimaatio",
-                alldetails: "Näytä Kaikki Tiedot",
                 usepercent: "Käytä prosenttia",
                 displaytime: "Näyttöaika",
                 scale: "Mittakaava",
                 customtext: "Mukautettu Teksti",
-                usegametitle: "Käytä Pelin Otsikkoa",
                 customfont: "Mukautettu Fontti",
-                platcustomtext: "Mukautettu 100 % -teksti"
+                usecustomtext: "Mukautettu teksti",
+                customtextunlockmsg: "Avausviesti",
+                customtexttitle: "Saavutuksen otsikko",
+                customtextdesc: "Saavutuksen kuvaus",
+                scrollrepeat: "Vierityksen toisto"
             }
         },
         sound: {
@@ -435,7 +471,6 @@ export const translations = {
                 descfontsize: "Kuvaus",
                 textvspace: "Tekstin välistys",
                 opacity: "Läpinäkyvyys",
-                bgonly: "Vain Tausta",
                 glow: "Hehku",
                 glowcolor: "Väri",
                 glowsize: "Koko",
@@ -485,7 +520,8 @@ export const translations = {
                 fontshadowcolor: "Varjon Väri",
                 fontshadowscale: "Fontin varjon skaala",
                 fontshadowx: "Vaakasuora Siirtymä",
-                fontshadowy: "Pystysuora Siirtymä"
+                fontshadowy: "Pystysuora Siirtymä",
+                decorationshadow: "Koristeen varjo"
             }
         },
         icons: {
@@ -571,6 +607,14 @@ export const translations = {
                 copytheme: "Kopioi teema",
                 copythemesub: "Valitse ilmoitustyyppi(t), joihin valittu teema kopioidaan"
             }
+        },
+        platnotifytype: {
+            title: "Mukauta",
+            content: {
+                platsubtype: "Alatyyppi",
+                game: "Peli",
+                set: "Sarja"
+            }
         }
     },
     logwin: {
@@ -594,6 +638,7 @@ export const translations = {
     error: {
         content: {
             subtitle: "Steam Achievement Notifier törmäsi ongelmaan ja on suljettava.",
+            steam: "Steam-asennusta ei löydy",
             details: "Tässä virheen tiedot:",
             sub: "Napsauta alla olevia painikkeita raportoidaksesi tämän ongelman haluamallasi alustalla.",
             report: "Raportti",
@@ -610,8 +655,8 @@ export const translations = {
         discord: "Liity Discordiin!",
         github: "Ilmoita ongelmasta",
         lang: "Valitse sovelluksen käyttöliittymän kieli",
-        steamlang: `Yritä ladata käännöksiä Steamin sovellustiedostoista näyttääksesi saavutustiedot käyttäjän valitsemalla kielellä Steam-asiakasohjelmassa<br><br><span class="ttdesc">Tämä asetus yrittää löytää käännöksiä Steam-sovelluksen tiedoissa tallennetusta JSON-tiedostosta. Jos nykyiselle saavutukselle ei löydy käännöstä, näytetään sen sijaan Steamworksistä haetut saavutustiedot.</span>`,
-        maxsteamlangretries: `Nykyisen saavutuksen käännösten etsimisyritysten määrä (100 ms välein)<br><br><span class="ttdesc">Steam tallentaa tällä hetkellä vain pienen määrän saavutustietoja jokaisen pelin yhteydessä olevaan JSON-tiedostoon. Kaikki saavutukset, jotka eivät ole tässä tiedostossa, lisätään, kun saavutus on avattu.<br><br>Koska uusien tietojen lisääminen voi kestää, tämän arvon nostaminen lisää todennäköisyyttä, että käännöstiedot löydetään, mutta se voi myös viivästyttää näytöllä näkyvää ilmoitusta asetuksen mukaisella ajalla.<br><br>Jos saavutukselle ei löydy kelvollisia käännöstietoja, käännös palaa Steamworksissä määritettyyn kieleen.</span>`,
+        steamlang: `Yritä ladata Steam-sovellustiedostoissa olevat käännökset, jotta saavutustiedot näytetään käyttäjän valitsemalla Steam-asiakasohjelman kielellä<br><br><span class="ttdesc">Tämä asetus yrittää etsiä käännöksiä JSON-tiedostosta, joka on tallennettu Steamin sovellustietoihin. Jos nykyiselle saavutukselle ei löydy käännöstä, sen sijaan näytetään Steamin sisäisistä binääritiedostoista haetut saavutustiedot</span>`,
+        maxsteamlangretries: `Kuinka monta kertaa nykyisen saavutuksen kelvollisia käännöksiä yritetään löytää (100ms välein)<br><br><span class="ttdesc">Steam tallentaa tällä hetkellä vain pienen määrän saavutustietoja kunkin pelin JSON-tiedostoon. Kaikki saavutukset, joita ei ole tässä tiedostossa, lisätään vasta niiden avaamisen jälkeen.<br><br>Koska uusien tietojen lisääminen voi viedä aikaa, tämän arvon kasvattaminen lisää todennäköisyyttä löytää nykyisen saavutuksen käännöstiedot, mutta voi myös viivästyttää ilmoituksen näkymistä näytöllä tämän asetuksen määrittämän ajan verran.<br><br>Jos nykyiselle saavutukselle ei löydy kelvollisia käännöstietoja, käytetään englanninkielisiä käännöksiä.</span>`,
         desktop: "Vaihda työpöydän pikakuvaketta sovelluksen käynnistämiseksi",
         startwin: "Käynnistä Steam Achievement Notifier automaattisesti kirjautumisen jälkeen",
         startmin: "Piilota sovelluksen käyttöliittymäikkuna käynnistyksen jälkeen, kunnes se avataan järjestelmälokista",
@@ -619,7 +664,6 @@ export const translations = {
         litemode: "Poista käytöstä kaikki vuorovaikutteiset käyttöliittymäelementit ja tarjoa vain rajoitettu sovellustoiminnallisuus järjestelmälokikuvakkeen kautta. Saattaa parantaa sovelluksen käyttämien resurssien käyttöä",
         rarity: `Prosentti, jolla harvinaisten saavutusten ilmoitukset laukeavat.<br><br>Kaikki saavutukset, joiden avausprosentti on tämän arvon yläpuolella, näytetään pääilmoituksena<br><br><span class="ttdesc">Jos <span class="hl">Trophymoodi</span> on käytössä, kaikki saavutukset, joiden avausprosentti ylittää tämän arvon, näytetään sen sijaan hopeailmoituksena</span>`,
         semirarity: `"Hopea"-ilmoituselementit näytetään, kun tämä prosentti ylittyy (esim. <span class="hl">Harvinaisuusmerkit</span>, <span class="hl">Koristeet</span> jne.).<br><br>Kaikki saavutukset, joiden avausprosentti on tämän arvon alapuolella (tai yhtä suuri), ja suurempi kuin <span class="hl">Harvinaisuusprosentti</span>, näyttävät ilmoituselementit, jotka on määritetty "Hopea"-harvinaisuudelle.<br><br>Kaikki saavutukset, joiden avausprosentti on tämän arvon yläpuolella, näyttävät "Pronssi"-harvinaisuudelle määritetyt ilmoituselementit<br><br><span class="ttdesc">Jos <span class="hl">Trophymoodi</span> on käytössä, kaikki saavutukset, joiden avausprosentti ylittää tämän arvon, näytetään sen sijaan pronssi-ilmoituksena</span>`,
-        showpercent: "Näytä saavutuksen lukitusprosentti ilmoituksessa valituille tyypeille",
         soundonly: "Poista ilmoitukset käytöstä ja toista vain äänet, jotka on määritetty Mukauttajassa",
         extwin: "Luo ikkuna, joka toistaa kaikki näytöllä tällä hetkellä näkyvät ilmoitukset. Tämä ikkuna voidaan sitten lisätä Ikkunan kaappauksen lähteeksi suoratoisto-ohjelmissa, kuten OBS:ssä",
         extwinframerate: "Aseta tavoitekuvataajuus suoratoistoilmoituksille",
@@ -630,7 +674,6 @@ export const translations = {
         nowtrackingpos: `Aseta seuranta-ilmoituksen sijainti`,
         shortcuts: "Lähetä testi-ilmoitus näppäinkomennolla. Pikakuvakkeet voidaan mukauttaa kullekin ilmoitustyypille",
         noiconcache: `Poistaa saavutuskuvakkeiden välimuistin käytöstä pelien käynnistyksen yhteydessä.<br><br><span class="ttdesc">Tämä voi parantaa huomattavasti sovelluksen suorituskykyä pelien käynnistyksen yhteydessä ja ratkaista myös seurantakysymykset peleissä, joissa on suuri määrä saavutuksia. Kuitenkin harvinaisissa tapauksissa kuvakkeiden välimuistin poistaminen käytöstä voi johtaa puuttuviin saavutuskuvakkeisiin ilmoituksissa</span>`,
-        steamss: "Ota Steam-ruutukaappaus, kun saavutus avataan",
         screenshots: "Valitse lisämedian tyyppi, joka luodaan ilmoituksen näyttämisen yhteydessä",
         monitors: "Näyttö, joka tallennetaan ruutukaappauksessa",
         hdrmode: `Ota näyttökuvia käyttäen menetelmää, joka on yhteensopiva HDR-näyttöjä käyttävien monitorien kanssa`,
@@ -645,11 +688,6 @@ export const translations = {
         tooltips: "Näytä työkaluvihjeet, kun hiiren kohdistin on tiettyjen käyttöliittymäelementtien päällä",
         colorprofile: `Pakota kaikki sovellusikkunat käyttämään valittua väritilaa<br><br><span class="ttdesc">Vaatii sovelluksen uudelleenkäynnistyksen</span>`,
         pollrate: `Aseta päivitysväli saavutustietojen aikana pelattaessa<br><br><span class="ttdesc">Suorituskyky voi lisääntyä/vähentyä arvon tai järjestelmän laitteiston mukaan. Korkeammat arvot johtavat yleensä pienempään järjestelmän kuormitukseen, mutta voivat viivästyttää ilmoituksia</span>`,
-        initdelay: `Aseta viive nykyisen <span class="hl">AppID</span>-tunnuksen havaitsemisen ja prosessin/saavutusten seurannan aloittamisen välillä<br><br><span class="ttdesc">Tämän arvon suurentaminen voi estää tilanteita, joissa Steam ei pysty käynnistämään nykyistä peliä (koska sovellus käynnistää Steamworksin ennen kuin peli on käynnistynyt)</span><br><br><span class="ttdesc">Vaihtoehtoisesti tämän arvon suurentamista voidaan myös käyttää ohittamaan esipelin käynnistysprosessien virheellinen havaitseminen</span>`,
-        releasedelay: `Määritä, kuinka kauan taustalla toimiva Worker-prosessi odottaa ennen uudelleenkäynnistystä, kun nykyinen peli on vapautettu. Vaikuttaa sekä automaattiseen prosessien seurantaan että Pelien automaattiseen vapautukseen<br><br><span class="ttdesc">Mahdollistaa pidemmän aikavälin, jotta Steamworks voidaan vapauttaa kokonaan sovelluksesta. Tämän arvon kasvattaminen voi estää epätavallista toimintaa, kuten aiemmin suljetun pelin seuraamisen</span>`,
-        maxretries: `Määritä enimmäismäärä yrityksiä käynnissä olevan prosessin yhdistämiseksi havaittuun AppID:hen. Vaikuttaa sekä automaattiseen prosessien seurantaan että Pelien automaattiseen vapautukseen<br><br><span class="ttdesc">Yritykset tehdään kerran sekunnissa. Jos käynnissä olevaa prosessia ei yhdistetä nykyiseen AppID:hen tämän yritysmäärän jälkeen, palautetaan virheellinen prosessi. Tällaisissa tapauksissa peli on vapautettava manuaalisesti System Tray > Asetukset > Vapauta peli</span>`,
-        debug: "Avaa Vianetsintäpaneeli, joka näyttää yksityiskohtaiset prosessiseurantatiedot",
-        userust: "Käytä vaihtoehtoista Rust-pohjaista toimintoa tarkistaaksesi, ovatko seuratut peliprosessit tällä hetkellä käynnissä järjestelmässä. Kun ei ole valittu, oletusarvoinen NodeJS-pohjainen prosessin tarkistus otetaan käyttöön sen sijaan.",
         notifydebug: "Luo DevTools-ikkuna kaikille ilmoituksille. Hyödyllinen vianmääritykseen ja ongelmanratkaisuun ilmoitusongelmien yhteydessä",
         workerdebug: "Luo DevTools-ikkuna Worker-prosessille. Hyödyllinen pelien seurantaongelmien virheenkorjaukseen/vianmääritykseen",
         usecustomfiles: "Mahdollistaa käyttäjän mukautettujen tiedostojen lataamisen ilmoituksiin. Varovaisuutta suositellaan tavallisille käyttäjille",
@@ -660,12 +698,10 @@ export const translations = {
         replay: "Käynnistä ilmoituksen esikatselun animaatio uudelleen",
         preset: "Valitse mukautuksen esiasetus",
         iconanim: "Vaihda harvinaisen saavutuksen kuvakkeen kehys ja animaatio",
-        alldetails: "Näytä kaikki ilmoituksessa oletusarvoisesti piilotetut tekstielementit tässä esiasetuksessa",
         usepercent: "Näytä saavutuksen lukitusprosentti XP/S-arvon sijaan",
         displaytime: "Aseta ilmoituksen näyttöaika sekunteina",
         scale: "Kasvata tai pienennä ilmoituksen kokoa",
         customtext: `Aseta mukautettu viesti näytettäväksi ilmoituksessa<br><br><span class="ttdesc">Tämä asetus piilotetaan, kun Customiser > Esiasetus > Ilmoituksen elementit > Avausviesti on poistettu käytöstä</span>`,
-        usegametitle: "Näytä nykyisen pelin nimi ilmoituksessa",
         customfont: "Lataa mukautettu fontti ilmoituksessa käytettäväksi",
         soundmode: "Valitse joko yksi äänitiedosto tai satunnaisesti valittu äänitiedosto kansiossa, joka sisältää useita äänitiedostoja, kun ilmoitus tapahtuu",
         soundfile: "Valitse äänitiedosto, joka toistetaan ilmoituksen tapahtuessa",
@@ -682,7 +718,6 @@ export const translations = {
         roundness: "Aseta ilmoituksen reunojen pyöristys",
         fontsize: "Aseta fontin koko ilmoituksessa",
         opacity: "Aseta ilmoituksen kokonaisläpinäkyvyys",
-        bgonly: "Aseta läpinäkyvyys vain ilmoituksen taustalle, pitäen muut elementit täydessä läpinäkyvyydessä",
         glow: "Ota käyttöön hehkuefekti, joka ympäröi ilmoituksen",
         glowcolor: "Aseta hehkuefektin väri",
         glowsize: "Aseta hehkuefektin koko",
@@ -750,6 +785,7 @@ export const translations = {
         webhooksemi: `Vaihda, lähetetäänkö saavutustiedot Discord-palvelimelle, kun $semi saavutus avataan`,
         webhookrare: "Vaihda, lähetetäänkö saavutustiedot Discord-palvelimelle, kun $rare saavutus avataan",
         webhookplat: "Vaihda, lähetetäänkö saavutustiedot Discord-palvelimelle, kun $plat saavutus avataan",
+        webhookset: "Määritä, julkaistaanko saavutustiedot Discord-palvelimelle, kun saavutusjoukko on suoritettu",
         webhooktest: "Vaihda, lähetetäänkö testitietoja Discord-palvelimelle, kun minkä tahansa tyyppiset testailmoitukset käynnistyvät",
         webhookurl: `Aseta <span class="hl">Webhook-URL</span> halutulle Discord-palvelimelle<br><br><span class="ttdesc"><span class="hl">Webhook-URL</span> käytetään julkaisemaan viesti Discord-palvelimelle/kanavalle käyttäjän tai sovelluksen puolesta. Jos haluat asettaa uuden Webhookin Discord-palvelimelle, käyttäjällä on oltava rooli palvelimella, joka sallii Webhookien luomisen<br><br><u>Webhook-URL vaaditaan tämän asetuksen käyttämiseen</u><br><br>Katso lisätietoja Discordin virallisesta dokumentaatiosta</span>`,
         webhookspoilers: `Lisää spoiler-tunniste "Piilotetuille" saavutuksille, kun ne julkaistaan Discordissa`,
@@ -759,8 +795,6 @@ export const translations = {
         desc: "Aseta saavutuksen kuvauksen sijainti $type:ssa",
         notification: "ilmoitus",
         screenshot: "kuvakaappaus",
-        percentpos: "Aseta harvinaisuusprosentin sijainti $type:ssa",
-        sspercentpos: "Aseta harvinaisuusprosentin sijainti $type:ssa",
         hiddeniconpos: "Aseta piilotetun/salaisen saavutuksen kuvakkeen sijainti $type:ssa",
         sshiddeniconpos: "Aseta piilotetun/salaisen saavutuksen kuvakkeen sijainti $type:ssa",
         decorationpos: "Aseta koristeluelementin sijainti $type:ssa",
@@ -796,7 +830,6 @@ export const translations = {
         themeswitch: `Vaihda automaattisesti tallennettuun <span class="hl">Teemaan</span> kun tietty peli havaitaan`,
         userthemesync: `Synkronoi mukautukset valitussa <span class="hl">Teemassa</span> kaikkiin muihin ilmoitustyyppeihin`,
         showsystrayopts: `Näytä kaikki vaihtoehdot, jotka sijaitsevat yleensä kohdassa <span class="hl">Järjestelmäpalkki</span> > <span class="hl">Asetukset</span> kohdassa <span class="hl">Asetukset</span> > <span class="hl">Sekalaiset</span>`,
-        releaseshortcut: "Vapauta tällä hetkellä seurattava peli määritetyllä pikanäppäimellä",
         themeselect: "Valitse aiemmin tallennettu Teema",
         statwin: `Näytä mukautettavat saavutustilastot nykyiselle pelille ulkoisessa ikkunassa<br><br><span class="ttdesc">Kun käytetään yhdessä <span class="hl">Käännä saavutukset Steamin kielelle</span> -vaihtoehdon kanssa, jotkin käännökset saattavat olla saatavilla vasta, kun kyseinen saavutus on avattu</span>`,
         statwinaot: `Aseta Saavutustilastot-ikkuna "Aina päällimmäisenä" -tilaan, jolloin ikkuna pysyy pelin ikkunan yläpuolella<br><br><span class="ttdesc">Kun tämä asetus on käytössä, Saavutustilastot-ikkuna ei enää rekisteröi käyttäjän toimintoja, kuten "klikkaus"-tapahtumia. Ottaaksesi vuorovaikutuksen uudelleen käyttöön, tämä asetus on poistettava käytöstä</span>`,
@@ -824,6 +857,7 @@ export const translations = {
         webhookembedcolorsemi: "Aseta väri, jota käytetään webhook-upotuksessa, kun $semi saavutus avataan",
         webhookembedcolorrare: "Aseta väri, jota käytetään webhook-upotuksessa, kun $rare saavutus avataan",
         webhookembedcolorplat: "Aseta väri, jota käytetään webhook-upotuksessa, kun $plat saavutus avataan",
+        webhookembedcolorset: "Määritä väri, jota käytetään webhook-upotuksessa, kun saavutusjoukko on suoritettu",
         raemus: "Näytä ilmoitukset, kun pelejä havaitaan tuetuissa emulaattoreissa",
         rauser: "Aseta RetroAchievements -käyttäjätunnus saavutusten seuraamista varten",
         rakey: `Aseta Web API -avain, jota käytetään tunnistautumiseen RetroAchievements API:ssa<br><br><span class="ttdesc">Web API -avaimen voi kopioida tai luoda uudelleen kirjautumalla sisään RetroAchievements -sivustolle ja siirtymällä kohtaan <span class="hl">Asetukset > Avaimet > Web API -avain</span><br><br>🔒 Annettu avain salataan ennen sen tallentamista paikallisesti järjestelmään (jos nykyinen käyttöjärjestelmä tukee salausta)</span>`,
@@ -833,16 +867,18 @@ export const translations = {
         pcsx2: `Näytä RetroAchievements -ilmoitukset peleille, jotka emuloidaan PCSX2illa<br><br><span class="ttdesc"><span class="hl">PCSX2 > Työkalut > Ota tiedostolokitus käyttöön</span> täytyy olla käytössä</span>`,
         duckstation: `Näytä RetroAchievements -ilmoitukset Duckstationin kautta emuloiduista peleistä<br><br><span class="ttdesc">❗ Tiedosto <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> täytyy ladata ja siirtää <span class="hl">Duckstationin asennuskansioon</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Asetukset > Saavutukset > RAIntegration (Vain kehittäjille)</span> täytyy olla käytössä</span>`,
         ppsspp: `Näytä RetroAchievements -ilmoitukset peleille, joita emuloidaan PPSSPP:n kautta<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> täytyy olla otettuna käyttöön ja määritetty seuraavilla asetuksilla:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        flycast: `Näytä RetroAchievements-ilmoitukset Flycastilla emuloitaville peleille<br><br><span class="ttdesc">❗ Vaatii Flycast-version <span class="hl">v2.7-308-g40e9377fa</span> (23. marraskuuta 2026) tai uudemman</span><br><br><span class="ttdesc"><span class="hl">Flycast > Settings > Advanced > Log to File</span> on oltava käytössä, samoin RetroAchievements, ja sinun on oltava kirjautuneena sisään</span>`,
         retroarchpath: `Aseta polku RetroArchin <span class="hl">"retroarch.log"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksen mukaan <span class="hl">"retroarch.log"</span> tallennetaan sijaintiin <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Aseta polku Dolphin <span class="hl">"dolphin.log"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksen mukaan <span class="hl">"dolphin.log"</span> tallennetaan johonkin seuraavista sijainneista:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Aseta polku PCSX2 <span class="hl">"emulog.txt"</span> -lokitiedostoon<br><br><span class="ttdesc">Oletusasennuksilla <span class="hl">"emulog.txt"</span> tallennetaan polkuun <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
         duckstationpath: `Aseta polku Duckstationin lokitiedostoon <span class="hl">"RALog.txt"</span><br><br><span class="ttdesc">Oletusasetuksilla <span class="hl">"RALog.txt"</span> tallennetaan sijaintiin <span class="hllb">%USERPROFILE%\\Downloads\\duckstation-windows-x64-release\\RACache</span></span>`,
         ppsspppath: `Aseta PPSSPP:n lokitiedoston <span class="hl">"log.txt"</span> polku<br><br><span class="ttdesc">Oletusasennoilla asennettuna tiedosto <span class="hl">"log.txt"</span> tallennetaan sijaintiin <span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></span>`,
+        flycastpath: `Aseta Flycastin lokitiedoston <span class="hl">"flycast.log"</span> polku<br><br><span class="ttdesc">Oletusasennusasetuksilla <span class="hl">"flycast.log"</span> tallennetaan <span class="hllb">Flycastin asennushakemistoon</span></span>`,
         usecustomfontcolors: "Aseta ilmoituksen tekstielementtien värit erikseen",
         unlockmsgfontcolor: "Aseta ensimmäisen tekstielementin väri",
         titlefontcolor: "Aseta toisen tekstielementin väri",
         descfontcolor: "Aseta kolmannen tekstielementin väri",
-        exportachdata: `Vie saavutustiedot JSON-tiedostoon, kun saavutus avataan<br><br><span class="ttdesc">Kun käytössä, <span class="ttcode">achdata.json</span> viedään sijaintiin:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V1.9)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V1.9)</span></li></ul></span>`,
+        exportachdata: `Vie saavutustiedot JSON-tiedostoon, kun saavutus avataan<br><br><span class="ttdesc">Kun käytössä, <span class="ttcode">achdata.json</span> viedään sijaintiin:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V$version)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V$version)</span></li></ul></span>`,
         textvspace: "Säätää pystysuuntaista välistystä ilmoituksen tekstielementtien välillä",
         ssmode: `Määritä, tallennetaanko kuvakaappauksiin koko näyttö vai nykyinen pelin ikkuna<span style="color: red;">*</span><br><br><span class="ttdesc">Jos nykyisen pelin <span class="hl">suoritettavaa tiedostoa</span> ei voida paikantaa (<i>joko <span class="hl">automaattisen prosessiseurannan</span> kautta tai kun se on lisätty merkintänä kohtaan <span class="hl">Pelien automaattinen vapautus</span></i>), tämä asetus määritetään oletuksena tilaan "Näyttö"</span>`,
         replaynotify: "Toista viimeisin saavutuksen ilmoitus",
@@ -861,10 +897,10 @@ export const translations = {
         audiocooldown: `Määrittää ajan, jonka seuraavat ilmoitukset odottavat ennen kuin uusi ääni voidaan toistaa<br><br><span class="ttdesc">Ääni ei muutu, jos Ilmoitusten enimmäismäärä on asetettu arvoon 1</span>`,
         rauseemudir: "Tallenna kuvakaappaukset/ilmoituskuvat, jotka on avattu RetroAchievementsin kautta, nykyisen emulaattorin alikansioon määritellyn kuvakaappaus-/kuvapolun hakemiston sisällä",
         ssext: "Määritä tiedostomuoto kuvakaappauksille, jotka luodaan kuvakaappaus ilmoituspeitteellä -asetuksella",
-        notify1line: `Rajoita kaikissa ilmoituksissa näytettävien tekstirivien määrä yhteen<br><br><span class="ttdesc">Yhteen riviin mahtumattomat tekstit katkaistaan merkillä "..."</span>`,
         copytheme: "Kopioi valittu teema toiseen ilmoitustyyppiin",
         ssaddtosteam: "Lisää automaattisesti luotu media nykyisen pelin Tallenteisiin ja Kuvakaappauksiin Steamissa",
         appdatadir: "Avaa sovelluksen AppData-kansion sijainti",
+        cleariconcache: "Poista kaikki aiemmin välimuistiin tallennetut saavutuskuvakkeet",
         backup: "Tee varmuuskopio sovelluksen AppData-kansion sisällöstä valittuun sijaintiin, joka toimii palautuspisteenä sovelluksen nykyiselle tilalle",
         restore: "Palauta sovelluksen AppData-kansion sisältö aiemmasta varmuuskopiosta",
         gametimerwin: "Näyttää näytöllä ajastimen, joka näyttää ajan, joka kului kaikkien saavutusten avaamiseen nykyisessä pelissä",
@@ -873,10 +909,27 @@ export const translations = {
         resetgametimer: "Nollaa nykyisen pelin valmistumisajastimen",
         noshortcuts: `Poistaa kaikki sovelluksen pikanäppäimet käytöstä<br><br><span class="ttdesc">Kun tämä on käytössä, <u>mikään sovelluksen pikanäppäimistä ei enää toimi</u>. Kaikki pikanäppäimiin liittyvät asetukset piilotetaan myös</span>`,
         extwinnotify: "Vaihtaa kaikkien näytöllä näkyvien ilmoitusten näkyvyyttä käytettäessä Stream Notifications -ominaisuutta",
-        usesanwatcher: `Ota käyttöön SAN:n uusi peliprosessien valvonta<br><br><span class="ttdesc">Uuden SANWatcherin ja vanhojen automaattisten prosessienseurantamenetelmien erot ovat seuraavat:<br><br><div class="wrapper sanwatcher"><span class="hl">PÄÄLLÄ</span><ul><li>Valvoo aktiivisesti kaikkien pelin asennushakemistossa olevien prosessien käynnistys- ja lopetustapahtumia</li><li>Ei edellytä pelin suoritettavan tiedoston tuntemista nykyisen pelin vapauttamiseksi</li><li>Peliä edeltävien käynnistysohjelmien toiminta voi vaihdella, joten täyttä yhteensopivuutta kaikkien Steam-pelien kanssa ei voida taata</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">POIS PÄÄLTÄ</span><ul><li>Tarkistaa pelin asennushakemistosta käynnissä olevat suoritettavat tiedostot pelin käynnistyksen jälkeen</li><li>Edellyttää pelin suoritettavan tiedoston tuntemista nykyisen pelin vapauttamiseksi</li><li>Jos peliprosessia ei voida määrittää automaattisesti, käyttäjän on lisättävä manuaalisesti uusi merkintä kohtaan <span class="hl">Pelien automaattinen vapautus</span>, jotta pelit voidaan vapauttaa automaattisesti</li></ul></div>`,
-        releasewaittime: `Määritä, kuinka kauan SANWatcher odottaa uusien peliprosessien käynnistymistä ennen nykyisen pelin vapauttamista<br><br><span class="ttdesc">Jos esimerkiksi nykyinen peli käynnistää ennen varsinaista peliä esikäynnistys- tai asetusikkunan, tämä asetus määrittää, kuinka monta sekuntia SANWatcher odottaa varsinaisen peli-ikkunan ilmestymistä sen jälkeen, kun esikäynnistys- tai asetusikkuna on suljettu<br><br>Jos uusi aktiivinen peliprosessi havaitaan tämän odotusajan kuluessa, vapautus peruutetaan ja uutta aktiivista prosessia seurataan sen sijaan<br><br>💡 Pelin nimi <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">vilkkuu</span> <span class="hl">Pelinäyttö</span>-ruudussa, kun nykyinen peli odottaa vapauttamista</span>`,
-        platcustomtext: `Aseta mukautettu viesti pelin 100 %:n läpäisystä näytettäväksi ilmoituksessa<br><br><span class="ttdesc">Tämä asetus piilotetaan, kun Customiser > Esiasetus > Ilmoituksen elementit > Saavutuksen kuvaus on poistettu käytöstä</span>`,
-        raui: "Näytä havaittujen RetroAchievements-pelien nimet pelinäyttö-/järjestelmäalueen käyttöliittymässä"
+        raui: "Näytä havaittujen RetroAchievements-pelien nimet pelinäyttö-/järjestelmäalueen käyttöliittymässä",
+        radefault: `Vaihda aina automaattisesti tähän kohteeseen, kun mikä tahansa RetroAchievements-saavutus avataan<br><br><span class="ttdesc">Vain yksi Vaihda teemoja automaattisesti -kohde voidaan määrittää oletukseksi kaikille RetroAchievements-saavutuksille. Tämä oletusasetus voidaan myös ohittaa pelikohtaisesti lisäämällä uusi Vaihda teemoja automaattisesti -kohde tietylle RetroAchievements <span class="hl">GameID</span>:lle</span>`,
+        statwintype: "Aseta Saavutustilastojen ikkuna -asettelun tyyppi",
+        statwinunlockonly: "Pidä Saavutustilastojen ikkuna piilotettuna, kunnes saavutus avataan",
+        statwinunlockonlydisplaytime: "Aseta, kuinka monta sekuntia Saavutustilastojen ikkuna näkyy saavutuksen avaamisen jälkeen",
+        statwinunlockonlysync: "Synkronoi Saavutustilastojen ikkuna näkyvissäoloaika nykyisen ilmoituksen näyttöajan kanssa",
+        logresourceusage: `Kirjaa sovelluksen/järjestelmän resurssien käyttötilastot, kun saavutusilmoitukset käynnistyvät<br><br><span class="ttdesc">Tämän avulla voidaan selvittää, voivatko tietyt sovelluksen sisäiset ongelmat johtua järjestelmän kokonaiskuormasta, kun saavutuksia avataan</span>`,
+        decorationshadow: "Määritä, käytetäänkö fontin varjoa myös koriste-elementtiin",
+        uimode: `Valitse Asetukset/Mukauttaminen-valikoissa näytettävien vaihtoehtojen määrä<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Perus</span>: Näytä vain rajallinen määrä helppokäyttöisiä käyttöliittymäasetuksia</li><li><span class="hl">Edistynyt</span>: Näytä kaikki käytettävissä olevat käyttöliittymäasetukset</li></ul></span>`,
+        usecustomtext: "Määritä ilmoituksessa näytettävät mukautetut viestit",
+        customtextunlockmsg: `Määritä mukautettu viesti, joka näytetään Avausviesti-elementissä<br><br><span class="ttdesc">Tämä vaihtoehto piilotetaan, kun Mukauttaminen > Esiasetus > Ilmoituselementit > Avausviesti on poistettu käytöstä</span>`,
+        customtexttitle: `Määritä mukautettu viesti, joka näytetään Saavutuksen otsikko -elementissä<br><br><span class="ttdesc">Tämä vaihtoehto piilotetaan, kun Mukauttaminen > Esiasetus > Ilmoituselementit > Saavutuksen otsikko on poistettu käytöstä</span>`,
+        customtextdesc: `Määritä mukautettu viesti, joka näytetään Saavutuksen kuvaus -elementissä<br><br><span class="ttdesc">Tämä vaihtoehto piilotetaan, kun Mukauttaminen > Esiasetus > Ilmoituselementit > Saavutuksen kuvaus on poistettu käytöstä</span>`,
+        notifylinemode: "Määritä ilmoituksissa näytettävien tekstirivien enimmäismäärä",
+        notifyoverflow: "Määritä, miten ilmoitusten ylivuotava teksti käsitellään",
+        scrollrepeat: `Määritä, kuinka monta kertaa ylivuotavaa tekstiä vieritetään ilmoituksen ollessa näytöllä<br><br><span class="ttdesc">Vieritysnopeus riippuu näyttöajasta, mutta suuremmat toistoarvot eivät välttämättä sovi kaikkiin esiasetuksiin</span>`,
+        setplat: "Näytä ilmoitukset jokaisen saavutusjoukon suorittamisesta yhteensopivissa peleissä",
+        platsubtype: `Valitse mukautettava <span class="hl">100%</span>-ilmoituksen alatyyppi<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Peli</span>: Ilmoitus, joka näytetään, kun kaikki pelin saavutukset on avattu</li><li><span class="hl">Sarja</span>: Ilmoitus, joka näytetään, kun kaikki yhden saavutusjoukon saavutukset on avattu</li></ul></span>`,
+        plugins: `Ota käyttöön sovelluksen sisäisten liitännäisten lataustuki<br><br><span class="ttdesc">Liitännäiset laajentavat toimintoja muille alustoille/peleille mahdollistaen saavutusten seurannan ja ilmoitusten näyttämisen sovelluksessa</span>`,
+        loadplugin: "Lataa liitännäinen levyltä ja pura se sovelluksen liitännäishakemistoon",
+        ratestconnection: "Testaa yhteys RetroAchievements-rajapintaan annetuilla kirjautumistiedoilla"
     },
     update: {
         updateavailable: "Päivitys saatavilla",
@@ -886,64 +939,6 @@ export const translations = {
             `Koko julkaisutiedot saatavilla <span id="discordreleasenotes"></span> ja <span id="githubreleasenotes"></span>`
         ],
         update: "Päivitä"
-    },
-    linkgame: {
-        content: {
-            exepath: "Suoritettavan tiedoston polku",
-            linkedgame: "Linkitä peli",
-            autoreleasegame: "Automaattisesti vapautettava peli",
-            linkedgamessub: [
-                `Ohita kaikki <span class="hl">SANWatcher</span>:n automaattisesti seuraamat käynnissä olevat peliprosessit ja tarkista sen sijaan vain, onko valittu <span class="hl">pelin suoritettava tiedosto</span> tällä hetkellä aktiivinen`,
-                `Linkitä minkä tahansa pelin <span class="hl">AppID</span> kohteena olevaan <span class="hl">pelin suoritettavaan tiedostoon</span> tai <span class="hl">poista</span> olemassa oleva linkitys`
-            ],
-            autoreleasegamessub: [
-                `Jos Steam näyttää pelin edelleen tilassa <i>Käynnissä</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">$linkgame</span>`,
-                `Lisää tietyn pelin <span class="hl">AppID</span> yhdessä odotetun <span class="hl">pelin suoritettavan tiedoston</span> kanssa tai <span class="hl">poista</span> olemassa oleva merkintä`,
-            ],
-            managesub: [
-                `Kun peli on havaittu, uusia merkintöjä voidaan lisätä myös <span class="hl">ikkunan kohdistuksen</span> kautta <i>napsauttamalla hiiren oikealla painikkeella</i> <span class="hl">ilmoitusalueen kuvaketta</span> > <span class="hl">$linkgame</span>`,
-                `<span class="hl help" id="appidhelp"><u>Miten löydän Steam-pelin AppID:n?</u></span>`
-            ],
-            linknew: "Uusi merkintä",
-            linknewsub: [
-                `Linkitä uuden pelin <span class="hl">AppID</span> kohteena olevaan <span class="hl">pelin suoritettavaan tiedostoon</span>`,
-                `Lisäämisen jälkeen merkinnät voidaan <span class="hl">poistaa</span> aiemmasta <span class="hl">$linkgame</span>-valikosta`
-            ],
-            linkedit: "Muokkaa merkintää",
-            linkeditsub: [
-                `Muokkaa olemassa olevaa linkitystä pelin <span class="hl">AppID</span>:n ja kohteena olevan <span class="hl">pelin suoritettavan tiedoston</span> välillä`,
-                `Lisäämisen jälkeen merkinnät voidaan <span class="hl">poistaa</span> aiemmasta <span class="hl">$linkgame</span>-valikosta`
-            ],
-            link: "Lisää",
-            findappid: "Etsi Steam AppID",
-            findappidsub: [
-                `Jokaisella Steam-pelillä on yksilöllinen numero, jota kutsutaan <span class="hl">AppID</span>:ksi. Voit löytää minkä tahansa Steam-pelin AppID:n jollakin seuraavista tavoista:`,
-                `Napsauta <span class="hl">Steam-asiakasohjelmassa</span> pelin nimeä <i>hiiren oikealla painikkeella</i> <span class="hl">Kirjastossasi</span> ja valitse <i>Ominaisuudet</i> > <i>Päivitykset</i> – AppID näkyy siellä`,
-                `Pelin <span class="hl">kauppasivun</span> <span class="hl">URL-osoitteesta</span> – se on numero, joka tulee kohdan <span class="hl">app/</span> jälkeen: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-                `Sivustoilta, kuten <span class="hl">SteamDB</span> – <span class="hl">App Info</span> -osio näyttää jokaisen pelin AppID:n`
-            ],
-            noexe: "Pelin EXE-tiedostoa ei löytynyt!",
-            noexesub: "Napsauta tästä saadaksesi lisätietoja",
-            noexedialogsub: [
-                `Steam Achievement Notifier ei pystynyt löytämään tämän pelin suoritettavaa tiedostoa automaattisesti. Pelin suoritettavan tiedoston sijainti tarvitaan, jotta peli voidaan "vapauttaa" sen sulkemisen jälkeen`,
-                `Voit vapauttaa pelin manuaalisesti sen sulkemisen jälkeen napsauttamalla <span class="hl">ilmoitusalueen kuvaketta</span> <i>hiiren oikealla painikkeella</i> > <span class="hl">Asetukset</span> > <span class="hl">Vapauta peli</span> tai käyttämällä <span class="hl">Pelin vapautuksen pikanäppäintä</span>`,
-                `Vaihtoehtoisesti napsauta alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi aktiivisen ikkunan suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span>`,
-            ],
-            linkedgamefocussub: `Jos haluat ohittaa kaikki <span class="hl">SANWatcher</span>:n automaattisesti seuraamat käynnissä olevat peliprosessit, lisää uusi merkintä kohtaan <span class="hl">Linkitetyt pelit</span>`,
-            autoreleasegamefocussub: `Jos Steam näyttää pelin edelleen tilassa <i>Käynnissä</i> pelin ikkunan sulkemisen jälkeen, kokeile lisätä uusi merkintä kohtaan <span class="hl">Automaattisesti vapautettavat pelit</span>`,
-            focussub: `Voit tehdä tämän nykyiselle pelille napsauttamalla alla olevaa <span class="hl">Lisää</span>-painiketta lisätäksesi aktiivisen ikkunan suoritettavan tiedoston kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">$linkgame</span>`,
-            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Mitä tapahtuu, kun napsautan Lisää-painiketta?</u></span>`,
-            linkgamehelp: "Linkitä kohdistuksen kautta",
-            linkgamehelpsub: [
-                `Kun napsautat <span class="hl">Lisää</span>-painiketta, uusi merkintä lisätään automaattisesti kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> käyttäen parhaillaan aktiivisen ikkunan tietoja.`,
-                `Kun napsautat <span class="hl">Lisää</span>-painiketta, 5 sekunnin ajastin käynnistyy`,
-                `Kohdista peli-ikkuna ennen kuin ajastin päättyy`,
-                `Kun ajastin päättyy, uusi merkintä nykyiselle <span class="hl">AppID</span>:lle lisätään kohtaan <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> käyttäen aktiivisen ikkunan suoritettavaa tiedostoa`,
-                `Uudet yritykset korvaavat olemassa olevat merkinnät, tai merkintä voidaan poistaa kohdasta <span class="hl">Asetukset</span> > <span class="hl">Pelit</span> > <span class="hl">Automaattisesti vapautettavat pelit</span> napsauttamalla painiketta <span id="linkhelpunlink"></span>`
-            ],
-            addlinkfailed: "Ikkunaa ei voitu lisätä",
-            addlinkfailedsub: `Yritä uudelleen napsauttamalla <span class="hl">Lisää</span>-painiketta`
-        }
     },
     exclusions: {
         content: {
@@ -989,8 +984,6 @@ export const translations = {
             sshiddeniconpos: "Piilotettu Kuvake",
             decorationpos: "Koriste",
             ssdecorationpos: "Koriste",
-            percentpos: "Harvinaisuusprosentti",
-            sspercentpos: "Harvinaisuusprosentti",
             percentbadge: "Prosenttimerkki",
             sspercentbadge: "Prosenttimerkki",
             percentbadgepos: "Merkin sijainti",
@@ -1042,11 +1035,56 @@ export const translations = {
             themes: "Teemat",
             src: "Kuvakaappauslähde",
             themedeleted: "Teema poistettu",
+            findappid: "Etsi Steam AppID",
+            findappidsub: [
+                `Jokaisella Steam-pelillä on yksilöllinen numero, jota kutsutaan <span class="hl">AppID</span>:ksi. Voit löytää minkä tahansa Steam-pelin AppID:n jollakin seuraavista tavoista:`,
+                `Napsauta <span class="hl">Steam-asiakasohjelmassa</span> pelin nimeä <i>hiiren oikealla painikkeella</i> <span class="hl">Kirjastossasi</span> ja valitse <i>Ominaisuudet</i> > <i>Päivitykset</i> – AppID näkyy siellä`,
+                `Pelin <span class="hl">kauppasivun</span> <span class="hl">URL-osoitteesta</span> – se on numero, joka tulee kohdan <span class="hl">app/</span> jälkeen: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Sivustoilta, kuten <span class="hl">SteamDB</span> – <span class="hl">App Info</span> -osio näyttää jokaisen pelin AppID:n`
+            ],
             rafindgameid: "Etsi RA GameID",
             rafindgameidsub: [
                 `Jokaisella RetroAchievements-pelillä on yksilöllinen numero, jota kutsutaan <span class="hl">GameID</span>:ksi. Löydät minkä tahansa RetroAchievements-pelin GameID:n tarkistamalla:`,
                 `RetroAchievements-sivuston <span class="hl">pelisivun</span> <span class="hl">URL-osoitteen</span> – numero löytyy kohdan <span class="hl">game/</span> jälkeen: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
-            ]
+            ],
+            radefault: "Aseta oletukseksi RetroAchievementsille"
+        }
+    },
+    raconnection: {
+        title: "Testaa yhteys",
+        success: {
+            title: "Yhdistetty",
+            sub: "Yhteyden muodostaminen RetroAchievements-palveluun onnistui."
+        },
+        failure: {
+            title: "Ei yhteyttä",
+            sub: "Yhteyden muodostaminen RetroAchievements-rajapintaan epäonnistui.",
+            reason: {
+                credentials: {
+                    title: "Virhe kirjautumistiedoissa",
+                    sub: "Sekä RetroAchievements-käyttäjänimi että API-avain on annettava."
+                },
+                decrypt: {
+                    title: "Salauksen purkaminen epäonnistui",
+                    sub: "Levylle tallennetun RetroAchievements-API-avaimen salauksen purkaminen epäonnistui. Anna RetroAchievements-API-avaimesi uudelleen."
+                },
+                auth: {
+                    title: "Todennusvirhe",
+                    sub: "RetroAchievements-palveluun ei saada yhteyttä annetuilla kirjautumistiedoilla. Tarkista RetroAchievements-käyttäjänimesi ja API-avaimesi."
+                },
+                user: {
+                    title: "Käyttäjää ei löytynyt",
+                    sub: `RetroAchievements-palvelusta ei löytynyt käyttäjää, joka vastaa tunnusta "$rauser". Tarkista RetroAchievements-käyttäjänimesi.`
+                },
+                network: {
+                    title: "Verkkovirhe",
+                    sub: "RetroAchievements-palveluun ei saada yhteyttä. Tarkista internet-yhteytesi ja yritä uudelleen."
+                },
+                server: {
+                    title: "Palvelinvirhe",
+                    sub: "Yhteyden muodostaminen RetroAchievements-palveluun epäonnistui palvelinvirheen vuoksi. Yritä myöhemmin uudelleen."
+                }
+            }
         }
     }
 }

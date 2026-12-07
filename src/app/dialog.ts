@@ -5,11 +5,15 @@ import { sanhelper } from "./sanhelper"
 import { sanconfig, shortcutkeys } from "./config"
 import { usertheme } from "./usertheme"
 import { language } from "./language"
+import { getgamenamefromgameid, checkraconnection } from "./ra"
+
+const rathemeswitchvalue = "-100"
 
 export const dialog = {
     init: (error?: "ERROR") => {
         error && document.body.setAttribute("error","")
         window.addEventListener("click",({ target }) => (target === document.querySelector("dialog") || target === document.getElementById("backbtn") || target === document.getElementById("settingsclose")) && document.querySelector("dialog:not(:has(.btnwrapper > #betaexitbtn))") && dialog.close())
+        ipcRenderer.on("raconnection",(event,raconnection: RAConnection) => dialog.showraconnectiondialog(raconnection))
     },
     open: (obj: Dialog,errwin?: boolean) => {
         !errwin && (async () => {
@@ -75,18 +79,19 @@ export const dialog = {
             shortcutkeys.forEach((partialcombo,key) => {
                 const btn = document.getElementById(`${key}shortcut`)! as HTMLButtonElement
                 
-                btn.textContent = sanhelper.getshortcut(config,btn.id,btn.id)
+                btn.textContent = sanhelper.getshortcut(config,document.getElementById(btn.id)!,btn.id)
                 btn.onclick = event => sanhelper.setshortcut(config,event,(event.target as HTMLButtonElement).id,partialcombo)
             })
 
-            const updatetables = async (type: "linkgame" | "exclusionlist" | "themeswitch") => {
+            const updatetables = async (type: "exclusionlist" | "themeswitch") => {
                 const table = document.querySelector(`.addhtml > .tbl#${type}tablewrapper > table`)! as HTMLTableElement
                 const entries = type !== "exclusionlist" ? Object.entries(JSON.parse(localStorage.getItem(type)!)).sort() as [string,any][] : config.get("exclusions") as number[]
 
                 table.querySelectorAll(`tr:not(#${type}headers)`).forEach(item => item && item.remove())
+                table.querySelector(`#${type}headers > th:first-child`)!.textContent = await language.get("game",["settings","ra","content"])
 
                 if (type !== "exclusionlist") {
-                    table.querySelector(`#${type}headers > th:nth-child(2)`)!.textContent = await language.get(type === "linkgame" ? "exepath" : "themes",[type,"content"])
+                    table.querySelector(`#${type}headers > th:nth-child(2)`)!.textContent = await language.get("themes",[type,"content"])
                     type === "themeswitch" && (table.querySelector(`#${type}headers > th:nth-child(3)`)!.textContent = await language.get("src",[type,"content"]))
                 }
 
@@ -104,20 +109,33 @@ export const dialog = {
                     return table.insertAdjacentHTML("beforeend",html)
                 }
 
-                entries.forEach(async (entry: any) => {
+                const gettheme = (type: NotifyType,id: number) => (config.get(`customisation.${type}.usertheme`) as UserTheme[]).find(theme => theme.id === id)?.label
+
+                await Promise.all(entries.map(async (entry: any) => {
                     const tr = document.createElement("tr")
 
-                    const appid = document.createElement("td")
-                    appid.textContent = type !== "exclusionlist" ? entry[0] : entry
-                    tr.appendChild(appid)
+                    const appid = type !== "exclusionlist" ? entry[0] : entry
+                    tr.setAttribute("appid",appid)
 
-                    const gettheme = (type: NotifyType,id: number) => (config.get(`customisation.${type}.usertheme`) as UserTheme[]).find(theme => theme.id === id)?.label
+                    const { rauser, rakey } = config.store
+                    const radefault = appid === rathemeswitchvalue
+
+                    const lbl = document.createElement("td")
+                    lbl.textContent = radefault ? "" : (entry[1]?.ra ? await getgamenamefromgameid(appid,rauser,rakey) : await sanhelper.getgamenamefromappid(appid)) ?? appid // Show gamename if stored or can be fetched - otherwise, fall back to appid
+                    lbl.toggleAttribute("radefault",radefault)
+                    tr.appendChild(lbl)
 
                     if (type !== "exclusionlist") {
                         if (typeof entry[1] === "object") {
                             const themedeleted = await language.get("themedeleted",["themeswitch","content"])
+                            const ignore = [
+                                "gamename",
+                                "ra",
+                                "radefault"
+                            ] // Don't add new columns for these properties
 
                             for (const i in entry[1]) {
+                                if (ignore.includes(i)) continue
                                 const entryvalue = entry[1][i]
 
                                 const objvalue = (type === "themeswitch" && i === "themes" ? Object.keys(entryvalue).filter(key => !config.get("trophymode") ? key !== "semi" : key).map(key => `<span ${key}></span>${gettheme(key as NotifyType,entryvalue[key]) || `<i style="color: red;">❗ ${themedeleted}</i>`}`) : Object.values(entryvalue)).join("<br>")
@@ -145,32 +163,27 @@ export const dialog = {
 
                         table.appendChild(tr)
                     }
-                })
-
-                const getappid = (strid: string | null) => {
-                    if (!strid || typeof parseInt(strid) !== "number") return null
-                    return parseInt(strid)
-                }
+                }))
 
                 requestAnimationFrame(() => {
                     document.querySelectorAll(".editbtn").forEach(async btn => {
                         const { log } = await import("./log")
-                        let lsentry: { [key: number]: ThemeSwitch | string } | number | undefined = undefined
+                        let lsentry: ThemeSwitch | string | number | undefined = undefined
 
                         btn && ((btn as HTMLButtonElement).onclick = () => {
-                            const elem = btn.parentElement!.parentElement!.querySelector("td:first-child")!.textContent
-                            const appid = getappid(elem)
-                            if (!appid) return log.write("WARN",`No matching "${type}" entry for AppID ${elem}`)
+                            const parent = btn.parentElement!.parentElement!
+                            const appid = parseInt(parent.getAttribute("appid")!)
 
                             if (type !== "exclusionlist") {
                                 const entries = JSON.parse(localStorage.getItem(type)!)
-    
-                                if (appid in entries) lsentry = entries[appid]
+                                if (!(appid in entries)) return log.write("WARN",`No matching "${type}" entry for AppID ${appid}`)
+                                
+                                lsentry = entries[appid]
                             } else {
                                 const exclusions = config.get("exclusions")
                                 
                                 const match = exclusions.find(id => id === appid)
-                                if (!match) return log.write("WARN",`No matching "${type}" entry for AppID ${elem}`)
+                                if (!match) return log.write("WARN",`No matching "${type}" entry for AppID ${appid}`)
                                 
                                 lsentry = match
                             }
@@ -183,17 +196,15 @@ export const dialog = {
                         const { log } = await import("./log")
 
                         btn && ((btn as HTMLButtonElement).onclick = () => {
-                            const elem = btn.parentElement!.parentElement!.querySelector("td:first-child")!.textContent
-                            const appid = getappid(elem)
-                            if (!appid) return log.write("WARN",`No matching "${type}" entry for AppID ${elem}`)
-    
+                            const parent = btn.parentElement!.parentElement!
+                            const appid = parseInt(parent.getAttribute("appid")!)
+                            
                             if (type !== "exclusionlist") {
                                 const entries = JSON.parse(localStorage.getItem(type)!)
-    
-                                if (appid in entries) {
-                                    delete entries[appid]
-                                    localStorage.setItem(type,JSON.stringify(entries))
-                                }
+                                if (!(appid in entries)) return log.write("WARN",`No matching "${type}" entry for AppID ${appid}`)
+
+                                delete entries[appid]
+                                localStorage.setItem(type,JSON.stringify(entries))
                             } else {
                                 const exclusions = config.get("exclusions")
                                 config.set("exclusions",exclusions.filter(id => id !== appid))
@@ -205,69 +216,8 @@ export const dialog = {
                 })
             }
 
-            const setnewdialog = (type: "linkgame" | "exclusionlist" | "themeswitch",obj?: { appid: number, lsentry: { [key: number]: ThemeSwitch | string } | number }) => {
+            const setnewdialog = (type: "exclusionlist" | "themeswitch",obj?: { appid: number, lsentry: ThemeSwitch | string | number }) => {
                 switch (type) {
-                    case "linkgame": return async () => {
-                        const { usesanwatcher } = config.store
-                        const content = ["settings","games","content"]
-                        
-                        const [linkedgames,autoreleasegames] = await Promise.all([
-                            language.get("linkedgames",content),
-                            language.get("autoreleasegames",content)
-                        ])
-                        
-                        const sub = await language.get(`link${!!obj ? "edit" : "new"}sub`,[type,"content"]) as string[]
-                        
-                        dialog.open({
-                            title: await language.get(`link${!!obj ? "edit" : "new"}`,[type,"content"]),
-                            type: "default",
-                            icon: sanhelper.setfilepath("icon",`${!!obj ? "edit" : "newlink"}.svg`),
-                            sub: sub.map(str => str.replace(/\$linkgame/,usesanwatcher ? linkedgames : autoreleasegames)),
-                            addHTML: path.join(__dirname,"linkgamenew.html"),
-                            buttons: [{
-                                id: "ok",
-                                label: !!obj ? await language.get("edit") : await language.get("link",[type,"content"]),
-                                icon: "",
-                                click: () => {
-                                    const entries = {
-                                        ...JSON.parse(localStorage.getItem(type)!),
-                                        [linkgameappid.value]: linkgameselect.textContent
-                                    }
-
-                                    localStorage.setItem(type,JSON.stringify(entries))
-
-                                    updatetables(type)
-                                    dialog.close()
-                                }
-                            }]
-                        })
-
-                        document.querySelector("#linkgamenewheaders > th:nth-child(2)")!.textContent = await language.get("exepath",["linkgame","content"])
-
-                        const linkgameappid = document.getElementById("linkgameappid")! as HTMLInputElement
-                        const linkgameselect = document.getElementById("linkgameselect")! as HTMLTableCellElement
-
-                        linkgameappid.toggleAttribute("readonly",!!obj)
-
-                        if (obj) {
-                            linkgameappid.value = `${obj.appid}`
-                            linkgameselect.textContent = obj.lsentry as string
-                        }
-
-                        linkgameselect.onclick = () => {
-                            ipcRenderer.once("loadfile",(event,file) => file && (linkgameselect.textContent = file[0].replace(/\\/g,"/")))
-                            ipcRenderer.send("loadfile","exe")
-                        }
-
-                        const okbtn = document.querySelector("button#okbtn")! as HTMLButtonElement
-                        okbtn.tabIndex = -1
-
-                        ;[linkgameappid,linkgameselect].forEach(elem => {
-                            elem.onfocus = () => sanhelper.settabindex(okbtn,[linkgameappid.value,linkgameselect.textContent])
-                            elem.onblur = () => sanhelper.settabindex(okbtn,[linkgameappid.value,linkgameselect.textContent])
-                            elem.onkeydown = () => sanhelper.settabindex(okbtn,[linkgameappid.value,linkgameselect.textContent])
-                        })
-                    }
                     case "exclusionlist": return async () => {
                         ipcRenderer.once("runningappid",async (event,appid) => {
                             const { inclusionlist } = config.store
@@ -326,18 +276,22 @@ export const dialog = {
                                 id: "ok",
                                 label: await language.get(!!obj ? "edit" : "ok"),
                                 icon: "",
-                                click: () => {
+                                click: async () => {
+                                    const value = themeswitchappid.value === "RetroAchievements" ? rathemeswitchvalue : themeswitchappid.value
+                                    
                                     const themeswitchobj = {
-                                        themes: Object.fromEntries(types.map(t => [t,parseInt((document.querySelector(`#themeswitchnewselectwrapper select#${t}`)! as HTMLSelectElement).value)])),
-                                        src: parseInt(srcselect.value)
+                                        themes: Object.fromEntries(types.map(type => [type,parseInt((document.querySelector(`#themeswitchnewselectwrapper select#${type}`)! as HTMLSelectElement).value)])),
+                                        src: parseInt(srcselect.value),
+                                        ra: !obj ? (themeswitchnewtablewrapper.hasAttribute("themeswitchra") || undefined) : (obj.lsentry as ThemeSwitch).ra,
+                                        radefault: !obj ? (radefaultinput.checked || undefined) : (obj.lsentry as ThemeSwitch).radefault
                                     }
 
                                     const entries = JSON.parse(localStorage.getItem(type)!)
 
                                     if (obj) {
-                                        entries[themeswitchappid.value] = themeswitchobj
+                                        entries[value] = themeswitchobj
                                     } else {
-                                        const appids = [...new Set(themeswitchappid.value.split(/[,;]+/).map(id => id.trim()).filter(id => id.length > 0 && Number.isInteger(parseFloat(id))))]
+                                        const appids = [...new Set(value.split(/[,;]+/).map(id => id.trim()).filter(id => id.length > 0 && Number.isInteger(parseFloat(id))))]
 
                                         for (const appid of appids) {
                                             entries[appid] = themeswitchobj
@@ -352,13 +306,13 @@ export const dialog = {
                             }]
                         })
 
-                        document.querySelector("#themeswitchnewheaders > th:nth-child(2)")!.textContent = await language.get("src",[type,"content"])
+                        document.querySelector("#themeswitchnewheaders > th:nth-child(3)")!.textContent = await language.get("src",[type,"content"])
 
                         const okbtn = document.querySelector("button#okbtn")! as HTMLButtonElement
                         okbtn.tabIndex = -1
 
                         const themeswitchappid = document.getElementById("themeswitchappid")! as HTMLInputElement
-                        const themeswitchselects = document.querySelector("#themeswitchnewselectwrapper")!
+                        const themeswitchselects = document.getElementById("themeswitchnewselectwrapper")!
                         const srcselect = document.getElementById("themeswitchsrc")! as HTMLSelectElement
 
                         themeswitchappid.toggleAttribute("readonly",!!obj)
@@ -424,43 +378,51 @@ export const dialog = {
 
                             srcselect.value = `${src}`
                         }
-                    }
-                }
-            }
 
-            const linkedgameselems = [
-                "linked",
-                "autorelease"
-            ].map(id => `${id}games`)
+                        const themeswitchnewtablewrapper = document.getElementById("themeswitchnewtablewrapper") as HTMLElement
 
-            for (const id of linkedgameselems) {
-                document.getElementById(id)!.onclick = async () => {
-                    const [title,opt,idsub,managesub] = await Promise.all([
-                        language.get(id,["settings","games","content"]),
-                        language.get(id.slice(0,-1),["linkgame","content"]),
-                        language.get(`${id}sub`,["linkgame","content"]),
-                        language.get("managesub",["linkgame","content"]),
-                    ])
+                        const radefault = usertheme.themeswitchentries().find(item => !!item[1].radefault)
+                        const radefaultinput = document.getElementById("radefault") as HTMLInputElement
+                        const radefaultlbl = radefaultinput.previousElementSibling as HTMLSpanElement
 
-                    dialog.open({
-                        title: await language.get(id,["settings","games","content"]),
-                        type: "default",
-                        icon: sanhelper.setfilepath("icon","link.svg"),
-                        sub: [
-                            ...((idsub as string[]).map(str => str.replace(/\$linkgame/,title as string)) as string[]),
-                            ...((managesub as string[]).map(str => str.replace(/\$linkgame/,opt as string)) as string[])
-                        ],
-                        addHTML: path.join(__dirname,"linkgame.html"),
-                        buttons: [{
-                            id: "linknew",
-                            label: await language.get("new"),
-                            icon: sanhelper.setfilepath("icon","newlink.svg"),
-                            click: setnewdialog("linkgame")
-                        }]
-                    })
+                        radefaultlbl.textContent = await language.get("radefault",["themeswitch","content"])
+
+                        ;(obj || (!obj && radefault)) && radefaultinput.parentElement!.remove() // Remove the checkbox if in edit mode or if `radefault` already exists
+
+                        const racheckbox = document.querySelector(`#themeswitchnewtablewrapper td > input[type="checkbox"]#themeswitchra`) as HTMLInputElement
+                        racheckbox.toggleAttribute("disabled",!!obj)
+
+                        obj && (racheckbox.checked = themeswitchappid.value === rathemeswitchvalue || !!usertheme.themeswitchentries().find(item => item[0] === themeswitchappid.value && item[1]?.ra))
+
+                        racheckbox.onchange = event => {
+                            const target = event.target as HTMLInputElement
+                            themeswitchnewtablewrapper.toggleAttribute("themeswitchra",target.checked)
+                        }
+
+                        if (!obj) {
+                            const updateinput = () => {
+                                themeswitchappid.toggleAttribute("readonly",radefaultinput.checked)
+                                themeswitchappid.value = radefaultinput.checked ? "RetroAchievements" : ""
+                                
+                                for (const prop of (["checked","disabled"] as const)) {
+                                    racheckbox[prop] = radefaultinput.checked
+                                }
+
+                                themeswitchnewtablewrapper.toggleAttribute("themeswitchra",radefaultinput.checked)
+                            }
+
+                            radefaultlbl.onclick = () => {
+                                radefaultinput.checked = !radefaultinput.checked
+                                updateinput()
+                            }
     
-                    sanhelper.sethelpdialog(document.getElementById("appidhelp")!,"findappid",["linkgame","content"])
-                    updatetables("linkgame")
+                            radefaultinput.onchange = updateinput
+
+                            sanhelper.loadadditionaltooltips(document.querySelector(`dialog:has(input[type="checkbox"]#radefault) .wrapper#contentcontainer`)!)
+                        } else {
+                            themeswitchappid.value === rathemeswitchvalue && (themeswitchappid.value = "RetroAchievements")
+                        }
+                    }
                 }
             }
             
@@ -482,7 +444,7 @@ export const dialog = {
                     }]
                 })
 
-                sanhelper.sethelpdialog(document.getElementById("appidhelp")!,"findappid",["linkgame","content"])
+                sanhelper.sethelpdialog(document.getElementById("appidhelp")!,"findappid",["themeswitch","content"])
                 updatetables("exclusionlist")
             }
 
@@ -501,13 +463,26 @@ export const dialog = {
                     }]
                 })
 
-                sanhelper.sethelpdialog(document.getElementById("appidhelp")!,"findappid",["linkgame","content"])
+                sanhelper.sethelpdialog(document.getElementById("appidhelp")!,"findappid",["themeswitch","content"])
                 sanhelper.sethelpdialog(document.getElementById("ragameidhelp")!,"rafindgameid",["themeswitch","content"])
                 updatetables("themeswitch")
             }
 
+            for (const id of (["stat","gametimer"] as const)) {
+                ;(document.querySelector(`.opt:has(input#${id}win) > button.iconbtn`) as HTMLButtonElement).onclick = event => {
+                    const btn = event.target as HTMLButtonElement
+                    const value = !(config.store[`${id}winaot`])
+
+                    config.set(`${id}winaot`,value)
+                    btn.toggleAttribute("aot",value)
+                    
+                    ipcRenderer.send(`${id}winaot`,value)
+                }
+            }
+            
             document.getElementById("showcustomfiles")!.onclick = sanhelper.showcustomfiles
             document.getElementById("appdatadir")!.onclick = sanhelper.appdatadir
+            document.getElementById("cleariconcache")!.onclick = sanhelper.cleariconcache
             
             document.getElementById("backup")!.onclick = async () => {
                 dialog.open({
@@ -591,7 +566,7 @@ export const dialog = {
                 
                 const backuppathbtn = opt.querySelector("button.optbtn#backuppath") as HTMLButtonElement
                 backuppathbtn.textContent = (config.get("backuppath") || path.join(path.dirname(sanhelper.appdata),"Temp")).replace(/\\/g,"/")
-                sanhelper.setbtn(config,backuppathbtn,null)
+                sanhelper.setbtn(config,backuppathbtn)
             }
             
             document.getElementById("restore")!.onclick = async () => {
@@ -675,7 +650,7 @@ export const dialog = {
                 opt.querySelector("span.lbl")!.textContent = await language.get("backuppath",["settings","advanced","content"])
 
                 const restorepathbtn = opt.querySelector("button.optbtn#restorepath") as HTMLButtonElement
-                sanhelper.setbtn(config,restorepathbtn,null)
+                sanhelper.setbtn(config,restorepathbtn)
 
                 const okbtn = document.querySelector("dialog .btnwrapper > button#okbtn") as HTMLButtonElement
                 okbtn.tabIndex = -1
@@ -729,17 +704,40 @@ export const dialog = {
                     }
                 }]
             })
+
+            const ratestbtn = document.getElementById("ratestconnection") as HTMLButtonElement
             
-            sanhelper.sethelpdialog(document.querySelector("span#raloghelp")!,"raenablelog")
+            ratestbtn.onclick = async () => {
+                if (ratestbtn.disabled) return
+                ratestbtn.disabled = true // Prevents triggering multiple dialogs from repeated clicks
+
+                let raconnection: RAConnection
+
+                try {
+                    const { rauser, rakey } = sanconfig.get().store
+                    raconnection = await checkraconnection(rauser,rakey)
+                    
+                    if (!raconnection.ok) {
+                        const { log } = await import("./log")
+                        log.write("WARN",`[RA] Connection test failed: "${raconnection.reason}" | ${raconnection.msg}`)                  
+                    }
+                } catch (err) {
+                    raconnection = { ok: false, reason: "unknown", msg: (err as Error).message } as RAConnection
+                } finally {
+                    ratestbtn.disabled = false
+                }
+
+                await dialog.showraconnectiondialog(raconnection)
+            }
+            
+            sanhelper.sethelpdialog(document.querySelector("button#raloghelp")!,"raenablelog")
 
             ;[
                 "resetwindow",
-                "releasegame",
-                "suspendresume",
                 "restartapp"
             ].forEach(id => document.getElementById(id)!.onclick = () => ipcRenderer.send(id.replace(/window$/,"win")))
 
-            document.getElementById("log")!.onclick = () => sanhelper.createlogwin(config.get("logtype"))
+            document.getElementById("log")!.onclick = () => sanhelper.createlogwin()
 
             document.getElementById("reset")!.onclick = async () => dialog.open({
                 title: await language.get("reset",["settings","misc","content"]),
@@ -766,7 +764,7 @@ export const dialog = {
             }
 
             sanhelper.getshortcut(config,document.body)
-            document.querySelector(`#settingsversion > span:last-child`)!.textContent = sanhelper.semver
+            document.querySelector(`#settingsversion > span:last-child`)!.textContent = sanhelper.semver!
         }
 
         buttons?.forEach((obj: Button) => {
@@ -847,5 +845,18 @@ export const dialog = {
         !noanim && settransitionlistener()
     
         !noanim ? dialog.addEventListener("animationend",({ animationName }: AnimationEvent) => animationName === "dialogout" && resetdialog(),{ once: true }) : resetdialog()
+    },
+    showraconnectiondialog: async (raconnection: RAConnection) => {
+        const status = raconnection.ok ? "success" : "failure"
+        const reason = raconnection.ok ? null : ["raconnection","failure","reason",raconnection.reason]
+        const rauser = sanconfig.get().get("rauser") as string
+
+        dialog.open({
+            title: await language.get("title",["raconnection",status]),
+            type: "default",
+            icon: sanhelper.setfilepath("icon","wifi.svg"),
+            sub: await language.get("sub",["raconnection",status]),
+            ...(reason ? { addHTML: `<div class="wrapper" id="raconnection" ${status}><span>${await language.get("title",reason)}</span><span>${(await language.get("sub",reason) as string).replace(/\$rauser/,rauser)}</span></div>` } : undefined)
+        })
     }
 }

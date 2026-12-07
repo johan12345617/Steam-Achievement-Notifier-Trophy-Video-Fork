@@ -6,15 +6,19 @@ import { usertheme } from "./usertheme"
 import { keycodes } from "./keycodes"
 import { language } from "./language"
 import tippy, { followCursor, Instance, Props } from "tippy.js"
-import { getSteamPath, getAppInfo, pressKeysWin32, pressKeysLinux, depsInstalled, getHqIcon, log as sanhelperrslog, hdrScreenshot, getAllDisplays, getWindowBounds, findElectronDisplay } from "sanhelper.rs"
+import * as sanhelper_rs from "sanhelper.rs"
 import { selectorelems } from "./elemselector"
 import { createcolorpicker } from "./colorpicker"
 import { raelems, rasupported } from "./ra"
+import semver from "semver"
 
-const { initLogger, testPanic } = sanhelperrslog
+const { initLogger, testPanic } = sanhelper_rs.log
 
 export const __root: string = path.resolve(__dirname,"..","..")
+
 const tippies: Instance<Props>[][] = []
+const plugintippies: Instance<Props>[][] = []
+
 const defaulttippy = {
     placement: "bottom",
     followCursor: true,
@@ -46,7 +50,6 @@ const noreload = (elem: HTMLElement) => {
 
 const deps = new Map<string,(string | null)[][]>([
     ["keypressrs",[
-        ["steamss",null],
         ["customtrigger","notifications"]
     ]],
     ["hdr",[
@@ -59,38 +62,46 @@ const deps = new Map<string,(string | null)[][]>([
 
 const trophyimgpath = (trophy: NotifyType | TrophyType | "",customiser?: boolean) => path.join(__root,"img",`san${customiser ? "customiser" : "text"}logo${trophy}_colors.svg`).replace(/\\/g,"/")
 
-export const sanhelper: SANHelper = {
+export const sanhelper = {
     get devmode(): boolean { return process.env.npm_lifecycle_event === "dev" },
     // In devmode, run `npm run dev -- --beta` to enable Beta environment
     get beta(): boolean { return !sanhelper.devmode ? !!JSON.parse(fs.readFileSync(path.join(__root,"package.json")).toString())?.beta : (process.type === "renderer" ? ipcRenderer.sendSync("beta") : app.commandLine.hasSwitch("beta")) },
     // `process.env.npm_package_version` is not available in the Renderer on build
-    get version(): number { return parseFloat(sanhelper.devmode ? process.env.npm_package_version! : (process.type === "renderer" ? ipcRenderer.sendSync("version") : app.getVersion())) },
     get semver(): string | undefined { return sanhelper.devmode ? process.env.npm_package_version! : (process.type === "renderer" ? ipcRenderer.sendSync("version") : app.getVersion()) },
+    get version(): string { return `${semver.major(sanhelper.semver ?? "0.0.0")}.${semver.minor(sanhelper.semver ?? "0.0.0")}` },
     get appdata(): string { return path.join(process.platform === "linux" ? path.join(process.env.HOME!,".local","share") : process.env.localappdata!,`Steam Achievement Notifier (V${sanhelper.version})${sanhelper.devmode ? " [DEVMODE]" : ""}`) },
     get temp(): string { return sanhelper.devmode ? path.join(__root,"temp") : (process.platform === "linux" ? path.join(sanhelper.appdata,"resources","temp") : path.join(__root,"..","temp")) },
     get icon(): string {
         const iconfile = `sanlogo.${process.platform === "win32" ? "ico" : "png"}`
         const localicon = path.join(sanhelper.appdata,iconfile)
 
-        const copyicon = async () => {
-            const { log } = await import("./log")
-            if (!fs.existsSync(localicon)) {
-                try {
-                    fs.copyFileSync(path.join(sanhelper.devmode ? __root : process.resourcesPath,"img",iconfile).replace(/\\/g,"/"),localicon)
-                    return log.write("INFO",`"${iconfile}" copied to "${localicon}" successfully`)
-                } catch (err) {
-                    return log.write("ERROR",`Error copying "${iconfile}" to "${localicon}": ${err as Error}`)
-                }
-            } else {
-                return log.write("WARN",`"${iconfile}" already exists in "${localicon}"`)
+        if (!fs.existsSync(localicon)) {
+            const log = { write: async (level: "INFO" | "ERROR",msg: string) => (await import("./log")).log.write(level,msg) }
+
+            try {
+                fs.mkdirSync(sanhelper.appdata,{ recursive: true })
+                fs.copyFileSync(path.join(sanhelper.devmode ? __root : process.resourcesPath,"img",iconfile).replace(/\\/g,"/"),localicon)
+                log.write("INFO",`"${iconfile}" copied to "${localicon}" successfully`)
+            } catch (err) {
+                log.write("ERROR",`Error copying "${iconfile}" to "${localicon}": ${err as Error}`)
             }
         }
 
-        (async () => await copyicon())()
         return localicon
     },
-    get steampath(): string { return getSteamPath() },
-    get gameinfo(): AppInfo { return getAppInfo()[0] },
+    get steampath(): string { return sanhelper_rs.getSteamPath() },
+    get activesteamuser(): number | null { return sanhelper_rs.getSteamActiveUser() },
+    get gameinfo(): AppInfo { return sanhelper_rs.getAppInfo()[0] },
+    getgamenamefromappid: async (appid: number) => {
+        if (appid < 100) return undefined
+        const url = `https://store.steampowered.com/api/appdetails?appids=${appid}`
+
+        const res = await fetch(url)
+        if (!res.ok) throw new Error(`Error fetching app info for Steam AppID ${appid}: [${res.status}] ${res.statusText}`)
+        
+        const json = await res.json()
+        return json[appid]?.data?.name
+    },
     get audioextensions(): string[] { return [
             ".wav",
             ".mp3",
@@ -105,52 +116,47 @@ export const sanhelper: SANHelper = {
     },
     getosinfo: async () => {
         if (process.platform !== "win32" && process.platform !== "linux") return `Unsupported platform ("${process.platform}")`
-
+        
         const os = await import("os")
-
+        
         if (process.platform === "win32") {
             const buildno = parseInt(os.release().split(".")[2])
-
+    
             if (buildno >= 22000) return `Windows 11 (${buildno})`
             if (buildno >= 10240) return `Windows 10 (${buildno})`
-
+            
             return `Windows [Unsupported] (${buildno})`
         }
-
+        
         try {
             const match = fs.readFileSync("/etc/os-release","utf8").match(/^PRETTY_NAME="(.+)"$/m)
             if (match) return match[1]
         } catch {}
-
+        
         return `Linux kernel (${os.release()})`
     },
-    gethqicon: (appid: number = 0) => getHqIcon(appid),
-    getwindowbounds: (windowtitle: string) => getWindowBounds(windowtitle),
-    initlogger: (appdata: string) => initLogger(appdata),
-    getalldisplayinfo: () => getAllDisplays(),
-    hdrscreenshot: (monitorid: number,sspath: string,area?: [number,number,number,number]) => hdrScreenshot(monitorid,sspath,area),
+    gethqicon: (appid: number = 0) => sanhelper_rs.getHqIcon(appid),
+    getwindowbounds: (windowtitle: string) => sanhelper_rs.getWindowBounds(windowtitle),
+    get getfocusedwin(): sanhelper_rs.FocusedWin | null { return sanhelper_rs.getFocusedWin() },
+    initlogger: (appdata: string,filename: string,append: boolean = false) => initLogger(appdata,filename,append),
+    getalldisplayinfo: () => sanhelper_rs.getAllDisplays(),
+    hdrscreenshot: (monitorid: number,sspath: string,area?: [number,number,number,number]) => sanhelper_rs.hdrScreenshot(monitorid,sspath,area),
     testpanic: () => testPanic(),
-    isprocessrunning: (pid: number) => {
-        try {
-            process.kill(pid,0)
-            return true
-        } catch (err) {
-            return false
-        }
-    },
     errorhandler: (log: any) => {
         const handleerr = (err: string) => {
             document.body.setAttribute("error","")
             log.write("ERROR",err)
         }
-
+        
         ipcRenderer.on("error",(event,err) => handleerr((err as Error).stack || err as string))
         window.onerror = (event,src,lineno,colno,err) => handleerr(err ? `${err.stack}` : event.toString())
         window.onunhandledrejection = err => handleerr(err.toString())
         process.on("uncaughtException",(err: Error) => handleerr(`${err.stack}`))
         process.on("unhandledRejection",(err: Error) => handleerr(`${err.stack}`))
     },
-    settypevalue: <T>(type: NotifyType,values: { main: T,semi: T,rare: T,plat: T }) => values[type],
+    settypevalue: <T>(type: NotifyType,values: { main: T,semi: T,rare: T,plat: T,set?: T }) => values[type] ?? values.plat,
+    basetype: (type: NotifyType): "main" | "semi" | "rare" | "plat" => type === "set" ? "plat" : type,
+    plattype: (type: NotifyType) => type === "plat" || type === "set",
     // On build, the Notifications API cannot access the `img` files within the asar
     setfilepath: (dir: "img" | "icon" | "sound",filename: string) => path.join((dir === "img" && !sanhelper.devmode) ? (process.platform === "linux" ? path.join(sanhelper.appdata,"resources") : process.resourcesPath) : __root,dir,filename).replace(/\\/g,"/"),
     showtrack: (gamename: string) => ipcRenderer.send("showtrack",gamename),
@@ -161,28 +167,28 @@ export const sanhelper: SANHelper = {
     getdisplays: (): Promise<Display[]> => {
         return new Promise<Display[]>(resolve => {
             const monitors: Display[] = []
-
+    
             ipcRenderer.once("displays",(event,displays: {
                 primary: Display,
                 all: Display[]
             }) => {
                 const primary = displays.all.find(d => displays.primary.id === d.id)
-
+    
                 for (const i in displays.all) {
                     Object.assign(displays.all[i],{
                         primary: primary && primary.id === displays.all[i].id
                     })
-
+    
                     monitors.push(displays.all[i])
                 }
-
+    
                 resolve(monitors)
             })
 
             ipcRenderer.send("displays")
         })
     },
-    findelectrondisplay: (id: number) => findElectronDisplay(id),
+    findelectrondisplay: (id: number) => sanhelper_rs.findElectronDisplay(id),
     setdevtools: async (win: Electron.BrowserWindow) => {
         const { BrowserWindow, screen } = await import("electron")
         const { width, height } = screen.getPrimaryDisplay().bounds
@@ -201,26 +207,28 @@ export const sanhelper: SANHelper = {
 
         return
     },
-    get type(): NotifyType { return (["main","semi","rare","plat"] as const).find(attr => document.body.hasAttribute(attr))! as NotifyType },
-    logcontents: (logtype: "san" | "rust" | "sanhelperrs" | "bak",filename?: string) => fs.readFileSync(path.join(sanhelper.appdata,"logs",filename || `${logtype}.log`),"utf-8").replace(/(\r\n|\n|\r)/g,"<br>"),
+    get type(): NotifyType { return (["set","main","semi","rare","plat"] as const).find(attr => document.body.hasAttribute(attr))! },
+    logcontents: (logtype: LogFiles | "bak",filename?: string) => fs.readFileSync(path.join(sanhelper.appdata,"logs",filename || `${logtype}.log`),"utf-8").replace(/(\r\n|\n|\r)/g,"<br>"),
     createlogwin: () => ipcRenderer.send("logwin",sanhelper.logcontents("san"),"san"),
-    updatelogwin: (logtype: "san" | "rust" | "sanhelperrs" | "bak",filename?: string) => ipcRenderer && ipcRenderer.send("updatelogwin",sanhelper.logcontents(logtype,filename),logtype,filename),
+    updatelogwin: (logtype: LogFiles | "bak",filename?: string) => ipcRenderer && ipcRenderer.send("updatelogwin",sanhelper.logcontents(logtype,filename),logtype,filename),
     showcustomfiles: () => shell.openPath(path.join(sanhelper.appdata,"customfiles")),
     appdatadir: () => shell.openPath(sanhelper.appdata),
+    cleariconcache: () => ipcRenderer.send("cleariconcache"),
     switchtab: ({ target }: Event) => {
-        target instanceof HTMLElement && (["main","semi","rare","plat"] as const).forEach(attr => document.body.toggleAttribute(attr,target.hasAttribute(attr)))
+        target instanceof HTMLElement && (["main","semi","rare","plat","set"] as const).forEach(attr => document.body.toggleAttribute(attr,target.hasAttribute(attr)))
         usertheme.update()
         sanhelper.reloadelemselector()
     },
     switchcustomisertab: ({ target }: Event,trophymode: boolean) => {
         const attrs = ["main",...(trophymode ? ["semi"] : []),"rare", "plat"] as NotifyType[]
         const i = attrs.indexOf(attrs.find(attr => document.body.hasAttribute(attr))!)
-
+        
         if (i === -1) return
-
+        
         switch ((target as HTMLElement)!.id) {
             case "customiserbackbtn":
                 if (i > 0) {
+                    document.body.removeAttribute("set")
                     document.body.setAttribute(attrs[i - 1],"")
                     document.body.removeAttribute(attrs[i])
                     window.dispatchEvent(new CustomEvent("tabchanged", { detail: { type: attrs[i - 1] } }))
@@ -228,6 +236,7 @@ export const sanhelper: SANHelper = {
                 break
             case "customisernextbtn":
                 if (i < attrs.length - 1) {
+                    document.body.removeAttribute("set")
                     document.body.setAttribute(attrs[i + 1],"")
                     document.body.removeAttribute(attrs[i])
                     window.dispatchEvent(new CustomEvent("tabchanged", { detail: { type: attrs[i + 1] } }))
@@ -247,15 +256,14 @@ export const sanhelper: SANHelper = {
     },
     setshortcut: (config: Store<Config>,event: Event,id?: string,partialcombo: boolean = false) => {
         const target = event.target as HTMLElement
-        const type = sanhelper.type
+        const { type } = sanhelper
         const keys: string[] = []
         const shortcutbtn = document.getElementById(id ? id : "shortcutbtn")! as HTMLButtonElement
         let count: number = 0
         let pressed: string[] = []
 
-        // "false" unregisters all shortcuts then returns
-        ipcRenderer.send("shortcut",false)
-
+        ipcRenderer.send("shortcut",false) // "false" unregisters all shortcuts then returns
+        
         const keydown = (event: KeyboardEvent) => {
             const key = event.code.toUpperCase()
 
@@ -309,6 +317,7 @@ export const sanhelper: SANHelper = {
         const timer = setTimeout(stop,5000)
     },
     updategamelbl: async (gamename: string | null) => document.querySelector(".rect#game > span")!.textContent = gamename || await language.get("game",["app","content"]),
+    steamlang: () => ipcRenderer.send("steamlang"),
     get linuxshortcut(): string {
         return [
             "[Desktop Entry]",
@@ -321,7 +330,6 @@ export const sanhelper: SANHelper = {
             "Categories=Utility;"
         ].join("\n")
     },
-    steamlang: () => ipcRenderer.send("steamlang"),
     createshortcut: (value: boolean,shortcutpath: string) => {
         if ((!value && !fs.existsSync(shortcutpath)) || (value && fs.existsSync(shortcutpath))) return
 
@@ -333,34 +341,74 @@ export const sanhelper: SANHelper = {
                 return fs.writeFileSync(shortcutpath,sanhelper.linuxshortcut)
             }
 
-            return shell.writeShortcutLink(shortcutpath,{
+            return shell.writeShortcutLink(shortcutpath,"create",{
                 target: process.execPath,
                 icon: sanhelper.icon,
+                iconIndex: 0,
                 cwd: path.join(process.execPath,"..")
             })
         }
 
         return fs.rmSync(shortcutpath)
     },
-    desktop: (value: boolean) => {
-        const shortcutpath = (platform: string) => {
-            if (platform !== "win32" && platform !== "linux") return ""
+    repairshortcut: (): { repaired: boolean, err?: string } => {
+        if (sanhelper.devmode || (process.platform === "linux" && !process.env.APPIMAGE)) return { repaired: false, err: "Unable to repair desktop shortcut in devmode" }
 
-            try {
-                const xdgdesktopdir = fs.readFileSync(path.join(process.env.HOME!,".config","user-dirs.dirs")).toString().split("\n").find(item => item.includes("XDG_DESKTOP_DIR"))?.match(/"([^"]+)"/)?.[1]?.replace(/^\$(?:\{)?HOME(?:\})?/,process.env.HOME!)
-                if (!xdgdesktopdir || (xdgdesktopdir && !fs.existsSync(xdgdesktopdir))) throw new Error(`"${xdgdesktopdir}" not found - reverting to default Desktop path...`)
+        const shortcutdir = sanhelper.desktopshortcutpath(process.platform)
+        if (!shortcutdir) return { repaired: false }
 
-                return xdgdesktopdir
-            } catch (err) {
-                return path.join(process.env[platform === "linux" ? "HOME" : "USERPROFILE"]!,"Desktop")
+        const shortcutpath = path.join(shortcutdir,`Steam Achievement Notifier (V${sanhelper.version}).${process.platform === "linux" ? "desktop" : "lnk"}`)
+        if (!fs.existsSync(shortcutpath)) return { repaired: false }
+
+        try {
+            if (process.platform === "linux") {
+                if (fs.readFileSync(shortcutpath).toString() === sanhelper.linuxshortcut) return { repaired: false }
+                
+                fs.writeFileSync(shortcutpath,sanhelper.linuxshortcut)
+                return { repaired: true }
             }
-        }
 
-        const shortcutdir = shortcutpath(process.platform)
+            const shortcut = shell.readShortcutLink(shortcutpath)
+            const { icon } = sanhelper
+            const cwd = path.join(process.execPath,"..")
+
+            if (shortcut.icon === icon && shortcut.iconIndex === 0 && shortcut.target === process.execPath && shortcut.cwd === cwd) return { repaired: false }
+
+            return { repaired: shell.writeShortcutLink(shortcutpath,"update",{
+                target: process.execPath,
+                cwd,
+                icon,
+                iconIndex: 0
+            }) }
+        } catch (err) {
+            return { repaired: false, err: (err as Error).message }
+        }
+    },
+    desktopshortcutpath: (platform: string) => {
+        if (platform !== "win32" && platform !== "linux") return ""
+
+        try {
+            const xdgdesktopdir = fs.readFileSync(path.join(process.env.HOME!,".config","user-dirs.dirs")).toString().split("\n").find(item => item.includes("XDG_DESKTOP_DIR"))?.match(/"([^"]+)"/)?.[1]?.replace(/^\$(?:\{)?HOME(?:\})?/,process.env.HOME!)
+            if (!xdgdesktopdir || (xdgdesktopdir && !fs.existsSync(xdgdesktopdir))) throw new Error(`"${xdgdesktopdir}" not found - reverting to default Desktop path...`)
+            
+            return xdgdesktopdir
+        } catch (err) {
+            return path.join(process.env[platform === "linux" ? "HOME" : "USERPROFILE"]!,"Desktop")
+        }
+    },
+    desktop: (value: boolean) => {
+        const shortcutdir = sanhelper.desktopshortcutpath(process.platform)
         shortcutdir && sanhelper.createshortcut(value,path.join(shortcutdir,`Steam Achievement Notifier (V${sanhelper.version}).${process.platform === "linux" ? "desktop" : "lnk"}`))
     },
     startwin: (value: boolean) => ipcRenderer.send("startwin",value),
     nohwa: (value: boolean) => ipcRenderer.send("restart",`"nohwa" Settings option toggled to ${value}.`),
+    setplat: (value: boolean) => {
+        document.body.toggleAttribute("setplat",value)
+        if (value || !document.body.hasAttribute("set")) return
+
+        document.body.removeAttribute("set")
+        window.dispatchEvent(new CustomEvent("tabchanged",{ detail: { type: "plat" } }))
+    },
     soundonly: (value: boolean) => {
         document.body.toggleAttribute("soundonly",value)
         window.dispatchEvent(new Event("soundonly"))
@@ -370,31 +418,32 @@ export const sanhelper: SANHelper = {
     audiosrc: (value: "notify" | "app" | "off") => document.body.toggleAttribute("muted",value === "off"),
     shortcuts: () => ipcRenderer.send("shortcut",true),
     statwin: (value: boolean) => ipcRenderer.send("statwin",value),
-    statwinaot: (value: boolean) => ipcRenderer.send("statwinaot",value),
+    statwinunlockonly: (value: boolean) => ipcRenderer.send("statwinunlockonly",value),
     gametimerwin: (value: boolean) => ipcRenderer.send("gametimerwin",value),
     gametimerwinaot: (value: boolean) => ipcRenderer.send("gametimerwinaot",value),
+    // plugins: (value: boolean) => ipcRenderer.send("plugins",value),
+    uimode: (value: "basic" | "advanced") => ipcRenderer.send("uimode",value),
     noanim: (value: boolean) => document.body.toggleAttribute("noanim",value),
     tooltips: (value: boolean) => sanhelper.settooltips(value),
     noshortcuts: (value: boolean) => ipcRenderer.send("shortcut",!value),
-    usesanwatcher: () => ipcRenderer.send("usesanwatcher"),
-    debug: (value: boolean) => ipcRenderer.send("debugwin",value),
-    workerdebug: () => ipcRenderer.send("releasegame",true),
+    workerdebug: () => ipcRenderer.send("validateworker"),
+    logresourceusage: (value: boolean) => ipcRenderer.send("resourceusage",value),
     usecustomfiles: () => ipcRenderer.send("closeextwin"),
     ramode: (value: boolean) => ipcRenderer.send("ra",value),
     raui: (value: boolean) => ipcRenderer.send("raui",value),
     trophymode: (value: boolean,config: Store<Config>,customiser?: boolean) => {
-        // Patches `localStorage.themeswitch.<appid>.themes` to add missing keys (e.g. "semi") if missing when Trophy Mode is toggled
-        ;(async () => await sanhelper.verifylocalstorage("themeswitch"))()
-
+        ;(async () => await sanhelper.verifylocalstorage("themeswitch"))() // Patches `localStorage.themeswitch.<appid>.themes` to add missing keys (e.g. "semi") if missing when Trophy Mode is toggled
+        
         document.body.toggleAttribute("trophymode",value)
 
         const { customisation, trophymode } = config.store
 
-        const trophymap: Record<"main" | "semi" | "rare" | "plat",NotifyType | TrophyType | ""> = {
+        const trophymap: Record<NotifyType,NotifyType | TrophyType | ""> = {
             main: trophymode ? "bronze" : "",
             semi: trophymode ? "silver" : "",
             rare: trophymode ? "gold" : "rare",
-            plat: "plat"
+            plat: "plat",
+            set: "plat"
         }
 
         const synced = usertheme.issynced(config)
@@ -402,7 +451,7 @@ export const sanhelper: SANHelper = {
         for (const type of Object.keys(customisation) as NotifyType[]) {
             synced && synced === type && config.set(`customisation.${type}.synctheme`,false) // Removes synced Themes when toggling Trophy Mode
             document.querySelectorAll(`.logo#${customiser ? "customiser" : ""}logo > img[${type}]`).forEach(img => (img as HTMLImageElement).src = trophyimgpath(trophymap[type],customiser))
-
+            
             // Reset and remove (via CSS) "Use Rarity" options when Trophy Mode is enabled
             if (value) {
                 for (const id of ["glow","iconborder"] as const) {
@@ -413,47 +462,44 @@ export const sanhelper: SANHelper = {
 
         ipcRenderer.send("shortcut",!config.get("noshortcuts"))
 
-        // Below actions should only happen on app load
-        if (customiser) return
+        if (customiser) return // Below actions should only happen on app load
 
         ;(async () => language.load())()
-        // Switch tab back to "Main" if "Semi" is currently selected when toggling Settings > Notifications > Trophy Mode off
-        !value && document.body.hasAttribute("semi") && (document.querySelector(".wrapper#tabs > .tab[main]")! as HTMLButtonElement).click()
+        !value && document.body.hasAttribute("semi") && (document.querySelector(".wrapper#tabs > .tab[main]")! as HTMLButtonElement).click() // Switch tab back to "Main" if "Semi" is currently selected when toggling Settings > Notifications > Trophy Mode off
     },
     getcheckbox: (config: Store<Config>,elem: HTMLInputElement,keypath?: string) => elem.checked = config.get((keypath ? `${keypath}.` : "") + elem.id) as boolean,
     setcheckbox: (config: Store<Config>,event: Event,keypath?: string) => {
-        // event.preventDefault()
         const elem = (event.target instanceof HTMLSpanElement ? event.target.parentElement!.querySelector(`input[type="checkbox"]`)! : event.target!) as HTMLInputElement
         if (raelems.find(id => elem.id === id)) return
 
         if (process.platform === "linux") {
             for (const [lib,entries] of deps) {
                 for (const [id,section] of entries) {
-                    if (elem.id === id && !config.get(id) && sanhelper.depsinstalled(lib,section || "media")) return
+                    if (elem.id === id && !config.get(id) && sanhelper.depsinstalled(lib as "keypressrs" | "hdr" | "wmctrl",section || "media")) return
                 }
             }
         }
 
         config.set((keypath ? `${keypath}.` : "") + elem.id,!config.get((keypath ? `${keypath}.` : "") + elem.id) as boolean)
-
+        
         // `elem.checked` property does not update when clicking `input` element if `requestAnimationFrame`/`setTimeout` is not used here.
         requestAnimationFrame(() => {
             elem.checked = config.get((keypath ? `${keypath}.` : "") + elem.id) as boolean
-            sanhelper[elem.id] && sanhelper[elem.id](config.get(elem.id) as boolean,elem.id === "trophymode" ? config : undefined)
+            
+            const sanhelperfn = (sanhelper as Record<string,any>)[elem.id] // Call the function matching the id of the element in the `sanhelper` object (ensuring a callable function actually exists beforehand)
+            typeof sanhelperfn === "function" && sanhelperfn(config.get(elem.id) as boolean, elem.id === "trophymode" ? config : undefined)
 
             sanhelper.updatetabs(noreload(elem) !== undefined)
-            config.get("debug") && ipcRenderer.emit("updatemenu",null,"debug")
         })
     },
     setvalue: (config: Store<Config>,elem: (HTMLInputElement | HTMLSelectElement),keypath?: string) => {
         const key = config.get((keypath ? `${keypath}.` : "") + elem.id)
 
         if (elem.id === "monitors" && elem instanceof HTMLSelectElement) {
-            // Resets `<select>` options to prevent duplicates
-            elem.textContent = ""
+            elem.textContent = "" // Resets `<select>` options to prevent duplicates
 
             const monitors = key as Monitor[]
-
+            
             const currentmonitor = monitors.find(monitor => monitor.id === config.get("monitor")) || monitors.find(monitor => monitor.primary)
             if (!currentmonitor) throw new Error(`Current monitor "id" ${config.get("monitor")} not found in "monitors" array`)
 
@@ -491,31 +537,47 @@ export const sanhelper: SANHelper = {
 
             return
         }
-
-        if (elem.id === "platcustomtext") {
-            elem.textContent = sanhelper.type as NotifyType === "plat" ? (config.get("platcustomtext") || "") : null
-
+        
+        if ((["title","desc"] as const).map(value => `testnotifycustomtext${value}` as const).some(value => value === elem.id)) {
+            elem.value = (config.get(elem.id) || "") as string
+            
             elem.onchange = event => {
                 const target = event.target as HTMLInputElement
-
-                config.set("platcustomtext",target.value ?? "")
+                
+                config.set(elem.id,target.value || "")
 
                 sanhelper.updatetabs()
                 sanhelper.reloadelemselector()
+            }
+            
+            return
+        }
+
+        if (elem.id === "statwintype") {
+            elem.value = config.get("statwintype")
+
+            elem.onchange = event => {
+                const target = event.target as HTMLInputElement
+                
+                config.set(elem.id,target.value)
+
+                sanhelper.updatetabs()
+                sanhelper.reloadelemselector()
+
+                ipcRenderer.send("statwintype",target.value)
             }
 
             return
         }
 
         const selectinputtype = (target: EventTarget) => ((target instanceof HTMLSelectElement ? target as HTMLSelectElement : target as HTMLInputElement)).value
-
+        
         const skipelems = [
             ...selectorelems,
             ...raelems
         ]
-
-        // Fixes issue where switching Customiser tabs/setting Screenshots to "off" causes an error on next line
-        if (skipelems.find(id => elem.id === id)) return
+        
+        if (skipelems.find(id => elem.id === id)) return // Fixes issue where switching Customiser tabs/setting Screenshots to "off" causes an error on next line
 
         elem.value = elem.id === "scale" && config.get("notifymax") > 1 ? `${config.get(`customisation.main.${elem.id}`)}` : key.toString()
 
@@ -523,7 +585,7 @@ export const sanhelper: SANHelper = {
 
         elem.onchange = ({ target }: Event) => {
             const scalelock = elem.id === "scale" && config.get("notifymax") > 1 // Locks all notification types to the same scaling if Max Notifications > 1
-
+            
             config.set(`${scalelock ? `customisation.main.` : (keypath ? `${keypath}.` : "")}${elem.id}`,(target instanceof HTMLInputElement && (!scalelock && (target.type === "range" || target.type === "number"))) ? parseFloat(target.value) : ((scalelock || typeof key === "number") ? parseInt(selectinputtype(target!)) : selectinputtype(target!)))
             sanhelper.updatetabs(noreload(elem) !== undefined)
 
@@ -536,12 +598,12 @@ export const sanhelper: SANHelper = {
                 sanhelper.tooltips(config.get("tooltips"))
             }
 
-            elem.id === "preset" && (async () => await sanhelper.resetelemselector(document.querySelector("#customiser")))()
+            elem.id === "preset" && (async () => await sanhelper.resetelemselector(document.querySelector("#customiser")!))()
             elem.id === "audiosrc" && sanhelper.audiosrc(config.get("audiosrc"))
-            config.get("debug") && ipcRenderer.emit("updatemenu",null,"debug")
-            elem.id === "screenshots" && sanhelper.loadadditionaltooltips(document.querySelector(`dialog[menu] #settingscontent`))
+            elem.id === "screenshots" && sanhelper.loadadditionaltooltips(document.querySelector(`dialog[menu] #settingscontent`)!)
             elem.id === "rauser" && ipcRenderer.emit("ra") // If `ra` Settings elements are updated, restart the `startra()` function in `worker.ts` with current settings
-
+            elem.id === "uimode" && sanhelper.uimode(config.get("uimode"))
+            
             // Updates labels and tooltips for percentage-based options while Customiser is open
             // Also ensures Silver Percentage value is always reset to be above the Rare Percentage value on change
             for (const id of (["rarity","semirarity"] as const)) {
@@ -549,12 +611,12 @@ export const sanhelper: SANHelper = {
                     const { rarity, semirarity } = config.store
                     const input = document.querySelector(`input[type="range"]#semirarity`)! as HTMLInputElement
                     const rounded = Math.ceil(rarity) + 1
-
+                    
                     if (rarity > semirarity) {
                         config.set("semirarity",rounded)
                         input.value = `${rounded}`
                     }
-
+                    
                     input.min = `${rounded}`
                 }
 
@@ -569,10 +631,10 @@ export const sanhelper: SANHelper = {
                 ipcRenderer.emit("ra")
             }
 
-            if (process.platform === "linux") {
+            if (process.platform === "linux") {   
                 for (const [lib,entries] of deps) {
                     for (const [id,section] of entries) {
-                        if (id === "ssmode" && elem.id === id && sanhelper.depsinstalled(lib,section || "media")) {
+                        if (id === "ssmode" && elem.id === id && sanhelper.depsinstalled(lib as "keypressrs" | "hdr" | "wmctrl",section || "media")) {
                             config.set("ssmode","screen")
                             elem.value = "screen"
                             return
@@ -590,9 +652,9 @@ export const sanhelper: SANHelper = {
     setbtn: async (config: Store<Config>,elem: HTMLButtonElement,keypath?: string) => {
         elem.removeAttribute("novalue")
 
-        const type = sanhelper.type
+        const { type } = sanhelper
         const key = config.get((keypath ? `${keypath}.` : "") + elem.id.replace(/\d/,""))
-
+        
         elem.onclick = () => {
             const attr = ["img","audio","dir","font","sanbak"].find(attr => elem.hasAttribute(attr))
 
@@ -604,13 +666,13 @@ export const sanhelper: SANHelper = {
                 const newkeypath = (keypath ? `${keypath}.` : "") + (iconkey ? (Array.isArray(config.get((keypath ? `${keypath}.` : "") + iconkey)) ? `${iconkey}.${parseInt(elem.id.replace(/[^\d]/g,"")) - 1}` : iconkey) : elem.id)
 
                 config.set(newkeypath,filepath)
-
+                
                 if (["backup","restore"].map(id => `${id}path`).includes(elem.id)) {
                     elem.textContent = filepath
                     const okbtn = document.querySelector("dialog .btnwrapper > button#okbtn") as HTMLButtonElement | null
                     okbtn && (okbtn.tabIndex = 0)
                 }
-
+                
                 sanhelper.updatetabs(noreload(elem) !== undefined)
             })
 
@@ -622,7 +684,7 @@ export const sanhelper: SANHelper = {
         if (!elem.classList.contains("customicon")) return elem.style.setProperty("--img",`url('${key ? key : sanhelper.setfilepath(elem.id === "hiddenicon" ? "icon" : "img",`${elem.id === "hiddenicon" ? (key || "lock.svg") : "sanimgbg.png"}`)}')`)
 
         const customiconkey = (): string | null => Array.isArray(key) ? key[parseInt(elem.id.replace(/[^\d]/g,"")) - 1] as string : key as string || null
-        if (!customiconkey() || (type !== "plat" && elem.id === "plat") || (elem.id.includes("decoration") && (!Array.isArray(key) && elem.id !== "decoration1"))) return elem.setAttribute("novalue","")
+        if (!customiconkey() || (!sanhelper.plattype(type) && elem.id === "plat") || (elem.id.includes("decoration") && (!Array.isArray(key) && elem.id !== "decoration1"))) return elem.setAttribute("novalue","")
 
         elem.style.setProperty("--img",`url('${customiconkey()}')`)
 
@@ -647,28 +709,305 @@ export const sanhelper: SANHelper = {
 
                 if (((type === "main" || type === "semi") && (i - 1) > 1) || ((type !== "main" && type !== "semi") && (i - 1) < 2)) return elem.setAttribute("novalue","")
             }
-
-            elem.parentElement!.querySelector("span")!.textContent = type === "plat" ? await language.get("decoration",["customiser","icons","content"]) : `${await language.get(Array.isArray(key) ? "rarity" : "decoration",["customiser","icons","content"])}${Array.isArray(key) ? `: ${raritylbl}` : ""}`
+            
+            elem.parentElement!.querySelector("span")!.textContent = sanhelper.plattype(type) ? await language.get("decoration",["customiser","icons","content"]) : `${await language.get(Array.isArray(key) ? "rarity" : "decoration",["customiser","icons","content"])}${Array.isArray(key) ? `: ${raritylbl}` : ""}`
         }
     },
-    updatetabs: (noreload?: boolean) => window.dispatchEvent(new CustomEvent("tabchanged", { detail: { type: (["main","semi","rare","plat"] as NotifyType[]).find(attr => document.body.hasAttribute(attr)), noreload: noreload } })),
+    updatetabs: (noreload?: boolean) => window.dispatchEvent(new CustomEvent("tabchanged",{ detail: { type: sanhelper.type, noreload } })),
+    maxwidth: (wideelems: string[],id: string) => wideelems.includes(id) ? 200 : defaulttippy.maxWidth,
+    settooltips: (value: boolean) => {
+        tippies.forEach(tt => tt.forEach(inst => inst.destroy()))
+        tippies.length = 0
+
+        const range = new Map<string,string>([
+            ["rarity","%"],
+            ["semirarity","%"],
+            ["nowtrackingscale","%"],
+            ["pollrate","ms"],
+            ["maxsteamlangretries",""],
+            ["extwinframerate","FPS"],
+            ["customtriggerdelay","s"],
+            ["lognum",""],
+            ["notifymax",""],
+            ["notifyspace","px"],
+            ["audiocooldown","ms"],
+            ["statwinunlockonlydisplaytime","s"]
+        ])
+
+        const wideelems = [
+            "exportachdata"
+        ]
+
+        range.forEach((value,key) => {
+            const elem = document.getElementById(key)
+
+            if (elem) {
+                const tt = tippy(`#${key}`,{
+                    ...defaulttippy,
+                    content: `${(elem as HTMLInputElement).value}${value}`,
+                    maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                    appendTo: "parent",
+                    hideOnClick: false,
+                    placement: "top",
+                    followCursor: false,
+                    offset: [0,5],
+                    delay: [0,10],
+                    theme: "default value",
+                    onTrigger(inst) {
+                        (elem as HTMLInputElement).oninput = () => inst.setProps({ content: `${(elem as HTMLInputElement).value}${value}` })
+                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                    }
+                })
+    
+                tippies.push(tt)
+            }
+        })
+
+        if (!value) return
+
+        const elems = [
+            "game",
+            "usertheme",
+            "customise",
+            "test",
+            "link"
+        ]
+
+        elems.forEach(async id => {
+            const parent = document.querySelector(`.rect:has(> #${id})`) as any
+            
+            const tt = tippy(`#${id}`,{
+                ...defaulttippy,
+                maxWidth: sanhelper.maxwidth(wideelems,id),
+                content: await language.get(id,["tooltips"]),
+                onTrigger(inst) {
+                    inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+
+                    parent?.querySelector("button") && parent._tippy.hide()
+                }
+            }) as Instance<Props>[]
+
+            tippies.push(tt)
+        })
+
+        const btns = [
+            "kofi",
+            "discord",
+            "github"
+        ]
+
+        btns.forEach(async id => {
+            const tt = tippy(`#${id}`,{
+                ...defaulttippy,
+                maxWidth: sanhelper.maxwidth(wideelems,id),
+                content: await language.get(id,["tooltips"]),
+                placement: "top",
+                followCursor: false,
+                offset: [0,15],
+                delay: [0,10],
+                onTrigger(inst) {
+                    inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                }
+            }) as Instance<Props>[]
+
+            tippies.push(tt)
+        })
+
+        const settings = document.querySelector(`dialog[menu] #settingscontent`) as HTMLElement
+        const settingsbtns = Array.from(document.querySelectorAll(`dialog[menu] #settingscontent button`)).filter(btn => btn.id && !btn.hasAttribute("plugin")).map(btn => btn.id)
+
+        if (settings) {
+            const props = {
+                appendTo: settings,
+                onTrigger(inst: Instance<Props>) {
+                    inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                }
+            }
+            
+            settings.querySelectorAll(`
+                #settingscontent input:not([plugin]),
+                #settingscontent .optbtn,
+                #settingscontent select,
+                #settingscontent .rect:not([plugin]),
+                #settingscontent > .cont:has(button${settingsbtns.map(id => `#${id}`).join(",")}) > .optcont > button
+            `)!.forEach(elem => {
+                if (!elem || elem.closest("#raemuswrapper")) return // Prevents duplicate tooltips for `#raemuswrapper`, which are set in `loadadditionaltooltips()`
+
+                requestAnimationFrame(async () => {
+                    const tt = tippy(settingsbtns.includes(elem.id) ? `#${elem.id}` : `
+                        .opt:not(:has(> .sub, > .opt, > .iconbtn)):has(#${elem.id}),
+                        .opt:has(> .sub, > .opt, > .iconbtn):has(> #${elem.id}) > #${elem.id},
+                        .opt:has(> .sub, > .opt, > .iconbtn):has(> #${elem.id}) > span
+                    `,{
+                        ...defaulttippy,
+                        maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                        content: `${(await language.get(`${elem.id === "exclusionlist" && settings.querySelector(`.optcont:has(button#listmode[mode="inclusion"]`) ? elem.id.replace(/^ex/,"in") : elem.id}`,["tooltips"]) as string | undefined)?.replace(/\$version/g,sanhelper.version)}${(elem.id === "replaynotify" && !document.body.hasAttribute("allowreplay") ? await language.get("replaynotifyempty",["tooltips"]) : "")}`,
+                        ...props
+                    }) as Instance<Props>[]
+            
+                    tippies.push(tt)
+                })
+            })
+
+            // Allows elements with the `.iconbtn` class to have a separate tooltip to the parent `.opt` element
+            settings.querySelectorAll(`.opt:has(> .iconbtn) > .iconbtn`).forEach(async elem => {
+                const tt = tippy(`#settingscontent .opt:has(> .iconbtn#${elem.id}) > .iconbtn#${elem.id}`,{
+                    ...defaulttippy,
+                    content: await language.get(elem.id,["tooltips"]),
+                    ...props
+                })
+                
+                tippies.push(tt)
+            })
+            
+            sanhelper.loadadditionaltooltips(settings)
+        }
+
+        const customiser = document.querySelector("#customiser") as HTMLElement
+
+        const rarityids = [
+            "glowcolor",
+            "iconborderimg"
+        ] as const
+
+        if (customiser) {
+            customiser.querySelectorAll(`
+                #customisercontent input,
+                #customisercontent .optbtn,
+                #customisercontent select,
+                #customisercontent .rect
+            `)!.forEach(async elem => {
+                let content = await language.get(elem.id.includes("decoration") ? elem.id.replace(/\d/,"") : elem.id,["tooltips"])
+
+                for (const id of rarityids) {
+                    if (!elem.id.startsWith(id)) continue
+
+                    for (const rarity of (["bronze","silver","gold"] as const)) {
+                        if (elem.id !== id + rarity) continue
+
+                        const config = (await import("./config")).sanconfig.get()
+                        content = language.configregex(config,content,"%")
+                    }
+                }
+
+                const tt = tippy(`
+                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(#${elem.id}:not(.optbtn)),
+                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(.optbtn#${elem.id}) > #${elem.id},
+                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(.optbtn#${elem.id}) > span,
+                    .opt:has(> .sub, > .opt):has(> #${elem.id}) > #${elem.id},
+                    .opt:has(> .sub, > .opt):has(> #${elem.id}) > span,
+                    .opt#posbtns > #${elem.id}
+                `,{
+                    ...defaulttippy,
+                    maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                    content,
+                    onTrigger(inst) {
+                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                    }
+                }) as Instance<Props>[]
+                
+                tippies.push(tt)
+            })
+
+            customiser.querySelectorAll(
+                `.wrapper#webviewbtns > .menubtn`
+            )!.forEach(async elem => {
+                const tt = tippy(`#${elem.id}`,{
+                    ...defaulttippy,
+                    maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                    content: await language.get(elem.id,["tooltips"]),
+                    onTrigger(inst) {
+                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                    }
+                })
+
+                tippies.push(tt)
+            })
+
+            customiser.querySelectorAll(`
+                .opt:has(.menubtn.delbtn) > .delbtn,
+                .opt:has(.menubtn.visibilitybtn) > .visibilitybtn
+            `)
+            .forEach(async elem =>  {
+                const tt = tippy(`.opt:has(#${elem.parentElement!.querySelector(`.optbtn`)!.id}) > .${elem.classList.contains("visibilitybtn") ? "visibilitybtn" : "delbtn"}`,{
+                    ...defaulttippy,
+                    maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                    content: await language.get(elem.classList.contains("visibilitybtn") ? "visibilitybtn" : "delbtn",["tooltips"]),
+                    onTrigger(inst) {
+                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                    }
+                })
+
+                tippies.push(tt)
+            })
+
+            sanhelper.loadadditionaltooltips(customiser)
+        }
+
+        const selection = document.querySelector("dialog[selection]")
+
+        if (selection) {
+            requestAnimationFrame(() => {
+                selection.querySelectorAll(
+                    `button#userthemesync`
+                )!.forEach(async elem => {
+                    const tt = tippy(`#${elem.id}`,{
+                        ...defaulttippy,
+                        maxWidth: sanhelper.maxwidth(wideelems,elem.id),
+                        content: await language.get(elem.id,["tooltips"]),
+                        appendTo: "parent",
+                        onTrigger(inst) {
+                            inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                        }
+                    })
+
+                    tippies.push(tt)
+                })
+            })
+        }
+
+        const exclusionlistnewdialog = document.querySelector(`dialog:has(#exclusionappid)`)
+        
+        if (exclusionlistnewdialog && exclusionlistnewdialog.querySelector(`input[appid]`)) {
+            requestAnimationFrame(() => {
+                exclusionlistnewdialog.querySelectorAll(
+                    `button#detectedappid`
+                )!.forEach(async elem => {
+                    const tt = tippy(`#${elem.id}`,{
+                        ...defaulttippy,
+                        content: await language.get(elem.id,["tooltips"]),
+                        appendTo: "parent",
+                        onTrigger(inst) {
+                            inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
+                        }
+                    })
+
+                    tippies.push(tt)
+                })
+            })
+        }
+    },
     loadadditionaltooltips: (menuelem: HTMLElement) => requestAnimationFrame(() => {
         if (!menuelem) return
 
         const elems = [
-            `#elemselector select`,
-            `#elemselector input`,
-            `#elemselector button`,
-            `#webhookwrapper input`,
+            "#elemselector select",
+            "#elemselector input",
+            "#elemselector button",
+            "#webhookwrapper input",
             `button[id$="shortcut"]`,
             `.multiselect#raemuswrapper input[type="checkbox"]`,
-            `.multiselect#raemuswrapper input[type="text"]`
+            `.multiselect#raemuswrapper input[type="text"]`,
+            `.opt > input[type="checkbox"]#radefault`
         ].join(",")
 
         menuelem.querySelectorAll(elems)!.forEach(async elem => {
-            // Removes previous tooltips from `tippies` array when present
-            const prevtt = tippies.find(tt => tt[0]?.reference === elem.parentElement)
-            prevtt && tippies.splice(tippies.indexOf(prevtt,1)).forEach(tt => tt[0]?.destroy())
+            const prevtt = tippies.find(tt => tt[0]?.reference === elem.parentElement) // Removes previous tooltips from `tippies` array when present
+
+            if (prevtt) {
+                tippies.splice(tippies.indexOf(prevtt),1)
+                prevtt.forEach(tt => tt.destroy())
+            }
 
             const trophies = [
                 "bronze",
@@ -689,7 +1028,7 @@ export const sanhelper: SANHelper = {
             for (const id of trophies) {
                 if (elem.id.endsWith(id)) {
                     const config = (await import("./config")).sanconfig.get()
-                    content = (sanhelper.type as NotifyType) === "plat" && elem.id.endsWith("percentbadgeimggold") ? await language.get("percentbadgeimgplat",["tooltips"])  : language.configregex(config,content,"%")
+                    content = sanhelper.plattype(sanhelper.type) && elem.id.endsWith("percentbadgeimggold") ? await language.get("percentbadgeimgplat",["tooltips"])  : language.configregex(config,content,"%")
                 }
             }
 
@@ -700,7 +1039,7 @@ export const sanhelper: SANHelper = {
                 ...defaulttippy,
                 appendTo: "parent",
                 content: content,
-                maxWidth: sanhelper.maxwidth(wideelems,elem),
+                maxWidth: sanhelper.maxwidth(wideelems,elem.id),
                 triggerTarget: !elem.id.startsWith("webhookembedcolor") && ![...rasupported].some(id => elem.id === id) && ![...elemselectorbtns,"resetpbimgs"].some(id => elem.id === id) ? elem.parentElement : ([...rasupported,...elemselectorbtns].some(id => elem.id === id) ? [elem,elem.previousElementSibling!] : elem),
                 onTrigger(inst) {
                     currenttippy && currenttippy !== inst && currenttippy.hide()
@@ -743,13 +1082,12 @@ export const sanhelper: SANHelper = {
                         inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
                     }
                 })
-
+    
                 tippies.push(tt)
             }
         })
 
-        // Changing `menuelem` to `#customisercontent` would be easier, but stops displaying tooltips when changed for some reason
-        const menu = document.getElementById(menuelem.id.endsWith("content") ? menuelem.id : `${menuelem.id}content`)
+        const menu = document.getElementById(menuelem.id.endsWith("content") ? menuelem.id : `${menuelem.id}content`) // Changing `menuelem` to `#customisercontent` would be easier, but stops displaying tooltips when changed for some reason
 
         menu?.querySelectorAll(`input[type="color"]`)?.forEach(async clr => {
             const { sanconfig } = await import("./config")
@@ -758,7 +1096,7 @@ export const sanhelper: SANHelper = {
             const color = clr as HTMLInputElement
 
             color.style.setProperty("--configcolor",config.get(`${!color.id.startsWith("webhookembedcolor") ? `customisation.${sanhelper.type}.` : ""}${color.id}`) as string)
-
+    
             const tt = tippy(`#${color.id}`,{
                 allowHTML: true,
                 appendTo: dialog || document.body,
@@ -775,13 +1113,13 @@ export const sanhelper: SANHelper = {
                 },
                 onMount: inst => {
                     menu.addEventListener("scroll",() => inst.hide(),{ once: true })
-
+    
                     const html = `
                         <input type="text" spellcheck="false" maxlength="9">
                         <span id="colorcode"></span>
                         <div id="picker"></div>
                     `
-
+        
                     inst.setContent(html)
                     createcolorpicker(inst,color,menuelem)
                 },
@@ -790,271 +1128,36 @@ export const sanhelper: SANHelper = {
                     currenttippy === inst && (currenttippy = null)
                 }
             })
-
+    
             tippies.push(tt)
         })
     }),
-    maxwidth: (wideelems: string[],elem: HTMLElement) => wideelems.includes(elem.id) ? 200 : defaulttippy.maxWidth,
-    settooltips: (value: boolean) => {
-        tippies.forEach(tt => tt[0]?.destroy())
-        tippies.length = 0
-
-        const range = new Map<string,string>([
-            ["rarity","%"],
-            ["semirarity","%"],
-            ["nowtrackingscale","%"],
-            ["pollrate","ms"],
-            ["initdelay","s"],
-            ["releasedelay","s"],
-            ["maxretries",""],
-            ["maxsteamlangretries",""],
-            ["extwinframerate","FPS"],
-            ["customtriggerdelay","s"],
-            ["lognum",""],
-            ["notifymax",""],
-            ["notifyspace","px"],
-            ["audiocooldown","ms"],
-            ["releasewaittime","s"]
-        ])
-
-        const wideelems = [
-            "exportachdata",
-            "usesanwatcher"
-        ]
-
-        range.forEach((value,key) => {
-            const elem = document.getElementById(key)
-
-            if (elem) {
-                const tt = tippy(`#${key}`,{
-                    ...defaulttippy,
-                    content: `${(elem as HTMLInputElement).value}${value}`,
-                    maxWidth: sanhelper.maxwidth(wideelems,elem),
-                    appendTo: "parent",
-                    hideOnClick: false,
-                    placement: "top",
-                    followCursor: false,
-                    offset: [0,5],
-                    delay: [0,10],
-                    theme: "default value",
-                    onTrigger(inst) {
-                        (elem as HTMLInputElement).oninput = () => inst.setProps({ content: `${(elem as HTMLInputElement).value}${value}` })
-                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                    }
-                })
-
-                tippies.push(tt)
-            }
-        })
+    loadplugintooltips: (settings: HTMLElement,value: boolean) => {
+        plugintippies.forEach(tt => tt.forEach(inst => inst.destroy()))
+        plugintippies.length = 0
 
         if (!value) return
 
-        const elems = [
-            "game",
-            "usertheme",
-            "customise",
-            "test",
-            "link"
-        ]
+        settings.querySelectorAll<HTMLElement>(`:is(input,button)[plugin][tooltip]`).forEach(elem => {
+            const opt = elem.closest<HTMLElement>(".opt") ?? elem
 
-        elems.forEach(async elem => {
-            const parent = document.querySelector(`.rect:has(> #${elem})`) as any
+            const shared = opt !== elem && (!!opt.querySelector(":scope > .opt") || opt.querySelectorAll(`:scope > :is(input,button)[tooltip]`).length > 1)
+            const label = elem.previousElementSibling
+            const target = shared ? [elem,...(label instanceof HTMLSpanElement ? [label] : [])] : opt
 
-            const tt = tippy(`#${elem}`,{
+            const tt = tippy([opt],{
                 ...defaulttippy,
-                maxWidth: sanhelper.maxwidth(wideelems,elem),
-                content: await language.get(elem,["tooltips"]),
-                onTrigger(inst) {
+                appendTo: settings,
+                onTrigger(inst: Instance<Props>) {
                     inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-
-                    parent?.querySelector("button") && parent._tippy.hide()
-                }
+                },
+                allowHTML: false,
+                triggerTarget: target,
+                content: elem.getAttribute("tooltip")!
             }) as Instance<Props>[]
 
-            tippies.push(tt)
+            plugintippies.push(tt)
         })
-
-        const btns = [
-            "kofi",
-            "discord",
-            "github"
-        ]
-
-        btns.forEach(async btn => {
-            const tt = tippy(`#${btn}`,{
-                ...defaulttippy,
-                maxWidth: sanhelper.maxwidth(wideelems,btn),
-                content: await language.get(btn,["tooltips"]),
-                placement: "top",
-                followCursor: false,
-                offset: [0,15],
-                delay: [0,10],
-                onTrigger(inst) {
-                    inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                }
-            }) as Instance<Props>[]
-
-            tippies.push(tt)
-        })
-
-        const settings = document.querySelector(`dialog[menu] #settingscontent`) as HTMLElement
-        const settingsbtns = Array.from(document.querySelectorAll(`dialog[menu] #settingscontent button`)).filter(btn => btn.id).map(btn => btn.id)
-
-        if (settings) {
-            settings.querySelectorAll(`
-                #settingscontent input,
-                #settingscontent .optbtn,
-                #settingscontent select,
-                #settingscontent .rect,
-                #settingscontent > .cont:has(button${settingsbtns.map(id => `#${id}`).join(",")}) > .optcont > button
-            `)!.forEach(elem => {
-                if (!elem) return
-
-                requestAnimationFrame(async () => {
-                    const tt = tippy(settingsbtns.includes(elem.id) ? `#${elem.id}` : `
-                        .opt:not(:has(> .sub, > .opt)):has(#${elem.id}),
-                        .opt:has(> .sub, > .opt):has(> #${elem.id}) > #${elem.id},
-                        .opt:has(> .sub, > .opt):has(> #${elem.id}) > span
-                    `,{
-                        ...defaulttippy,
-                        maxWidth: sanhelper.maxwidth(wideelems,elem),
-                        content: `${await language.get(`${elem.id === "exclusionlist" && settings.querySelector(`.optcont:has(button#listmode[mode="inclusion"]`) ? elem.id.replace(/^ex/,"in") : elem.id}`,["tooltips"])}${(elem.id === "replaynotify" && !document.body.hasAttribute("allowreplay") ? await language.get("replaynotifyempty",["tooltips"]) : "")}`,
-                        appendTo: settings,
-                        onTrigger(inst) {
-                            inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                        }
-                    }) as Instance<Props>[]
-
-                    tippies.push(tt)
-                })
-            })
-
-            sanhelper.loadadditionaltooltips(settings)
-        }
-
-        const customiser = document.querySelector("#customiser") as HTMLElement
-
-        const rarityids = [
-            "glowcolor",
-            "iconborderimg"
-        ] as const
-
-        if (customiser) {
-            customiser.querySelectorAll(`
-                #customisercontent input,
-                #customisercontent .optbtn,
-                #customisercontent select,
-                #customisercontent .rect
-            `)!.forEach(async elem => {
-                let content = await language.get(elem.id.includes("decoration") ? elem.id.replace(/\d/,"") : elem.id,["tooltips"])
-
-                for (const id of rarityids) {
-                    if (!elem.id.startsWith(id)) continue
-
-                    for (const rarity of (["bronze","silver","gold"] as const)) {
-                        if (elem.id !== id + rarity) continue
-
-                        const config = (await import("./config")).sanconfig.get()
-                        content = language.configregex(config,content,"%")
-                    }
-                }
-
-                const tt = tippy(`
-                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(#${elem.id}:not(.optbtn)),
-                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(.optbtn#${elem.id}) > #${elem.id},
-                    .opt:not(#posbtns, :has(> .sub, > .opt)):has(.optbtn#${elem.id}) > span,
-                    .opt:has(> .sub, > .opt):has(> #${elem.id}) > #${elem.id},
-                    .opt:has(> .sub, > .opt):has(> #${elem.id}) > span,
-                    .opt#posbtns > #${elem.id}
-                `,{
-                    ...defaulttippy,
-                    maxWidth: sanhelper.maxwidth(wideelems,elem),
-                    content,
-                    onTrigger(inst) {
-                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                    }
-                }) as Instance<Props>[]
-
-                tippies.push(tt)
-            })
-
-            customiser.querySelectorAll(
-                `.wrapper#webviewbtns > .menubtn`
-            )!.forEach(async elem => {
-                const tt = tippy(`#${elem.id}`,{
-                    ...defaulttippy,
-                    maxWidth: sanhelper.maxwidth(wideelems,elem),
-                    content: await language.get(elem.id,["tooltips"]),
-                    onTrigger(inst) {
-                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                    }
-                })
-
-                tippies.push(tt)
-            })
-
-            customiser.querySelectorAll(`
-                .opt:has(.menubtn.delbtn) > .delbtn,
-                .opt:has(.menubtn.visibilitybtn) > .visibilitybtn
-            `)
-            .forEach(async elem =>  {
-                const tt = tippy(`.opt:has(#${elem.parentElement!.querySelector(`.optbtn`)!.id}) > .${elem.classList.contains("visibilitybtn") ? "visibilitybtn" : "delbtn"}`,{
-                    ...defaulttippy,
-                    maxWidth: sanhelper.maxwidth(wideelems,elem),
-                    content: await language.get(elem.classList.contains("visibilitybtn") ? "visibilitybtn" : "delbtn",["tooltips"]),
-                    onTrigger(inst) {
-                        inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                    }
-                })
-
-                tippies.push(tt)
-            })
-
-            sanhelper.loadadditionaltooltips(customiser)
-        }
-
-        const selection = document.querySelector("dialog[selection]")
-
-        if (selection) {
-            requestAnimationFrame(() => {
-                selection.querySelectorAll(
-                    `button#userthemesync`
-                )!.forEach(async elem => {
-                    const tt = tippy(`#${elem.id}`,{
-                        ...defaulttippy,
-                        maxWidth: sanhelper.maxwidth(wideelems,elem),
-                        content: await language.get(elem.id,["tooltips"]),
-                        appendTo: "parent",
-                        onTrigger(inst) {
-                            inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                        }
-                    })
-
-                    tippies.push(tt)
-                })
-            })
-        }
-
-        const exclusionlistnewdialog = document.querySelector(`dialog:has(#exclusionappid)`)
-
-        if (exclusionlistnewdialog && exclusionlistnewdialog.querySelector(`input[appid]`)) {
-            requestAnimationFrame(() => {
-                exclusionlistnewdialog.querySelectorAll(
-                    `button#detectedappid`
-                )!.forEach(async elem => {
-                    const tt = tippy(`#${elem.id}`,{
-                        ...defaulttippy,
-                        content: await language.get(elem.id,["tooltips"]),
-                        appendTo: "parent",
-                        onTrigger(inst) {
-                            inst.setProps({ animation: document.body.hasAttribute("noanim") ? false : "scale" })
-                        }
-                    })
-
-                    tippies.push(tt)
-                })
-            })
-        }
     },
     getpresetbounds: (preset: string) => {
         const meta = () => {
@@ -1085,35 +1188,33 @@ export const sanhelper: SANHelper = {
             dialogtitles && dialogtitles.forEach(elem => {
                 (elem as HTMLElement).onclick = () => {
                     elem.toggleAttribute("closed",!elem.hasAttribute("closed"))
-
+    
                     elem.hasAttribute("closed") && !closedstate.includes(elem.id) && closedstate.push(elem.id)
                     !elem.hasAttribute("closed") && closedstate.includes(elem.id) && closedstate.splice(closedstate.indexOf(elem.id),1)
-
+    
                     localStorage.setItem("closedstate",JSON.stringify([...closedstate],null,4))
                 }
-
+    
                 doctitles && doctitles.forEach(elem => {
                     elem.toggleAttribute("notransition",elem.hasAttribute("closed"))
                     elem.toggleAttribute("closed",closedstate.includes(elem.id))
-
-                    // Remove "notransition" attribute after transition duration to prevent elements from playing transition animation when opening menu
-                    setTimeout(() => elem.removeAttribute("notransition"),200)
+                    
+                    setTimeout(() => elem.removeAttribute("notransition"),200) // Remove "notransition" attribute after transition duration to prevent elements from playing transition animation when opening menu
                 })
             })
         })
     },
-    presskeys: (keys: (string | number)[]) => setTimeout(() => process.platform === "win32" ? pressKeysWin32(keys as number[]) : pressKeysLinux(keys as string[]),100),
+    presskeys: (keys: (string | number)[]) => setTimeout(() => process.platform === "win32" ? sanhelper_rs.pressKeysWin32(keys as number[]) : sanhelper_rs.pressKeysLinux(keys as string[]),100),
     triggerkeypress: async (hotkeys: (string | number)[]) => {
         const { log } = await import("./log")
-        // The required lib is missing if `sanhelper.depsinstalled()` returns a non-empty string, so the value needs to be truthy to trigger the return
-        if (process.platform === "linux" && sanhelper.depsinstalled("keypressrs","media")) return log.write("WARN",`Unable to trigger keypress: "xdotool" dependency not installed`)
+        if (process.platform === "linux" && sanhelper.depsinstalled("keypressrs","notifications")) return log.write("WARN",`Unable to trigger keypress: "xdotool" dependency not installed`) // The required lib is missing if `sanhelper.depsinstalled()` returns a non-empty string, so the value needs to be truthy to trigger the return
         if (!hotkeys?.length) return log.write("WARN",`No valid keys provided to trigger keypress/combo`)
 
         sanhelper.presskeys(hotkeys)
     },
     depsinstalled: (lib: "keypressrs" | "hdr" | "wmctrl",section: string): string => {
-        const missinglib = depsInstalled(lib) // `depsInstalled()` returns the string(s) of missing deps (for logging purposes), or "" if installed
-
+        const missinglib = sanhelper_rs.depsInstalled(lib) // `depsInstalled()` returns the string(s) of missing deps (for logging purposes), or "" if installed
+        
         if (process.platform === "linux" && missinglib) {
             if (!deps.has(lib)) throw new Error(`"${lib}" not found in "deps" map`)
 
@@ -1140,33 +1241,13 @@ export const sanhelper: SANHelper = {
 
         return ""
     },
-    resetdebuginfo: async (debugwin?: Electron.BrowserWindow) => {
-        const config = (await import("./config")).sanconfig.get()
-
-        const debuginfo = {
-            username: "",
-            appid: 0,
-            status: "Released",
-            gamename: "",
-            pollrate: config.get("pollrate"),
-            releasedelay: config.get("releasedelay"),
-            maxretries: config.get("maxretries"),
-            userust: config.get("userust"),
-            processes: [],
-            vdfentry: null
-        } as DebugInfo
-
-        const wintype = debugwin ? debugwin.webContents : ipcRenderer
-        wintype.send("debuginfoupdated",debuginfo,true)
-    },
     resetelemselector: async (menuelem: HTMLElement) => {
         const { sanconfig } = await import("./config")
-        const config = sanconfig.get()
-        const type = sanhelper.type
+        const { type } = sanhelper
         const { defaulticons } = sanconfig
+        const config = sanconfig.get()
 
-        // Reset all element indexes to default value (listed in `sanconfig.defaulticons`) when switching presets
-        ;["elems","sselems"].forEach(elemtype => config.set(`customisation.${type}.${elemtype}`,defaulticons.get(config.get(`customisation.${type}.preset`) as string)![elemtype]))
+        ;["elems","sselems"].forEach(elemtype => config.set(`customisation.${type}.${elemtype}`,defaulticons.get(config.get(`customisation.${type}.preset`) as string)![elemtype])) // Reset all element indexes to default value (listed in `sanconfig.defaulticons`) when switching presets
         const index = defaulticons.get(config.get(`customisation.${type}.preset`) as string)!.index
         selectorelems.filter(id => ["percent","hiddenicon","decoration"].find(elemid => id === `${elemid}pos`)).forEach(id => [id,`ss${id}`].forEach(key => index && config.set(`customisation.${type}.${key}`,index[`${key.replace(/^ss/,"").replace(/pos$/,"")}`])))
 
@@ -1213,7 +1294,7 @@ export const sanhelper: SANHelper = {
                     </div>
                 </div>
             `
-
+            
             elems.add([id,html])
         }
 
@@ -1224,7 +1305,7 @@ export const sanhelper: SANHelper = {
             const input = opt.querySelector(`input[type="checkbox"]`) as HTMLInputElement
             const installdir = opt.querySelector(`input[type="text"]`) as HTMLInputElement
             const installdirvalue = config.get(installdir.id) as string
-
+            
             installdir.placeholder = await language.get("placeholder",["settings","ra","content"])
             installdir.value = installdirvalue
 
@@ -1262,7 +1343,7 @@ export const sanhelper: SANHelper = {
             }
 
             const btn = opt.querySelector(`button[id$="browse"]`) as HTMLButtonElement
-
+                
             btn.onclick = event => {
                 const btn = event.target as HTMLButtonElement
                 const input = btn.parentElement!.querySelector("input") as HTMLInputElement
@@ -1272,7 +1353,7 @@ export const sanhelper: SANHelper = {
                     const value = dirpath[0].replace(/\\/g,"/")
 
                     config.set(input.id,value)
-
+    
                     input.value = value
                 })
 
@@ -1288,10 +1369,10 @@ export const sanhelper: SANHelper = {
 
             elems.forEach(async ([id,html]) => {
                 raemuswrapper.insertAdjacentHTML("beforeend",html)
-
+                
                 const opt = raemuswrapper.querySelector(`.opt:has(input#${id})`) as HTMLElement
                 opt.onclick = null
-
+                
                 await setraemuactions(opt,id,config)
             })
         })
@@ -1304,10 +1385,8 @@ export const sanhelper: SANHelper = {
 
         try {
             const tagname = (await (await fetch("https://api.github.com/repos/steamachievementnotifier/steamachievementnotifier/releases")).json())[0].tag_name
-            const latest = parseInt(tagname.split(".")[2])
-            const beta = parseInt(sanhelper.semver.split(".")[2])
-
-            if (latest >= beta) {
+            
+            if (semver.gte(tagname,sanhelper.semver ?? "0.0.0")) {
                 ipcRenderer.send("betaunsupported")
 
                 dialog.open({
@@ -1325,7 +1404,7 @@ export const sanhelper: SANHelper = {
                         icon: sanhelper.setfilepath("icon","close.svg"),
                         id: "betaexit",
                         label: await language.get("exit"),
-                        click: () => ipcRenderer.send("exit",`Unsupported Beta version installed (Beta: V1.9.${beta} | Latest: V1.9.${latest})`)
+                        click: () => ipcRenderer.send("exit",`Unsupported Beta version installed (Beta: V${sanhelper.semver} | Latest: V${tagname})`)
                     }]
                 })
             }
@@ -1333,10 +1412,10 @@ export const sanhelper: SANHelper = {
             log.write("ERROR",`Unable to query latest GitHub Release: ${err as Error}`)
         }
     },
-    verifylocalstorage: async (id: "linkgame" | "themeswitch" | "statwin" | "pinned") => {
+    verifylocalstorage: async (id: "themeswitch" | "statwin" | "pinned") => {
         const { log } = await import("./log")
         const lsentry = localStorage.getItem(id)
-
+    
         if (!lsentry) {
             localStorage.setItem(id,JSON.stringify(id === "pinned" ? [] : {}))
             return log.write("INFO",`"${id}" key in localStorage created successfully`)
@@ -1345,11 +1424,11 @@ export const sanhelper: SANHelper = {
         // Patches existing "statwin" values if legacy string-based array method is currently in use (< V1.9.40)
         if (id === "statwin") {
             const lsentry: Record<string,StatsEntry[]> = JSON.parse(localStorage.getItem(id) || "{}")
-
+            
             for (const [appid,statsentry] of Object.entries(lsentry)) {
                 if (statsentry.every(item => typeof item === "string")) {
                     log.write("WARN",`AppID ${appid} uses legacy "${id}" array in localStorage - patching...`)
-
+            
                     const statwinobj: Record<string,StatsEntry[]> = {
                         ...lsentry,
                         [appid]: statsentry.map(apiname => {
@@ -1359,28 +1438,28 @@ export const sanhelper: SANHelper = {
                             }
                         })
                     }
-
+            
                     localStorage.setItem(id,JSON.stringify(statwinobj,null,4))
                     log.write("INFO",`"${id}" entry for AppID ${appid} patched successfully`)
                 }
             }
         }
-
-        if (id !== "themeswitch") return log.write("INFO",`"${id}" key in localStorage verified successfully`)
-
+        
+        if (id !== "themeswitch") return
+    
         const types = ["main","semi","rare","plat"] as NotifyType[]
         let json: Record<string,ThemeSwitch>
-
+        
         try {
             json = JSON.parse(lsentry)
         } catch {
             return log.write("WARN",`Failed to parse "${id}" key in localStorage - skipping...`)
         }
-
+    
         for (const appid in json) {
             const themes = json[appid]?.themes
             if (!themes) continue
-
+    
             for (const type of types) {
                 if (!(type in themes)) {
                     themes[type] = 0
@@ -1388,18 +1467,18 @@ export const sanhelper: SANHelper = {
                 }
             }
         }
-
-        let err: Error | null = null
-
+    
+        let error: Error | null = null
+    
         try {
             localStorage.setItem(id,JSON.stringify(json))
-        } catch (e) {
-            err = e as Error
+        } catch (err) {
+            error = err as Error
         }
-
-        log.write(!err ? "INFO" : "WARN",!err ? `"${id}" key in localStorage verified successfully` : `Unable to verify "${id}" key in localStorage: ${err}`)
+    
+        error && log.write("WARN",`Unable to verify "${id}" key in localStorage: ${error.message}`)
     },
-    settabindex: (btn: HTMLButtonElement,values: (string | null | undefined)[]) => btn.tabIndex = values.every(value => Boolean(value)) ? 0 : -1,
+    settabindex: (btn: HTMLButtonElement,values: (string | null | undefined)[]) => btn.tabIndex = values.every(value => !!value) ? 0 : -1,
     restorefrombackup: (sanbak: string,log: any) => {
         const dir = sanhelper.appdata
         const tempdir = `${sanhelper.appdata}_TEMP`
@@ -1426,7 +1505,7 @@ export const sanhelper: SANHelper = {
                 } catch (err) {
                     log.write("ERROR",`Unable to rollback to previous app state: ${(err as Error).message}`)
                 }
-
+                
                 throw err
             }
         } catch (err) {
@@ -1441,5 +1520,37 @@ export const sanhelper: SANHelper = {
                 }
             }
         }
+    },
+    removeautostartentries: (version: string,platform: string) => {
+        if (platform !== "win32" && platform !== "linux") return
+
+        if (platform === "linux") {
+            const autostartpath = path.join(process.env.HOME!,".config","autostart")
+            const shortcutpath = path.join(autostartpath,`Steam Achievement Notifier (V${version}).desktop`)
+            
+            if (fs.existsSync(shortcutpath)) {
+                fs.rmSync(shortcutpath)
+                return true
+            }
+
+            return false
+        }
+
+        return sanhelper_rs.removeAutostartRegKeys(version)
+    },
+    resolvevars: (text: string,notify: Notify) => {
+        const isplat = sanhelper.plattype(notify.type)
+
+        const vars: Record<string,string> = {
+            game: notify.gamename ?? "Game Title",
+            title: notify.name,
+            desc: notify.desc,
+            percent: `${isplat ? "100" : Math.max(parseFloat(notify.percent.toFixed(1)),0.1)}%`,
+            emulator: notify.emu ?? "Emulator",
+            total: `${notify.achnum?.unlocked ?? (isplat ? 10 : 1)}/${notify.achnum?.total ?? 10}`,
+            totalpercent: `${notify.achnum?.totalpercent ?? (isplat ? 100 : 10)}%`
+        }
+        
+        return text.replace(/\{(\w+)\}/g,(match,key) => key in vars ? vars[key] : match)
     }
 }

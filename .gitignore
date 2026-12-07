@@ -13,6 +13,7 @@ temp/
 _release/
 _backup/
 _tools/
+_deps/
 notify/_template.html
 notify/**/*.png
 notify/**/*.mp3
@@ -25,3 +26,7 @@ TODO
 /deps/hudhook
 /dist/app/sanlogo.css
 /dist/app/index_sanlogo.html
+**/*.txt
+*.zip
+src/plugins/
+src/plugin.d.ts

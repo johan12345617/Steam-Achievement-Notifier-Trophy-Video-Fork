@@ -23,7 +23,7 @@ dialog,
 }
 
 dialog {
-    --primary: #203e7a;
+    --primary: #2f5bb5;
     border: none;
     background-color: #000000d7;
     opacity: 0;
@@ -49,7 +49,7 @@ dialog > #content {
     place-self: center;
     flex-direction: column;
     scale: 0;
-    background-color: #1b1b1b;
+    background-color: var(--bggrey);
     color: white;
     border-radius: var(--winbr);
     width: 50%;
@@ -94,6 +94,7 @@ dialog[selection] .contentwrapper {
     width: 100%;
     padding: 0.35rem;
     background-color: var(--primary);
+    background: var(--primarygradient);
     border-radius: var(--elembr) var(--elembr) 0 0;
     text-align: center;
     text-transform: uppercase;
@@ -351,7 +352,7 @@ dialog .wrapper:has(> #progressbar)::before {
     justify-self: start;
     width: var(--progress);
     height: 100%;
-    background-color: #203e7a;
+    background-color: #2f5bb5;
     transition: var(--transition);
     grid-column-start: 1;
     grid-row-start: 1;
@@ -376,7 +377,7 @@ dialog #progressbar {
 }
 
 body[main] dialog:has([id*="theme"]) {
-    --primary: #203e7a;
+    --primary: #2f5bb5;
 }
 
 body[trophymode][main] dialog:has([id*="theme"]) {
@@ -401,6 +402,7 @@ body[plat] dialog:has([id*="theme"]) {
 
 dialog[selection] .rect[enabled] {
     background-color: var(--primary);
+    background: var(--primarygradient);
     pointer-events: none;
 }
 
@@ -708,14 +710,9 @@ button#importbtn:focus-visible {
     --dialogicon: url("../../icon/error.svg");
 }
 
-/* Override for preventing layout reset when opening a dialog on top of another dialog (for #help window) */
-.wrapper#contentcontainer:has(#noexeclick)[autorelease] {
-    --dialogicon: url("../../icon/link.svg");
-}
-
 /* Override for preventing primary color being changed on Auto-Switch Themes (i.e. non-type-based) dialog */
 dialog:has(#themeswitchtablewrapper,#themeswitchnewtablewrapper) {
-    --primary: #203e7a;
+    --primary: #2f5bb5;
 }
 
 .nodata > td {
@@ -734,8 +731,17 @@ dialog:has(#themeswitchtablewrapper,#themeswitchnewtablewrapper) {
     cursor: pointer;
 }
 
-.appidinput:read-only {
+.appidinput:read-only,
+input[type="checkbox"]:disabled {
     cursor: not-allowed;
+}
+
+input[type="checkbox"]:not(:checked):disabled:hover {
+    background-color: var(--darkgrey);
+}
+
+input[type="checkbox"]:checked:disabled:hover {
+    background-color: var(--primary);
 }
 
 input[type="number"].appidinput,
@@ -775,6 +781,14 @@ td:has(input[type="text"].appidinput) {
 td:has(input[type="number"].appidinput:not(:read-only):hover),
 td:has(input[type="text"].appidinput:not(:read-only):hover) {
     background-color: var(--lightgrey);
+}
+
+.opt:has(input[type="checkbox"]#radefault) {
+    margin-top: 0.5rem;
+    width: 99%;
+    padding: 0.25rem;
+    padding-left: 0.35rem;
+    font-size: 0.65rem;
 }
 
 td[id$="select"] {
@@ -1018,6 +1032,30 @@ div#linkgamenewtablewrapper td:first-child {
     user-select: all;
 }
 
+body[main] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #2f5bb5;
+}
+
+body[trophymode][main] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #7f4e1d;
+}
+
+body[semi] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #778285;
+}
+
+body[rare] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #7538ad;
+}
+
+body[trophymode][rare] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #bf8e00;
+}
+
+body[plat] .btnwrapper:has(#importbtn,#exportbtn) {
+    --primary: #658fe9;
+}
+
 dialog[selection] .btnwrapper:has(button#userthemesync) > button#backbtn,
 dialog .btnwrapper:has(button#betaexitbtn) > button#backbtn {
     display: none;
@@ -1033,6 +1071,7 @@ button#userthemesync {
     text-transform: none;
     border-radius: 0 0 var(--elembr) var(--elembr);
     background-color: var(--primary);
+    background: var(--primarygradient);
 }
 
 button#userthemesync::before {
@@ -1294,6 +1333,10 @@ details[open] > summary {
     --icon: url("../../img/ra/duckstation.png");
 }
 
+.contentsubitem details > summary#flycast::before {
+    --icon: url("../../img/ra/flycast.png");
+}
+
 #contentsubitems:has(div > .contentsubitem > details[open]) > div:has(details:not([open])) {
     display: none;
 }
@@ -1419,13 +1462,33 @@ button.optbtn#restorepath:empty {
     margin-top: 1rem;
 }
 
-.sanwatcher {
-    justify-items: start;
+.contentsub:has(#customtextvarssub) > .addhtml {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.15rem 0.25rem;
+    place-self: center;
 }
 
-.sanwatcher > .hl,
-.sanwatcher > ul > li:not(:last-child) {
-    margin-bottom: 0.1rem;
+.contentsub:has(#customtextvarssub) > .addhtml > span:has(> code.ttcode) {
+    justify-items: right;
+}
+
+.addhtml div#raconnection {
+    row-gap: 0.25rem;
+    background-color: var(--mediumgrey);
+    padding: 0.5rem;
+    border-radius: var(--elembr);
+    text-align: center;
+}
+
+.wrapper#contentcontainer:has(.addhtml div#raconnection[failure]) > .contenttitle {
+    --primary: red;
+    --primarygradient: radial-gradient(circle,var(--primary),color-mix(in srgb,var(--primary),black 35%));
+}
+
+.addhtml div#raconnection > span:first-child {
+    font-weight: bold;
+    text-transform: uppercase;
 }
 
 @media (orientation: portrait) {

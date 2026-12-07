@@ -10,7 +10,9 @@ import { update } from "./update"
 import { gameart } from "./gameart"
 import { screenshot } from "./screenshots"
 import { audio } from "./audio"
+import { resourceusage } from "./resourceusage"
 import { trophyvideo } from "./trophyvideo"
+// import { plugins } from "../plugins/plugins"
 
 let appid: number = 0
 let gameid: number = 0 // RetroAchievements GameID
@@ -18,7 +20,6 @@ let extwin: BrowserWindow | null = null
 let statwin: BrowserWindow | null = null
 let gametimerwin: BrowserWindow | null = null
 let replay: { queueobj: WinType, src?: number } | null = null
-const gameartfiles: string[] = []
 let emu: string | null = null
 let appExiting = false
 
@@ -29,7 +30,7 @@ const extwinsstate: ExtWinsState = {
 }
 
 const gamedisplaystate: GameDisplay = {
-    steam: { gamename: null, achnum: undefined, releasing: false },
+    steam: { gamename: null, achnum: undefined },
     ra: { gamename: null, achnum: undefined }
 }
 
@@ -38,6 +39,7 @@ const { defaultextwins } = sanconfig
 export const listeners = {
     setexit: () => {
         ipcMain.on("exit",async (event,reason) => {
+            if (appExiting) return
             appExiting = true
 
             if (extwin) {
@@ -55,41 +57,21 @@ export const listeners = {
     set: (win: BrowserWindow): void => {
         listeners.setexit()
 
-        const sanhelperlog = sanhelper.initlogger(path.join(sanhelper.appdata,"logs"))
+        const logsdir = path.join(sanhelper.appdata,"logs")
+        const sanhelperlog = sanhelper.initlogger(logsdir,"sanhelper.log")
         log.write("INFO",sanhelperlog)
 
-        ipcMain.on("resourceusage",async event => {
-            const metrics = app.getAppMetrics()
-            const { residentSet } = await process.getProcessMemoryInfo()
+        fs.writeFileSync(path.join(logsdir,"sanhelperworker.log"),"")
 
-            let cpu = 0
+        ipcMain.on("appusage",async event => event.reply("appusage",await resourceusage.app()))
+        ipcMain.on("systemusage",async event => event.reply("systemusage",sanconfig.get().store.logresourceusage ? await resourceusage.system() : `Error: "logresourceusage" not enabled in config`))
+        ipcMain.on("resourceusage",(event,value: boolean) => resourceusage[value ? "init" : "stop"]())
 
-            for (const process of metrics) {
-                cpu += process.cpu.percentCPUUsage
-            }
-
-            let totalmemMB = 0
-
-            for (const process of metrics) {
-                totalmemMB += process.memory.workingSetSize / 1024
-            }
-
-            return event.reply("resourceusage",{
-                processes: metrics.length,
-                cpupercent: parseFloat(cpu.toFixed(1)),
-                memmainMB: parseFloat((residentSet / 1024).toFixed(1)),
-                memperprocessMB: metrics.map(process => ({
-                    type: process.type,
-                    MB: parseFloat((process.memory.workingSetSize / 1024).toFixed(1))
-                })),
-                memtotalMB: parseFloat(totalmemMB.toFixed(1))
-            } as ResourceUsage)
-        })
+        sanconfig.get().store.logresourceusage && resourceusage.init()
 
         app.on("second-instance",() => win.show())
 
-        // Prevent page zoom
-        win.webContents.on("before-input-event",(event,input) => ((input.code === "Minus" || input.code === "Equal") && (input.control || input.meta)) && event.preventDefault())
+        win.webContents.on("before-input-event",(event,input) => ((input.code === "Minus" || input.code === "Equal") && (input.control || input.meta)) && event.preventDefault()) // Prevent page zoom
 
         // Fixes issue where non-standard Windows scaling values - e.g. 149% - causes window to grow larger each time `savewindowstate()` is called
         const roundbounds = (value: number,type: "size" | "pos") => {
@@ -119,21 +101,17 @@ export const listeners = {
         let tray: Tray | null = null
         tray = new Tray(path.join(__root,"img","sanlogo_idle.png"))
 
-        let suspended = false
-
-        const updatetray = async (tray: Tray,gamename?: string | null,achnum?: number,releasing?: boolean,betaunsupported?: boolean) => {
+        const updatetray = async (tray: Tray,gamename?: string | null,achnum?: number) => {
             tray && tray.removeAllListeners()
 
-            const { usesanwatcher } = sanconfig.get().store
-
             tray.setToolTip(`Steam Achievement Notifier (V${sanhelper.version})`)
-            tray.setImage(path.join(__root,"img",`sanlogo_${releasing ? "releasing" : (achnum === 0 ? "inactive" : (gamename ? "active" : "idle"))}.${process.platform === "win32" ? "ico" : "png"}`))
-
+            tray.setImage(path.join(__root,"img",`sanlogo_${achnum === 0 ? "inactive" : (gamename ? "active" : "idle")}.${process.platform === "win32" ? "ico" : "png"}`))
+            
             const template: Electron.MenuItemConstructorOptions[] = [
                 {
                     label: gamename || await language.get("game",["app","content"]),
                     icon: nativeImage
-                            .createFromPath(path.join(__root,"icon",`dot_${releasing ? "grey" : (achnum === 0 ? "yellow" : (gamename ? "green" : "red"))}.png`))
+                            .createFromPath(path.join(__root,"icon",`dot_${achnum === 0 ? "yellow" : (gamename ? "green" : "red")}.png`))
                             .resize({ width: 10 }),
                     enabled: false
                 },
@@ -155,22 +133,6 @@ export const listeners = {
                             click: () => ipcMain.emit("resetwin")
                         },
                         {
-                            label: await language.get("releasegame"),
-                            icon: nativeImage
-                                    .createFromPath(path.join(__root,"icon","donotdisturb.png"))
-                                    .resize({ width: 16 }),
-                            click: () => ipcMain.emit("releasegame"),
-                            enabled: !betaunsupported
-                        },
-                        {
-                            label: await language.get(suspended ? "resume" : "suspend"),
-                            icon: nativeImage
-                                    .createFromPath(path.join(__root,"icon",`power_${suspended ? "on" : "off"}.png`))
-                                    .resize({ width: 16 }),
-                            click: () => ipcMain.emit("suspendresume"),
-                            enabled: !betaunsupported
-                        },
-                        {
                             label: await language.get("restartapp"),
                             icon: nativeImage
                                     .createFromPath(path.join(__root,"icon","replay.png"))
@@ -178,16 +140,6 @@ export const listeners = {
                             click: () => ipcMain.emit("restartapp")
                         }
                     ]
-                },
-                // Only show this option when global `appid` var is non-zero
-                {
-                    label: await language.get(`${usesanwatcher ? "linked" : "autorelease"}game`,["linkgame","content"]),
-                    icon: nativeImage
-                        .createFromPath(path.join(__root,"icon","link.png"))
-                        .resize({ width: 16 }),
-                    click: () => ipcMain.emit("errnotify",null,{ channel: "noexe", skipnotify: true } as ErrNotify), // `skipnotify: true` initiates the `click()` action without showing the error notification
-                    enabled: !!appid,
-                    visible: !!appid
                 },
                 {
                     label: await language.get("replaynotify",["settings","notifications","content"]),
@@ -217,7 +169,7 @@ export const listeners = {
                             .resize({ width: 16 }),
                     click: () => {
                         savewindowstate(win)
-                        ipcMain.emit("exit",null,"App exited via System Tray")
+                        ipcMain.emit("exit",null,"App exited via system tray")
                     }
                 }
             ]
@@ -231,10 +183,10 @@ export const listeners = {
         const refreshgamedisplay = () => {
             const { raui } = sanconfig.get().store
             const { steam, ra } = gamedisplaystate
-
-            const active = steam.releasing ? steam : ((raui && ra.gamename) ? ra : (steam.gamename ? steam : ra))
-            updatetray(tray!,active.gamename,active.achnum,active === steam ? steam.releasing : undefined)
-
+            
+            const active = (raui && ra.gamename) ? ra : (!!steam.gamename || steam.achnum === 0 ? steam : ra)
+            updatetray(tray!,active.gamename,active.achnum)
+            
             win.webContents.send("gamedisplay",{ gamename: active.gamename, achnum: active.achnum } as GameDisplayInfo)
         }
 
@@ -247,24 +199,8 @@ export const listeners = {
             workerwin && workerwin.webContents.send("stats")
         })
 
-        ipcMain.on("usesanwatcher",() => {
-            updatetray(tray!)
-            ipcMain.emit("validateworker",true)
-        })
-
-        let lastknowngame: LastKnownGame | null = null // Updated via `worker.ts` and sent via "createworker" on each new "Worker" process spawn
-
-        // Received from `worker.ts` when tracking begins for a new game
-        ipcMain.on("lastknowngame",(event,game: LastKnownGame) => {
-            lastknowngame = game
-            log.write("INFO",`Cached last known game:\n- appid: ${game.appid}\n- installdir: ${game.installdir}`)
-        })
-
-        const createworker = (id: number,lastknowngame: LastKnownGame | null,ra?: boolean) => {
+        const createworker = (id: number,ra?: boolean) => {
             const prefix = ra ? "RA" : ""
-            const args = !ra ? [
-                `--lastknowngame=${lastknowngame ? JSON.stringify(lastknowngame) : ""}` // "Worker" parses `lastknowngame` arg on spawn
-            ] : []
 
             const worker = new BrowserWindow({
                 title: `Steam Achievement Notifier (V${sanhelper.version}): ${prefix}Worker`,
@@ -285,21 +221,20 @@ export const listeners = {
                 webPreferences: {
                     nodeIntegration: true,
                     contextIsolation: false,
-                    backgroundThrottling: false,
-                    additionalArguments: args
+                    backgroundThrottling: false
                 }
             })
 
             log.write("INFO",`"${prefix}Worker" process #${id} created`)
 
             const config = sanconfig.get()
-
+            
             worker.loadFile(path.join(__root,"dist","app",`${prefix}worker.html`.toLowerCase()))
             ;(sanhelper.devmode || config.get(`${prefix}workerdebug`)) && sanhelper.setdevtools(worker)
             worker.once("closed",() => log.write("EXIT",`"${prefix}Worker" process #${id} closed`))
-            worker.webContents.once("render-process-gone",(event,{ reason, exitCode }) => {
-                log.write("ERROR",`"${prefix}Worker" process closed unexpectedly: "${reason}" (${exitCode})`)
-                ipcMain.emit("workercrash",null,!!ra)
+            worker.webContents.once("render-process-gone",(_event,{ reason, exitCode }) => {
+                log.write("ERROR",`"${prefix}Worker" process #${id} closed unexpectedly: "${reason}" (${exitCode})`)
+                if (!appExiting) ipcMain.emit(ra ? "gameid" : "appid",null,{ appid: 0, gamename: null, ra })
             })
 
             return worker
@@ -307,23 +242,16 @@ export const listeners = {
 
         let worker: BrowserWindow | null = null
         let workerid = 0
-
-        ipcMain.on("createworker",(event,lastknowngame: LastKnownGame | null) => worker = createworker(++workerid,lastknowngame))
-
-        ipcMain.on("workercrash",(event,ra?: boolean) => {
-            !ra && (applaunch = true)
-            win.webContents.send("workercrash",true,ra)
-            ipcMain.emit("errnotify",null,{ channel: "workercrash" } as ErrNotify,ra)
-        })
-
+        
+        ipcMain.on("createworker",() => worker = createworker(++workerid))
         ipcMain.on("worker",(event,args) => console.log(JSON.parse(args)))
 
-        const validateworker = (manualrelease?: boolean): Promise<string> => {
+        const validateworker = (): Promise<string> => {
             return new Promise<string>((resolve,reject) => {
                 if (worker) {
                     worker.destroy()
                     worker = null
-                    manualrelease && (applaunch = true)
+                    
                     return reject(`Existing "Worker" process destroyed`)
                 }
 
@@ -334,65 +262,26 @@ export const listeners = {
             })
         }
 
-        let applaunch = true // Prevent SAN failing to start tracking for already-running games on launch
-        let workertimer: NodeJS.Timeout | null = null
-        let resetcounter = 0
-
-        const events = [
-            "releasing",
-            "workercrash"
-        ] as const
-
-        ipcMain.on("validateworker",async (event,manualrelease?: boolean) => {
-            if (workertimer) {
-                clearInterval(workertimer)
-                workertimer = null
-            }
-
-            for (const event of events) {
-                win.webContents.send(event,false) // Clear Renderer UI attributes
-            }
-
-            const { releasedelay, usesanwatcher } = sanconfig.get().store
-            const runningappid = sanhelper.gameinfo.appid
-
-            if (usesanwatcher && !applaunch && appid && manualrelease) applaunch = true // If `manualrelease` is specified, override `applaunch` flag
-
+        ipcMain.on("validateworker",async () => {
             try {
                 ipcMain.emit("appid",null,{ appid: 0 })
 
-                const msg = await validateworker(manualrelease)
+                const msg = await validateworker()
                 log.write("INFO",msg)
 
-                if (usesanwatcher) {
-                    if (!applaunch && !appid && runningappid) throw new Error(`Steam reports AppID ${runningappid} is still active - waiting for Steam to clear AppID (${resetcounter})s`)
-
-                    applaunch = false
-                    resetcounter = 0
-                }
-
-                workertimer = setTimeout(() => ipcMain.emit("createworker",null,lastknowngame),releasedelay * 1000)
+                ipcMain.emit("createworker")
             } catch (err) {
                 log.write("WARN",(err as Error).message || err as Error)
-                usesanwatcher && ++resetcounter
-                workertimer = setTimeout(() => ipcMain.emit("validateworker",null,manualrelease),1000)
+                ipcMain.emit("validateworker")
             }
         })
-
-        ipcMain.on("releasing",(event,gamename: string,value: boolean) => {
-            gamedisplaystate.steam = { ...gamedisplaystate.steam, gamename, releasing: value }
-            refreshgamedisplay()
-            win.webContents.send("releasing",value)
-        }) // Adds visual "releasing" hint in UI
-
-        ipcMain.on("activeprocesses",(event,appid: number,activeprocesses: boolean,linkedgame: string | null) => win.webContents.send("activeprocesses",appid,activeprocesses,linkedgame ?? undefined)) // Handles UI hint for active processes
 
         let raworker: BrowserWindow | null = null
         let raworkerid = 0
 
         ipcMain.on("createraworker",() => {
             ipcMain.once("raworkerready",() => raworker && raworker.webContents.send("rastart"))
-            raworker = createworker(++raworkerid,null,true)
+            raworker = createworker(++raworkerid,true)
         })
 
         sanconfig.get().store.raemus.length && ipcMain.emit("createraworker")
@@ -401,97 +290,19 @@ export const listeners = {
             if (raworker) return log.write("WARN",`"rastart" failed: "RAWorker" #${raworkerid} already active`)
             ipcMain.emit("createraworker")
         })
-
+        
         ipcMain.on("rastop",(event,restart?: boolean) => {
-            win.webContents.send("workercrash",false) // Clear "workercrash" Renderer UI attribute
-
             if (!raworker) {
                 log.write("WARN",`"rastop" failed: "RAWorker" not active`)
                 restart && ipcMain.emit("rastart")
                 return
             }
-
+            
             raworker.destroy()
             raworker = null
+            ipcMain.emit("gameid",null,{ appid: 0, gamename: null, ra: true })
 
             restart && ipcMain.emit("rastart")
-        })
-
-        const sendclick = (appid: number,errnotify: ErrNotify,ra?: boolean) => {
-            win.show()
-            win.focus()
-            win.webContents.send("errnotifyclick",appid,errnotify,ra)
-        }
-
-        ipcMain.on("errnotify",(event,errnotify: ErrNotify,ra?: boolean) => {
-            const { channel, skipnotify } = errnotify
-
-            if (skipnotify) return sendclick(appid,errnotify)
-
-            let errnotifywin: BrowserWindow | null = null
-            const config = sanconfig.get()
-            const { scaleFactor }: Monitor = config.get("monitors").find(monitor => monitor.primary)!
-            const content = channel !== "workercrash" ? ["linkgame","content"] : undefined
-
-            // Delay to prevent overlapping with trackwin
-            setTimeout(async () => {
-                errnotifywin = new BrowserWindow({
-                    title: `Steam Achievement Notifier (V${sanhelper.version}): ${await language.get(channel,content)}`,
-                    width: Math.round((375 / scaleFactor) * (config.get("nowtrackingscale") / 100)),
-                    height: Math.round((112.5 / scaleFactor) * (config.get("nowtrackingscale") / 100)),
-                    autoHideMenuBar: true,
-                    frame: false,
-                    transparent: true,
-                    focusable: false,
-                    minimizable: false,
-                    maximizable: false,
-                    fullscreen: false,
-                    fullscreenable: false,
-                    skipTaskbar: true,
-                    movable: false,
-                    resizable: false,
-                    show: false,
-                    webPreferences: {
-                        nodeIntegration: true,
-                        contextIsolation: false
-                    }
-                })
-
-                channel === "addlinkfailed" && errnotifywin.setIgnoreMouseEvents(true)
-                errnotifywin.setAlwaysOnTop(true,"screen-saver")
-                sanhelper.devmode && sanhelper.setdevtools(errnotifywin)
-
-                errnotifywin.loadFile(path.join(__root,"dist","app","errnotify.html"))
-
-                ipcMain.once("errnotifyready",async () => {
-                    if (!errnotifywin) return
-
-                    const { width, height } = errnotifywin.getBounds()
-                    const bounds = setnotifybounds({ width: width, height: height },null) as { width: number, height: number, x: number, y: number }
-
-                    let title = await language.get(channel, content) as string
-                    let sub = await language.get(`${channel}sub`, content) as string
-
-                    if (ra) [title,sub] = [title,sub].map(s => s.replace(/Worker/,"RAWorker"))
-
-                    errnotifywin.webContents.send("errnotifyready",channel,title,sub)
-                    shownotify(errnotifywin,bounds,undefined,true)
-
-                    return setTimeout(() => errnotifywin && errnotifywin.webContents.send("errnotifyclose"),channel === "addlinkfailed" ? 5000 : 7500)
-                })
-
-                const clickhandler = () => sendclick(appid,errnotify,ra)
-
-                ipcMain.once("errnotifyclose",() => {
-                    if (!errnotifywin) return
-
-                    ipcMain.removeListener("errnotifyclick",clickhandler) // If not clicked, removes previous `ipcMain.once("errnotifyclick",...)` event on close
-                    errnotifywin.destroy()
-                    errnotifywin = null // Resetting to `null` on "errnotifyclose" event prevents "The object has been destroyed" error
-                })
-
-                channel !== "addlinkfailed" && ipcMain.once("errnotifyclick",clickhandler)
-            },config.get("nowtracking") && channel === "noexe" ? 6500 : 0)
         })
 
         // Emitted from `main.ts`
@@ -510,109 +321,72 @@ export const listeners = {
 
         ipcMain.on("checkforupdates",() => !sanhelper.devmode ? update.check() : ipcMain.emit("noupdatetest"))
 
-        const cleartemp = () => {
+        const cleartemp = (temp: string) => {
+            if (!fs.readdirSync(temp).length) return log.write("WARN",`"${sanhelper.temp}" is empty`)
+
             try {
-                fs.rmSync(sanhelper.temp,{ recursive: true, force: true })
-                fs.mkdirSync(sanhelper.temp)
-                return log.write("INFO",`"${sanhelper.temp}" directory cleared successfully`)
+                fs.rmSync(temp,{ recursive: true, force: true })
+                fs.mkdirSync(temp,{ recursive: true })
+                return log.write("INFO",`"${temp}" directory cleared successfully`)
             } catch (err) {
-                return log.write("ERROR",`Error clearing "${sanhelper.temp}" directory: ${err as Error}`)
+                return log.write("ERROR",`Error clearing "${temp}" directory: ${err as Error}`)
             }
         }
 
-        cleartemp()
+        ipcMain.on("cleariconcache",() => cleartemp(sanhelper.temp))
 
         const updategameinfo = (workerinfo: WorkerInfo,skipui?: boolean) => {
             const { appid, gamename, achnum, ra } = workerinfo
-
+            
             win.webContents.send(`${ra ? "game" : "app"}id`,workerinfo,skipui)
 
             gamedisplaystate[ra ? "ra" : "steam"] = {
-                gamename: gamename || null,
-                achnum,
-                ...(ra ? {} : { releasing: false })
+                ...gamedisplaystate[ra ? "ra" : "steam"],
+                gamename: gamename ?? null,
+                achnum
             }
 
             !skipui && refreshgamedisplay()
-
+            
             return appid
         }
 
-        const synctrophyvideo = async () => {
-            const detected = !!(appid || gameid)
-            if (!detected) await trophyvideo.setTrackingActive(false)
-            await trophyvideo.setGameDetected(detected)
+        const synctrophyvideo = () => {
+            if (appExiting) return
+            const detected = !!(appid || (gameid && gamedisplaystate.ra.gamename))
+            void trophyvideo.setGameDetected(detected)
         }
 
         ipcMain.on("appid",(event,workerinfo: WorkerInfo) => {
             appid = updategameinfo(workerinfo)
-            void synctrophyvideo()
+            synctrophyvideo()
         })
 
         ipcMain.on("gameid",(event,workerinfo: WorkerInfo) => {
             gameid = updategameinfo(workerinfo,!sanconfig.get().store.raui)
-            void synctrophyvideo()
+            synctrophyvideo()
         })
 
+        ipcMain.on("nostats",(event,workerinfo: WorkerInfo) => {
+            gamedisplaystate.steam = {
+                ...gamedisplaystate.steam,
+                gamename: workerinfo.gamename || `AppID ${workerinfo.appid}`,
+                achnum: 0
+            }
+
+            refreshgamedisplay()
+        })
+        
         // Update Game Display/system tray UI on `raui` option toggle
         ipcMain.on("raui",(event,value: boolean) => {
             const workerwin = value ? raworker : worker
             workerwin && workerwin.webContents.send(`${value ? "game" : "app"}id`)
         })
 
+        // plugins.listeners.main(win)
+        
         ipcMain.on("runningappid",event => event.reply("runningappid",appid || 0))
-
-        let debugwin: BrowserWindow | null = null
-
-        ipcMain.on("debugwinready",() => worker && worker.webContents.send("debugwinready"))
-        ipcMain.on("debuginfoupdated",(event,debuginfo: DebugInfo,reset?: boolean) => debugwin && debugwin.webContents.send("debuginfoupdated",debuginfo,reset))
-
-        ipcMain.on("debugwin",(event,value: boolean) => {
-            if (value && debugwin) return log.write("WARN",`"debugwin" already active`)
-            if (!value && debugwin) return debugwin.close()
-
-            debugwin = new BrowserWindow({
-                title: `Steam Achievement Notifier (V${sanhelper.version}): Debug Panel`,
-                width: 500,
-                height: 300,
-                minWidth: 500,
-                minHeight: 300,
-                autoHideMenuBar: true,
-                resizable: true,
-                maximizable: false,
-                fullscreenable: false,
-                webPreferences: {
-                    nodeIntegration: true,
-                    contextIsolation: false,
-                    backgroundThrottling: false
-                }
-            })
-
-            debugwin.setAspectRatio(5/3)
-
-            debugwin.loadFile(path.join(__root,"dist","app","debugwin.html"))
-            debugwin.once("ready-to-show",() => debugwin && sanhelper.resetdebuginfo(debugwin))
-
-            debugwin.once("closed",() => {
-                const config = sanconfig.get()
-                log.write("INFO",`"debugwin" closed`)
-                debugwin = null
-
-                config.set("debug",false)
-
-                // Catches "Object has been destroyed" error when window is closed via app exit
-                try {
-                    win.webContents.send("updatemenu","debug")
-                } catch (err) {
-                    log.write("ERROR",`Error sending "updatemenu" event to "win": ${err}`)
-                }
-            })
-        })
-
-        ipcMain.on("workeractive", async (event,value: boolean) => {
-            win.webContents.send("workeractive",value)
-            await trophyvideo.setTrackingActive(value)
-        })
+        ipcMain.on("workeractive",(event,value: boolean) => win.webContents.send("workeractive",value))
 
         ipcMain.on("showtrack",(event,gamename: string,ra?: { icon: string, gameartlibhero: string }) => {
             const config = sanconfig.get()
@@ -653,14 +427,14 @@ export const listeners = {
                 const sendtrackinfo = async (gamename: string,gamearticon: string,gameartlibhero: string) => {
                     trackwin.webContents.send("gamename",await language.get("nowtracking"),gamename,gamearticon,gameartlibhero)
                     shownotify(trackwin,bounds,false,config.get("nowtracking"))
-
+    
                     return setTimeout(() => trackwin.webContents.send("trackwinclose"),4500)
                 }
 
                 const steampath = sanhelper.steampath
                 const hqicon = ra ? ra.icon : sanhelper.gethqicon(appid)
                 const tempdir = sanhelper.temp
-
+                
                 const gameartobj = {
                     appid,
                     hqicon,
@@ -668,11 +442,11 @@ export const listeners = {
                     steampath,
                     gamename
                 }
-
-                const getgameartimgs = async (obj: object,files: string[]): Promise<{ icon: string, gameartlibhero: string }> => {
+                
+                const getgameartimgs = async (obj: object): Promise<{ icon: string, gameartlibhero: string }> => {
                     return {
-                        icon: await gameart.get({ ...obj, type: "icon" } as GameArt,files).then(res => res).catch(fallback => fallback),
-                        gameartlibhero: await gameart.get({ ...obj, type: "library_hero" } as GameArt,files).then(res => res).catch(fallback => fallback)
+                        icon: await gameart.get({ ...obj, type: "icon" } as GameArt).then(res => res).catch(fallback => fallback),
+                        gameartlibhero: await gameart.get({ ...obj, type: "library_hero" } as GameArt).then(res => res).catch(fallback => fallback)
                     }
                 }
 
@@ -680,17 +454,17 @@ export const listeners = {
                     !ra && worker && worker.webContents.send("steam3id",true)
 
                     const { steam3id, skipss } = ra ? { steam3id: 0, skipss: true } : await new Promise<{ steam3id: number, skipss?: boolean }>(resolve => ipcMain.once("steam3id",async (event,steam3id: number = 0,skipss?: boolean) => resolve({ steam3id, skipss })))
-                    const { icon, gameartlibhero } = ra || await getgameartimgs({ ...gameartobj, steam3id },gameartfiles)
+                    const { icon, gameartlibhero } = ra ?? await getgameartimgs({ ...gameartobj, steam3id })
                     const gamearticon = ra ? null : await gameart.convertICO(icon,tempdir)
 
                     skipss && sendtrackinfo(gamename,gamearticon || icon,gameartlibhero)
                 } catch (err) {
                     log.write("ERROR",`Error sending tracking info to Worker: ${err}`)
-
-                    const { icon, gameartlibhero } = ra || await getgameartimgs(gameartobj,gameartfiles)
+                    
+                    const { icon, gameartlibhero } = ra ?? await getgameartimgs(gameartobj)
                     const gamearticon = ra ? null : await gameart.convertICO(icon,tempdir)
 
-                    sendtrackinfo(gamename,gamearticon || icon,gameartlibhero)
+                    sendtrackinfo(gamename,gamearticon ?? icon,gameartlibhero)
                 }
             })
 
@@ -756,21 +530,29 @@ export const listeners = {
             })
             .then(() => {
                 win.setSize(width,height)
-                statwin && statwin.setSize(250,500)
-                gametimerwin && gametimerwin.setSize(250,100)
+
+                const extwinsmap = new Map<BrowserWindow | null,ExtWins>([
+                    [extwin,"ext"],
+                    [statwin,"stat"],
+                    [gametimerwin,"gametimer"]
+                ])
+
+                for (const [extwin,type] of extwinsmap) {
+                    if (!extwin) continue
+                    config.delete(`${type}winpos`) // Clear config values of active windows so `sanconfig.defaultextwins[type]` resets to default values (instead of re-applying existing persisted config values again)
+
+                    const { width, height } = sanconfig.defaultextwins[type]
+                    
+                    extwin.setSize(width,height)
+                    setwinbounds(config,type,extwin)
+                }
             })
             .finally(() => {
                 win.center()
                 win.show()
 
                 const { x, y } = win.getBounds()
-
-                return config.set({
-                    width: width,
-                    height: height,
-                    x: x,
-                    y: y
-                })
+                return config.set({ width, height, x, y })
             })
         }
 
@@ -799,27 +581,6 @@ export const listeners = {
         })
 
         ipcMain.on("resetwin",setwinsize)
-
-        ipcMain.on("releasegame",(event,skipdialog?: boolean) => {
-            const { noreleasedialog } = sanconfig.get().store
-            const showdialog = !skipdialog && !noreleasedialog
-
-            if (showdialog) {
-                win.show()
-                win.focus()
-            }
-
-            win.webContents.send("releasegame",!showdialog)
-        })
-
-        ipcMain.on("suspendresume",() => {
-            suspended ? ipcMain.emit("validateworker") : (worker && worker.close())
-            suspended = !suspended
-
-            log.write("INFO",`Worker ${suspended ? "suspended" : "resumed"}`)
-            win.webContents.send("suspendresume",suspended)
-            updatetray(tray)
-        })
 
         ipcMain.on("restartapp",() => {
             win.show()
@@ -852,10 +613,21 @@ export const listeners = {
             sanhelper.devmode && log.write("INFO",JSON.stringify(app.getLoginItemSettings(),null,4))
         })
 
+        // Clean up after installs of previous version
+        if (!sanhelper.devmode) {
+            const legacydir = update.getlegacydir()
+            const legacyversion = legacydir && /\(V(\d+\.\d+)\)/.exec(path.basename(legacydir))?.[1]
+            
+            if (legacyversion) {
+                const { desktop, startwin } = sanconfig.get().store
+                update.cleanup(legacyversion,desktop,startwin) // Calls `ipcMain.emit("startwin",null,true)`, so needs to be called after the "startwin" listener is set up
+            }
+        }
+
         ipcMain.on("restart",(event,reason: string) => {
             return new Promise(async (resolve,reject) => {
                 if (reason !== "Reset App confirmed by user") return resolve(reason)
-
+                    
                 await new Promise<void>(resolve => {
                     ipcMain.once("clearls",(event,msg) => {
                         log.write("INFO",msg as string)
@@ -876,6 +648,9 @@ export const listeners = {
             .then(msg => log.write("INFO",msg as string))
             .catch(err => log.write("ERROR",err as string))
             .finally(async () => {
+                if (appExiting) return
+                appExiting = true
+
                 app.relaunch(process.platform === "linux" && !sanhelper.devmode ? { execPath: process.env.APPIMAGE } : undefined)
                 log.write("EXIT",`Exited due to "restart" event: ${reason || `No restart reason provided.`}`)
 
@@ -897,7 +672,7 @@ export const listeners = {
             }
 
             const { x, y } = config.get(`${type}winpos`)
-            const { wintitle, width, height, minWidth, minHeight } = defaultextwins[type]
+            const { wintitle, width, height, minWidth, minHeight } = sanconfig.defaultextwins[type]
 
             const win = new BrowserWindow({
                 title: `Steam Achievement Notifier (V${sanhelper.version}): ${wintitle || "!!!MISSING"}`,
@@ -905,8 +680,8 @@ export const listeners = {
                 height,
                 minWidth,
                 minHeight,
-                x: x,
-                y: y,
+                x,
+                y,
                 autoHideMenuBar: true,
                 fullscreen: false,
                 fullscreenable: false,
@@ -925,16 +700,20 @@ export const listeners = {
                 }
             })
 
-            // `extwin` does not render content if transparency is set while HWA is disabled
-            type === "ext" && !config.get("nohwa") && win.setOpacity(config.get("extwinshow") ? 1 : (sanhelper.devmode ? 0.5 : 0))
+            type === "ext" && !config.get("nohwa") && win.setOpacity(config.get("extwinshow") ? 1 : (sanhelper.devmode ? 0.5 : 0)) // `extwin` does not render content if transparency is set while HWA is disabled
             type !== "ext" && win.setIgnoreMouseEvents(config.get(`${type}winaot`))
             type === "gametimer" && win.setAspectRatio(2.5/1)
+
+            if (type === "stat") {
+                win.on("moved",() => setwinbounds(config,"stat",statwin!))
+                win.on("resized",() => setwinbounds(config,"stat",statwin!))
+                win.on("will-resize",(event,bounds) => setprogressbarwinbounds(bounds,event))
+            }
 
             win.loadFile(path.join(__root,"dist","app",`${type}win.html`))
             sanhelper.devmode && sanhelper.setdevtools(win)
 
-            // Saved `config.get("statwinpos").height` value is not applied when positioned on a secondary monitor unless a timeout is used here
-            setTimeout(() => win.setBounds({ x, y, width, height }),250)
+            setTimeout(() => win.setBounds({ x, y, width, height }),250) // Saved `config.get("statwinpos").height` value is not applied when positioned on a secondary monitor unless a timeout is used here
 
             return win
         }
@@ -947,7 +726,7 @@ export const listeners = {
                 extwin.close()
                 extwin = null
             }
-
+            
             if (type === "stat") {
                 if (!statwin) return log.write("WARN",`"${type}win" not found`)
 
@@ -984,7 +763,7 @@ export const listeners = {
         ipcMain.on("extwin",(event,value: boolean) => {
             const config = sanconfig.get()
             const { notifymax } = config.store
-
+            
             if (value && notifymax > 1) {
                 log.write("WARN",`Max notifications currently set to ${notifymax}, and Stream Notifications does not support more than 1 notification at a time. Resetting to 1...`)
                 config.set("notifymax",1)
@@ -992,8 +771,7 @@ export const listeners = {
 
             win.webContents.send("notifymax",value)
 
-            // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
-            let reopenonlaunch = true
+            let reopenonlaunch = true // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
 
             extwin = createextwin(config,"ext",value)
             if (!extwin) return
@@ -1013,35 +791,46 @@ export const listeners = {
 
         ipcMain.on("extwinshow",(event,show: boolean) => extwin && extwin.setOpacity(show ? 1 : (sanhelper.devmode ? 0.5 : 0)))
         ipcMain.on("closeextwin",() => closewin("ext"))
-
+        
         ipcMain.on("extwinsstate",(event,payload: ExtWinsPayload) => {
             const { win, state } = payload
             extwinsstate[win] = state
         })
 
+        const setprogressbarwinbounds = (bounds: Electron.Rectangle,event?: any) => {
+            const config = sanconfig.get()
+            const { statwintype } = config.store
+            if (statwintype !== "progressbar") return
+
+            const ratio = 2.25
+            event?.preventDefault()
+
+            statwin!.setBounds({ ...bounds, height: Math.round(bounds.width / ratio) })
+        }
+
         ipcMain.on("statwin",(event,value: boolean) => {
             if (value && statwin) return log.write("WARN",`${defaultextwins.stat.wintitle} window already active`)
-
+            
             const config = sanconfig.get()
 
-            // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
-            let reopenonlaunch = true
-
+            let reopenonlaunch = true // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
+            
             statwin = createextwin(config,"stat",value)
             if (!statwin) return
-
+            
             ipcMain.once("statwinready",() => {
                 if (!statwin) return
 
-                const value = config.get("statwinaot")
-                value && statwin.webContents.send("statwinaot",value)
-
+                const { statwinaot, statwinunlockonly, statwinunlockonlydisplaytime } = config.store
+                
+                if (value) {
+                    statwin.webContents.send("statwinaot",statwinaot)
+                    statwin.webContents.send("statwinunlockonly",{ unlockonly: statwinunlockonly, displaytime: statwinunlockonlydisplaytime })
+                }
+                
                 const workerwin = extwinsstate.stat === "ra" ? raworker : worker
                 workerwin && workerwin.webContents.send("stats",true)
             })
-
-            statwin.on("moved",() => setwinbounds(config,"stat",statwin!))
-            statwin.on("resized",() => setwinbounds(config,"stat",statwin!))
 
             statwin.once("close",() => {
                 setwinbounds(config,"stat",statwin!)
@@ -1063,19 +852,53 @@ export const listeners = {
             statwin.webContents.send("statwinaot",value)
         })
 
+        ipcMain.on("statwintype",(event,value: "default" | "progressbar") => {
+            if (!statwin) return
+            
+            setTimeout(() => {
+                const { minWidth, minHeight } = sanconfig.defaultextwins["stat"] // Do not use the cached global (i.e. `defaultextwins["statwin"]`), as the dynamic values do not get updated
+                const bounds = statwin!.getBounds()
+
+                statwin!.setMinimumSize(minWidth,minHeight)
+
+                const newbounds = {
+                    x: roundbounds(bounds.x,"pos"),
+                    y: roundbounds(bounds.y,"pos"),
+                    width: roundbounds(Math.max(bounds.width,minWidth),"size"),
+                    height: roundbounds(Math.max(bounds.height,minHeight),"size")
+                }
+                
+                statwin!.setBounds(newbounds)
+                setprogressbarwinbounds(newbounds)
+
+                statwin!.webContents.send("statwintype",value)
+            },250) // New `minWidth`/`minHeight` are prevented on select change unless a timeout is used here
+        })
+
+        ipcMain.on("statwinunlockonly",(event,value: boolean,displaytime?: number,show?: boolean) => {
+            if (!statwin) return
+            const { statwinunlockonlydisplaytime } = sanconfig.get().store
+
+            statwin && statwin.webContents.send("statwinunlockonly",{
+                unlockonly: value,
+                displaytime: displaytime ?? statwinunlockonlydisplaytime,
+                show
+            })
+        })
+
         let runningstatwin: Record<"steam" | "ra",number> = { steam: 0, ra: 0 }
 
         ipcMain.on("stats",async (event,statsobj: StatsObj,init?: boolean) => {
             if (!statwin) return
-
+            
             const { appid, ra } = statsobj
             const active = ra ? "ra" : "steam"
             const inactive = ra ? "steam" : "ra"
 
             if (runningstatwin[inactive] !== 0) return log.write("WARN",`${defaultextwins.stat.wintitle} already active for ${inactive === "ra" ? "RA Game" : "App"}ID ${runningstatwin[inactive]}`)
-
+            
             runningstatwin[active] = appid
-
+            
             const section = ["settings","streaming","content"]
             const translations: StatsObjTranslations = {
                 nogame: await language.get("game",["app","content"]),
@@ -1090,13 +913,6 @@ export const listeners = {
             statwin.webContents.send("stats",statsobj,translations,init)
         })
 
-        ipcMain.on("statwinicon",(event,achievement: Achievement) => {
-            if (!worker) return statwin && statwin.webContents.send("statwinicon",null)
-
-            ipcMain.once(`iconpath_${achievement.apiname}`,(event,iconpath: string | null) => statwin && statwin.webContents.send(`iconpath_${achievement.apiname}`,iconpath))
-            worker.webContents.send("statwinicon",achievement)
-        })
-
         ipcMain.on("steamlang",() => statwin && worker && worker.webContents.send("steamlang"))
 
         ipcMain.on("shortcut",(event,shouldregister?: boolean) => {
@@ -1107,8 +923,6 @@ export const listeners = {
 
             const config = sanconfig.get()
             config.get("shortcuts") && (["main",...(config.get("trophymode") ? ["semi"] : []),"rare","plat"] as NotifyType[]).forEach(type => globalShortcut.register(config.get(`customisation.${type}.shortcut`) as string,() => win.webContents.send("shortcut",type)))
-
-            globalShortcut.register(config.get("releaseshortcut") as string,() => ipcMain.emit("releasegame"))
 
             for (const type of (["stat","gametimer"] as const)) {
                 globalShortcut.register(config.get(`${type}winshortcut`) as string,() => {
@@ -1127,7 +941,6 @@ export const listeners = {
                 ["audio",{ name: await language.get("audio"), extensions: ["mp3","wav","ogg","aac"] }],
                 ["dir",{ name: await language.get("folder"), extensions: [] }],
                 ["font",{ name: await language.get("font"), extensions: ["ttf","otf","woff","woff2"] }],
-                ["exe",{ name: await language.get("exepath",["linkgame","content"]), extensions: [ process.platform === "win32" ? "exe" : "*" ] }],
                 ["log",{ name: await language.get("logfile",["settings","ra","content"]), extensions: ["log","txt"] }],
                 ["sanbak",{ name: await language.get("backup",["settings","advanced","content"]), extensions: ["sanbak"] }]
             ])
@@ -1160,8 +973,8 @@ export const listeners = {
         ipcMain.on("notify",async (event,notify: Notify,iswebview?: "customiser" | "sspreview" | null,monitorid?: number) => {
             const config = sanconfig.get()
 
-            !iswebview && void trophyvideo.capture(notify)
-
+            if (!iswebview && !appExiting) void trophyvideo.capture(notify)
+            
             if (config.get("soundonly")) {
                 if (!iswebview) {
                     win.webContents.send("soundonly",notify.type)
@@ -1176,7 +989,7 @@ export const listeners = {
 
                 try {
                     const notifycopy = { ...notify }
-
+                    
                     delete (notifycopy as any).customisation
                     notifycopy.gameicon = !notify.ra ? path.join(sanhelper.temp,"gameicon.png").replace(/\\/g,"/") : notify.gameicon
 
@@ -1190,8 +1003,7 @@ export const listeners = {
             const { syncedtheme } = (await import("./usertheme")).usertheme
             notify.customisation = syncedtheme(config,notify.customisation)
 
-            // Set all notifications to use the same scaling when Max Notifications > 1
-            config.get("notifymax") > 1 && (notify.customisation = { ...notify.customisation, scale: config.get("customisation.main.scale") as number })
+            config.get("notifymax") > 1 && (notify.customisation = { ...notify.customisation, scale: config.get("customisation.main.scale") as number }) // Set all notifications to use the same scaling when Max Notifications > 1
 
             const { preset } = notify.customisation
 
@@ -1208,7 +1020,6 @@ export const listeners = {
                     notify,
                     options: {
                         title: `Steam Achievement Notifier (V${sanhelper.version}): Notification`,
-                        // show: false,
                         alwaysOnTop: true,
                         frame: false,
                         transparent: true,
@@ -1231,19 +1042,18 @@ export const listeners = {
                 }
 
                 queue.push({ ...wintypeobj, order: queue.length } as WinType)
-
+                
                 // Sort "plat" notifications to always display last
                 queue.sort((a,b) => {
-                    if (a.notify.type === "plat" && b.notify.type !== "plat") return 1
-                    if (a.notify.type !== "plat" && b.notify.type === "plat") return -1
+                    if (a.notify.type === "plat" && b.notify.type !== "plat") return 1   // "plat" after "main"/"semi"/"rare"
+                    if (a.notify.type !== "plat" && b.notify.type === "plat") return -1  // "main"/"semi"/"rare" before "plat"
+                    
+                    return a.order - b.order // Otherwise, preserve original order
+                }).forEach((obj,i) => obj.order = i) // Normalise to sequential order
 
-                    return a.order - b.order
-                }).forEach((obj,i) => obj.order = i)
-
-                // Safeguard to prevent duplicate `order` IDs if found
                 const orders = queue.map(obj => obj.order)
-                const duplicates = orders.some((order,i) => orders.indexOf(order) !== i)
-
+                const duplicates = orders.some((order,i) => orders.indexOf(order) !== i) // Safeguard to prevent duplicate `order` IDs if found
+                
                 if (duplicates) {
                     log.write("WARN",`Notification queue contains duplicate order IDs - renormalising...`)
                     queue.forEach((obj,i) => obj.order = i)
@@ -1256,8 +1066,9 @@ export const listeners = {
             const __temp = sanhelper.temp
             const steam3id = notify.steam3id
             const hqicon = sanhelper.gethqicon(appid)
+            const keypath = `customisation.${notify.type}`
 
-            if (config.get(`customisation.${notify.type}.bgstyle`) === "gameart" || config.get(`customisation.${notify.type}.usegameicon`)) {
+            if (config.get(`${keypath}.bgstyle`) === "gameart" || config.get(`${keypath}.usegameicon`)) {
                 if (notify.ra) {
                     for (const [key,value] of Object.entries({
                         icon: notify.gameicon!,
@@ -1267,10 +1078,9 @@ export const listeners = {
                         gameartobj[key] = value
                     }
                 } else {
-                    // Gets all Game Art img files and assigns them to the global "gameartobj" object
+                    // Gets all Game Art img files
                     for (const [key,value] of Object.entries(await gameart.getall(
                         { appid, hqicon, steam3id, steampath },
-                        gameartfiles,
                         __temp,
                         __root
                     ))) {
@@ -1278,9 +1088,9 @@ export const listeners = {
                     }
                 }
             }
-
+            
             if (iswebview === "customiser") {
-                const { ssalldetails, screenshots, notify1line } = config.store
+                const { ssalldetails, screenshots, notifylinemode, notifyoverflow } = config.store
                 const { icon, libhero, logo } = gameartobj
 
                 return win.webContents.send("customisernotify",{
@@ -1296,11 +1106,11 @@ export const listeners = {
                     gamearticon: icon,
                     gameartlibhero: libhero,
                     gameartlogo: logo,
-                    notify1line
+                    notifylinemode,
+                    notifyoverflow
                 } as Info)
             }
 
-            worker && worker.webContents.send("steam3id")
             preset !== "os" && notify.customisation.ssenabled && await screenshot.configuresrc(notify,monitorid)
 
             win.webContents.send("queue",queue)
@@ -1309,7 +1119,7 @@ export const listeners = {
 
         const buildnotify = async (notify: Notify): Promise<BuildNotifyInfo> => {
             const config = sanconfig.get()
-            const { id, type, customisation, gamename, steam3id, apiname, icon, percent, hidden } = notify
+            const { id, type, customisation, gamename, steam3id, apiname, icon, percent, hidden, setname } = notify
 
             return {
                 id,
@@ -1318,15 +1128,16 @@ export const listeners = {
                 gamename,
                 steam3id,
                 apiname,
-                unlockmsg: `${(customisation.usegametitle && (gamename || await language.get("gametitle"))) || customisation.customtext || (notify.type === "plat" ? await language.get("congrats") : await language.get("achievementunlocked"))}`,
-                title: type === "plat" ? await language.get("gamecomplete") : notify.name,
-                desc: type === "plat" ? (config.get("platcustomtext") || await language.get("gamecompletedesc")) : notify.desc,
+                name: notify.name,
+                unlockmsg: (customisation.usecustomtext && sanhelper.resolvevars(customisation.customtextunlockmsg,notify)) || (type === "set" ? (gamename || await language.get("gametitle")) : notify.type === "plat" ? await language.get("congrats") : await language.get("achievementunlocked")),
+                title: (customisation.usecustomtext && sanhelper.resolvevars(customisation.customtexttitle,notify)) || (type === "set" ? setname : type === "plat" ? await language.get("gamecomplete") : notify.name),
+                desc: (customisation.usecustomtext && sanhelper.resolvevars(customisation.customtextdesc,notify)) || (type === "set" ? await language.get("setcomplete") : type === "plat" ? await language.get("gamecompletedesc") : notify.desc),
                 icon,
                 percent: {
-                    value: percent,
+                    value: sanhelper.plattype(type) ? 0 : percent,
                     rarity: config.get("rarity"),
                     semirarity: config.get("semirarity"),
-                    showpercent: config.get("showpercent")
+                    isplat: sanhelper.plattype(type)
                 },
                 hidden
             } as BuildNotifyInfo
@@ -1335,25 +1146,25 @@ export const listeners = {
         const setnotifybounds = (dims: { width: number, height: number, x?: number, y?: number },type: NotifyType | null,offset = 20,wintype?: "extwin" | "sswin",customisation?: Customisation) => {
             const config = sanconfig.get()
             if (config.get("soundonly")) return
-
+        
             const custompos = customisation ? customisation.custompos : config.get(`customisation.${type}.custompos`) as { x: number, y: number }
             const monitor = (dims.x !== undefined && dims.y !== undefined) ? screen.getDisplayNearestPoint({ x: dims.x, y: dims.y }) : ((customisation ? customisation.usecustompos : (config.get(`customisation.${type}.usecustompos`))) ? screen.getDisplayNearestPoint({ x: custompos.x, y: custompos.y }) : screen.getPrimaryDisplay())
             const scale = type ? (customisation ? customisation.scale : config.get(`customisation.${type}.scale`) as number) / 100 : 1
-
+        
             // "screenwidth"/"screenheight" already have scaleFactor applied when returned as Electron.Display
             const screenwidth = monitor.bounds.width
             const screenheight = monitor.bounds.height
             const notifywidth = dims.width * scale
             const ssheight = (type && wintype !== "sswin" && config.get("screenshots") === "overlay" && customisation && customisation.ssdisplay) ? 175 : 0
             const notifyheight = (dims.height + ssheight) * scale
-
+        
             const bordersize = 50
             const glowsize = type ? bordersize * scale : 0
 
             // `!offset ? 0 : ...` fixes issue where presets containing HTML with a `meta` tag "offset" attribute value of 0 would still be assigned an offset, causing incorrect placement
             const top = !offset ? 0 : ((glowsize / 2) * -1) + (bordersize / 2)
             const bottom = !offset ? 0 : (glowsize / 2) - (bordersize / 2)
-
+        
             const positions = {
                 topleft: { x: top, y: top },
                 topcenter: { x: (screenwidth / 2) - ((notifywidth + glowsize) / 2), y: top },
@@ -1362,9 +1173,9 @@ export const listeners = {
                 bottomcenter: { x: (screenwidth / 2) - ((notifywidth + glowsize) / 2), y: (screenheight - (notifyheight + glowsize) + bottom) },
                 bottomright: { x: (screenwidth - (notifywidth + glowsize) + bottom), y: (screenheight - (notifyheight + glowsize) + bottom) }
             } as Positions
-
+        
             const { x, y } = (type && wintype === "extwin") ? { x: 0, y: 0 } : (type ? (((customisation ? customisation.usecustompos : config.get(`customisation.${type}.usecustompos`)) ? custompos : positions[(customisation ? customisation.pos : config.get(`customisation.${type}.pos`)) as "topleft" | "topcenter" | "topright" | "bottomleft" | "bottomcenter" | "bottomright"])) : positions[config.get("nowtrackingpos")])
-
+        
             return {
                 width: notifywidth + glowsize,
                 height: notifyheight + glowsize,
@@ -1375,8 +1186,9 @@ export const listeners = {
 
         const shownotify = (win: BrowserWindow,bounds: { width: number, height: number, x: number, y: number },isextwin?: boolean,istrackwin?: boolean) => {
             const { width, height, x, y } = bounds
-            const offscreenpx: number | null = process.platform === "linux" && !sanconfig.get().store.extwinnotify ? 10000  : null
-
+            const { extwin, extwinnotify } = sanconfig.get().store
+            const offscreenpx: number | null = process.platform === "linux" && extwin && !extwinnotify ? 10000  : null
+            
             isextwin && win.setResizable(true)
             win.setSize(Math.round(width),Math.round(height))
 
@@ -1402,7 +1214,7 @@ export const listeners = {
             for (const queueobj of queue) {
                 queueobj.order -= 1
             }
-
+            
             if (type === "Notification") {
                 // `toastXML` overrides all other options on Windows, but not on other platforms
                 notifywins.set(notify.id,new Notification({
@@ -1451,7 +1263,7 @@ export const listeners = {
                         backgroundThrottling: false,
                         offscreen: {
                             deviceScaleFactor: screen.getPrimaryDisplay().scaleFactor
-                        } as any
+                        }
                     }
                 }))
 
@@ -1474,12 +1286,11 @@ export const listeners = {
                     offscreenwin.loadFile(basehtml)
                     offscreenwin.setIgnoreMouseEvents(true)
 
-                    // Send img data to offscreen window if `extwin` is active
-                    offscreenwin.webContents.on("paint",(event,_,img) => extwin && extwin.webContents.send("imgdata",img.toDataURL()))
+                    offscreenwin.webContents.on("paint",(event,_,img) => extwin && extwin.webContents.send("imgdata",img.toDataURL())) // Send img data to offscreen window if `extwin` is active
                 }
 
                 const notifyinfo = async (isextwin?: boolean) => {
-                    const { audiosrc, ssalldetails, screenshots, notify1line } = config.store
+                    const { audiosrc, ssalldetails, screenshots, notifylinemode, notifyoverflow } = config.store
                     const { appid, steam3id } = info
                     const steampath = sanhelper.steampath
                     const hqicon = notify.ra ? notify.gameicon : sanhelper.gethqicon(appid)
@@ -1499,7 +1310,8 @@ export const listeners = {
                         gamearticon: icon,
                         gameartlibhero: libhero,
                         gameartlogo: logo,
-                        notify1line,
+                        notifylinemode,
+                        notifyoverflow,
                         ra: notify.ra
                     } as Info
                 }
@@ -1509,9 +1321,9 @@ export const listeners = {
                 ipcMain.once(`offscreenready_${notify.id}`,async () => offscreenwin && offscreenwin.webContents.send("notify",await notifyinfo(true)))
 
                 notifywin.once("ready-to-show",async () => {
-                    const { notifymax } = config.store
+                    const { notifymax } = config.store                    
                     const info = await notifyinfo()
-
+                    
                     notifymax > 1 && info.customisation.preset !== "os" && audio.playhighestpriority(info,info.info.type) // Play the audio for the highest priority notification
                     ;(notifywin as BrowserWindow).webContents.send("notify",info,notify.id)
 
@@ -1524,27 +1336,36 @@ export const listeners = {
                         }
                     }
                 })
-
+    
                 config.get("notifydebug") && sanhelper.setdevtools(notifywin)
-                config.get("nvda") && clipboard.writeText(`${info.unlockmsg}. ${info.title}. ${info.desc}.`)
+                
+                config.get("nvda") && (async () => {
+                    try {
+                        await clipboard.writeText(`${info.unlockmsg}. ${info.title}. ${info.desc}.`)
+                        log.write("INFO",`Achievement text written to clipboard successfully`)
+                    } catch (err) {
+                        log.write("ERROR",`Unable to write achievement text to clipboard: ${(err as Error).message}`)
+                    }
+                })()
+                
                 config.get("customtrigger") && setTimeout(async () => {
                     const { jstosteamkeycodes, steamkeycodes } = await import("./keycodes")
                     const sckeys = config.get("customtriggershortcut").split("+")
                     const keypresses: (string | number)[] = []
-
+                    
                     for (const sckey of sckeys) {
                         const hotkey = `KEY_${jstosteamkeycodes.get(sckey) || sckey}`
                         const steamkeycode = steamkeycodes.get(hotkey)
                         const value = steamkeycode?.[process.platform === "win32" ? 0 : 1]
 
-                        // Ensure 0x-based keycodes are not accidentally excluded by checking specifically for `null`/`undefined`
-                        ;(value !== null && value !== undefined) ? keypresses.push(value) : log.write("WARN",`Custom Trigger not activated due to invalid key "${sckey}"`)
+                        ;(value !== null && value !== undefined) ? keypresses.push(value) : log.write("WARN",`Custom Trigger not activated due to invalid key "${sckey}"`) // Ensure 0x-based keycodes are not accidentally excluded by checking specifically for `null`/`undefined`
                     }
 
                     if (keypresses.length < sckeys.length) return log.write("WARN",`Custom Trigger failed due to invalid key(s)`)
 
                     sanhelper.triggerkeypress(keypresses)
                 },((config.get(config.get("customtriggerusedisplaytime") ? `customisation.${notify.type}.displaytime` : "customtriggerdelay") as number) * 1000) + (config.get("customtriggerusedisplaytime") ? 1000 : 0))
+    
                 ipcMain.once("notifyready",(event,res: Res) => {
                     const { msg, dims } = res
 
@@ -1562,7 +1383,7 @@ export const listeners = {
                             const top = pos.startsWith("top")
 
                             let stack = posmap.get(pos)
-
+                            
                             if (!stack) {
                                 stack = { y: bounds.y, items: [] }
                                 posmap.set(pos,stack)
@@ -1571,11 +1392,11 @@ export const listeners = {
                             let offset = 0
 
                             const { notifyspace, customisation } = config.store
-
+                            
                             for (const item of stack.items) {
                                 offset += item.bounds.height + Math.round(notifyspace * (customisation[item.type].scale / 100))
                             }
-
+                            
                             bounds.y = top ? stack.y + offset : stack.y - offset
 
                             stack.items.push({ id: notify.id, win: notifywin, bounds, type: notify.type })
@@ -1584,7 +1405,7 @@ export const listeners = {
 
                         shownotify(win,bounds,isextwin)
                     }
-
+                    
                     preparewin(notifywin as BrowserWindow)
                     extwin && [(offscreenwin as BrowserWindow),extwin].forEach(win => preparewin(win,true))
                     ipcMain.emit(`offscreenready_${notify.id}`)
@@ -1592,23 +1413,30 @@ export const listeners = {
             }
 
             const notifywin = notifywins.get(notify.id)! as BrowserWindow
-            const offscreenwin = offscreenwins.get(notify.id)! as BrowserWindow
+            const offscreenwin = offscreenwins.get(notify.id)! as BrowserWindow 
 
             (config.get("audiosrc") === "app" || notifywin instanceof Notification && config.get("audiosrc") !== "off") && win.webContents.send("appaudio",notify.type)
 
             runningmap.set(notify.id,notifywin)
 
-            // Sends event to `createsswin()` to build screenshot for `notify.id`
-            ipcMain.emit(`${notify.id}`)
+            ipcMain.emit(`${notify.id}`) // Sends event to `createsswin()` to build screenshot for `notify.id`
+            
+            const { statwinunlockonly, statwinunlockonlydisplaytime, statwinunlockonlysync } = config.store
+            statwin && ipcMain.emit("statwinunlockonly",null,statwinunlockonly,statwinunlockonlysync ? config.get(`customisation.${notify.type}.displaytime`) : statwinunlockonlydisplaytime,true)
 
             win.webContents.send("notifyprogress",notify.customisation.displaytime)
             log.write("INFO",`"${notify.apiname}" | unlocktime: ${notify.unlocktime} | notifytime: ${new Date(Date.now()).toISOString()}`)
+
+            config.get("logresourceusage") && (async () => {
+                log.write("INFO",`[RESOURCEUSAGE] System:\n\n${JSON.stringify(await resourceusage.system(),null,4)}`)
+                log.write("INFO",`[RESOURCEUSAGE] App:\n\n${JSON.stringify(await resourceusage.app(),null,4)}`)
+            })()
 
             const notifyfinished = (id: number) => {
                 notifywin instanceof BrowserWindow ? notifywin.webContents.send("notifyfinished",id) : ipcMain.emit("notifyfinished",null,id)
 
                 log.write("INFO",`Animation for ID ${id} finished - closing notification window...`)
-
+                
                 if (extwin) {
                     if (!offscreenwin) return log.write("WARN",`"offscreenwin" not found - cannot send "notifyfinished" ipc event`)
                     offscreenwin.webContents.send("notifyfinished",id)
@@ -1626,7 +1454,7 @@ export const listeners = {
             const notify = { id: Array.from(notifywins.keys()).find(key => key === id) }
             const notifywin = notifywins.get(id)
             const offscreenwin = offscreenwins.get(id)
-
+            
             if (!notify.id || notify.id !== id || !notifywin) return
 
             try {
@@ -1701,20 +1529,20 @@ export const listeners = {
             const notifywin = id ? notifywins.get(id) : null
             const offscreenwin = id ? offscreenwins.get(id) : null
             if (!id || !notifywin) return log.write("ERROR",`No ${!id ? "ID" : `window for ID ${id}`} found`)
-
+            
             try {
                 notifywin && (notifywin instanceof BrowserWindow ? notifywin.destroy() : notifywin.close()) // Destroys/closes the window
                 notifywins.delete(id)
-
+    
                 offscreenwin && offscreenwin.destroy() // Destroys/closes the window
                 offscreenwins.delete(id)
 
                 // Emit dummy events to trigger `.once()` listeners, which removes them for subsequent notifications
                 // Note: "notifyready" event cannot be triggered here, as it causes an error which prevents subsequent notifications from displaying
                 ;["notifyfinished","animend"].forEach(event => ipcMain.emit(event,null,id))
-
+                
                 id && runningmap.delete(id)
-
+    
                 win.webContents.send("notifyprogress",0,true) // Resets UI progress circle
             } catch (err) {
                 success = false
@@ -1742,7 +1570,7 @@ export const listeners = {
             const { width: notifywidth, height: notifyheight } = sanhelper.getpresetbounds(`customisation.${type}.preset`)
             const { width, height } = setnotifybounds({ width: Math.round(notifywidth), height: Math.round(notifyheight) },type) as { width: number, height: number }
             const customisation = config.get(`customisation.${type}`) as Customisation
-
+            
             poswin = new BrowserWindow({
                 title: `Steam Achievement Notifier (V${sanhelper.version}): Notification Position`,
                 width: Math.round(width),
@@ -1814,7 +1642,7 @@ export const listeners = {
 
         let logwin: BrowserWindow | null = null
 
-        ipcMain.on("logwin",(event,logcontents: string,logtype: string) => {
+        ipcMain.on("logwin",(event,logcontents: string,logtype: LogFiles | "bak") => {
             if (logwin) return
 
             logwin = new BrowserWindow({
@@ -1841,36 +1669,19 @@ export const listeners = {
             sanhelper.devmode && sanhelper.setdevtools(logwin)
 
             ipcMain.once("logwinready",event => event.reply("updatelogwin",logcontents,logtype))
+            
             logwin.once("closed",() => {
                 log.write("EXIT",`"App Log" window closed`)
                 logwin = null
-                sanconfig.get().set("logwin","san") // Reset "logtype" to "san" on exit
+                sanconfig.get().set("logtype","san") // Reset "logtype" to "san" on exit
             })
         })
 
-        ipcMain.on("updatelogwin",(event,logcontents: string,logtype: "san" | "rust" | "sanhelperrs" | "bak",filename?: string) => logwin && logwin.webContents.send("updatelogwin",logcontents,logtype,filename))
-        ipcMain.on("updatelogtype",(event,logtype,filename?: string) => {
+        ipcMain.on("updatelogwin",(event,logcontents: string,logtype: LogFiles | "bak",filename?: string) => logwin && logwin.webContents.send("updatelogwin",logcontents,logtype,filename))
+        
+        ipcMain.on("updatelogtype",(event,logtype: LogFiles | "bak",filename?: string) => {
             sanconfig.get().set("logtype",logtype)
             win.webContents.send("updatelogtype",logtype,filename)
-        })
-
-        ipcMain.on("steam3id",async (event,steam3id: number,skipss?: boolean) => {
-            if (skipss) return log.write("INFO",`"skipss" received - skipping screenshot...`)
-            if (!sanconfig.get().store.steamss) return log.write("INFO",`"steamss" not active`)
-
-            try {
-                const VDF = await import("simple-vdf")
-                const localconfig = fs.readFileSync(path.join(sanhelper.steampath,"userdata",`${steam3id}`,"config","localconfig.vdf")).toString()
-                const { InGameOverlayScreenshotHotKey } = VDF.parse(localconfig).UserLocalConfigStore.system || "KEY_F12"
-
-                const { steamkeycodes } = await import("./keycodes")
-                const hotkey = steamkeycodes.get(InGameOverlayScreenshotHotKey)?.[0]
-                if (!hotkey) return log.write("WARN",`"${InGameOverlayScreenshotHotKey}" not found in "steamkeycodes" Map`)
-
-                sanhelper.triggerkeypress([hotkey])
-            } catch (err) {
-                log.write("ERROR",`Error triggering Steam screenshot: ${err}`)
-            }
         })
 
         const listenersvars = {
@@ -1903,7 +1714,7 @@ export const listeners = {
 
         ipcMain.on("importtheme",async event => {
             const impdialog = dialog.showOpenDialogSync({
-                title: `Steam Achievement Notifier (V1.9): Import Theme`,
+                title: `Steam Achievement Notifier (V${sanhelper.version}): Import Theme`,
                 properties: [
                     "openFile",
                     "dontAddToRecent"
@@ -1952,10 +1763,8 @@ export const listeners = {
 
         ipcMain.on("storekey",async (event,key: string) => {
             const { safeStorage } = await import("electron")
-
-            // safeStorage encryption is not available on Steam Deck
-            const encrypted = key.length ? (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(key).toString("base64") : key) : ""
-
+            const encrypted = key.length ? (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(key).toString("base64") : key) : "" // safeStorage encryption is not available on Steam Deck
+    
             const config = sanconfig.get()
             config.set("rakey",encrypted)
             log.write("INFO",`"rakey"${safeStorage.isEncryptionAvailable() ? " securely" : ""} stored in config successfully`)
@@ -1966,8 +1775,9 @@ export const listeners = {
         const decryptrakey = async (key: string): Promise<string | Error> => {
             try {
                 const { safeStorage } = await import("electron")
-                return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(key,"base64")) : sanconfig.get().store.rakey
+                return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(key,"base64")) : key
             } catch (err) {
+                sanconfig.get().set("rakey","") // Reset "rakey" in config on decryption failure to prompt user to re-enter
                 return err as Error
             }
         }
@@ -1980,30 +1790,33 @@ export const listeners = {
         ipcMain.on("ragame",async (event,status: RAStatus,ragame?: RAGame) => win.webContents.send("ragame",status,ragame))
         ipcMain.on("emu",(event,_emu: string | null) => emu = _emu) // Updates global `emu` variable with name of current emulator (or `null` if nothing is running)
         ipcMain.on("getemu",event => ipcMain.emit("sendemu",null,emu)) // Sends emulator name to `screenshot.ts` if `notify.ra` is true
+        ipcMain.on("raconnection",(event,raconnection: RAConnection) => {
+            win.show()
+            win.focus()
+            win.webContents.send("raconnection",raconnection) // Forward RA connection events from `raworker.ts` to `renderer.ts`
+        })
 
         ipcMain.on("betaunsupported",() => {
             if (!sanhelper.beta) return
-            const config = sanconfig.get()
 
             setTimeout(() => {
                 worker && worker.destroy()
                 worker = null
-            },(config.get("initdelay") * 1000) + 1000)
+            },1000)
 
-            updatetray(tray,undefined,undefined,undefined,true)
+            updatetray(tray)
         })
 
-        ipcMain.on("addtosteam",(event,imgpath: string,width: number,height: number) => {
-            if (!fs.existsSync(imgpath)) return log.write("WARN",`Unable to add media to Steam: "${imgpath}" does not exist`)
-            worker && worker.webContents.send("addtosteam",imgpath,width,height)
-        })
+        // ipcMain.on("addtosteam",(event,imgpath: string,width: number,height: number) => {
+        //     if (!fs.existsSync(imgpath)) return log.write("WARN",`Unable to add media to Steam: "${imgpath}" does not exist`)
+        //     worker && worker.webContents.send("addtosteam",imgpath,width,height)
+        // })
 
         ipcMain.on("gametimerwin",(event,value: boolean) => {
             if (value && gametimerwin) return log.write("WARN",`${defaultextwins.gametimer.wintitle} window already active`)
             const config = sanconfig.get()
-
-            // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
-            let reopenonlaunch = true
+            
+            let reopenonlaunch = true // If `reopenonlaunch` is true when the app closes, the window reopens next time the app is launched (as it writes bool value to config)
 
             gametimerwin = createextwin(config,"gametimer",value)
             if (!gametimerwin) return
@@ -2039,13 +1852,12 @@ export const listeners = {
             const inactive = ra ? "steam" : "ra"
 
             if (runninggametimer[inactive].appid !== 0) return log.write("WARN",`${defaultextwins.gametimer.wintitle} already active for ${inactive === "ra" ? "RA Game" : "App"}ID ${runninggametimer[inactive].appid}`)
-
+            
             if (appid) {
                 runninggametimer[active].appid = appid
                 if (runninggametimer[active].started === 0) runninggametimer[active].started = Date.now()
             } else {
-                // Fixes issue where Game Timer will continue to count up after game has exited if Game Timer option is not enabled
-                !gametimerwin && runninggametimer[active].appid && ipcMain.emit("stopgametimer",null,runninggametimer[active].appid,active,true)
+                !gametimerwin && runninggametimer[active].appid && ipcMain.emit("stopgametimer",null,runninggametimer[active].appid,active,true) // Fixes issue where Game Timer will continue to count up after game has exited if Game Timer option is not enabled
             }
 
             // Fixes issue where Game Timer entry for the active game will not be written to localStorage if the Game Timer option is not enabled at game launch, which then causes an error when `gametimer.stop()` is called after closing the game
@@ -2077,10 +1889,10 @@ export const listeners = {
                 const activetimers = Object.entries(runninggametimer).filter(([_,timer]) => timer.appid !== 0 && timer.started !== 0)
                 if (!activetimers.length) throw new Error(`No active Game Timer found for AppID ${appid}`)
                 if (activetimers.length > 1) throw new Error("Multiple active Game Timers found")
-
+                
                 const [active] = activetimers[0] as ["steam" | "ra",RunningGameTimer]
                 runninggametimer[active].started = Date.now()
-
+    
                 gametimerwin.webContents.send("resetgametimer",runninggametimer[active])
             } catch (err) {
                 ipcMain.emit("resetgametimerstatus",null,undefined,err as Error)
@@ -2092,7 +1904,7 @@ export const listeners = {
         ipcMain.on("gametimerappid",async event => {
             const appid = await new Promise<number | null>(resolve => {
                 if (!gametimerwin) return resolve(null)
-
+                
                 ipcMain.once("gametimerwinappid",(event,appid: number) => resolve(appid))
                 gametimerwin.webContents.send("gametimerwinappid")
             })
@@ -2108,6 +1920,17 @@ export const listeners = {
 
             gametimerwin.webContents.send("gametimerwinaot",value)
         })
+
+        ipcMain.on("copylog",async (event,contents: string) => {
+            try {
+                await clipboard.writeText(contents)
+                log.write("INFO",`Log contents written to clipboard successfully`)
+            } catch (err) {
+                log.write("ERROR",`Unable to write log contents to clipboard: ${(err as Error).message}`)
+            }
+        })
+
+        ipcMain.on("uimode",(event,value: "basic" | "advanced") => win.webContents.send("uimode",value))
 
         return
     }

@@ -102,7 +102,7 @@ const raAchievementApiName = (notify: Notify): string | null => {
 }
 
 const baseShouldUpload = (notify: Notify,filePath: string): boolean => {
-    if (notify.istestnotification || notify.apiname === "PLAT_NOTIFICATION")
+    if (!notify.unlocked || notify.istestnotification || notify.type === "plat" || notify.type === "set" || notify.apiname === "PLAT_NOTIFICATION")
         return false
 
     return !!notify.appid

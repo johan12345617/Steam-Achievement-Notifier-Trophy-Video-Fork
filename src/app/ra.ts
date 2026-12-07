@@ -1,59 +1,84 @@
 import { ipcRenderer } from "electron"
 import fs from "fs"
-import { buildAuthorization, getGameInfoAndUserProgress } from "@retroachievements/api"
+import path from "path"
+import { buildAuthorization, getGameInfoAndUserProgress, getGame } from "@retroachievements/api"
 import { sanhelper } from "./sanhelper"
 import { sanconfig } from "./config"
 import { log } from "./log"
-import { downloadicon } from "./achievement"
-import { usertheme } from "./usertheme"
-
+import { sanachievement } from "./achievement"
+import { sannotify } from "./notify"
+ 
 export const rasupported = [
     "retroarch",
     "dolphin",
     "pcsx2",
     "duckstation",
-    "ppsspp"
+    "ppsspp",
+    "flycast"
 ]
-
+ 
 export const raelems = [...rasupported].flatMap(id => [id,`${id}path`])
-
 export let emu: string | null = null
-
 const logmap = new Map<string,string>()
-
+ 
 export const getlogmap = () => {
     const config = sanconfig.get()
-
+ 
     for (const emu of rasupported) {
         const enabled = config.get("raemus").includes(emu)
         const installdir = (config.get(`${emu}path`) as string).replace(/\\/g,"/")
         if (installdir) enabled ? logmap.set(emu,installdir.replace(/\\/g,"/")) : logmap.delete(emu)
     }
-
+ 
     return logmap
 }
 
-const getauth = async (username: string,apikey: string) => {
-    if (!username || !apikey) throw new Error(`Unable to locate "${!username ? "username" : "apikey"}" in config`)
+const decryptkey = (apikey: string) => new Promise<string | Error>(resolve => {
+    ipcRenderer.once("decryptrakey",(event,decrypted: string | Error) => resolve(decrypted))
+    ipcRenderer.send("decryptrakey",apikey)
+})
 
-    const decrypted = await new Promise<string | Error>(resolve => {
-        ipcRenderer.once("decryptrakey",(event,decryptedkey: string | Error) => resolve(decryptedkey))
-        ipcRenderer.send("decryptrakey",apikey)
-    })
+const getuserdata = async (username: string,apikey: string): Promise<(RAConnectionSuccess & { key: string }) | RAConnectionFailure> => {
+    if (!username || !apikey) return { ok: false, reason: "credentials", msg: `Unable to locate "${!username ? "username" : "apikey"}" in config` }
 
-    if (decrypted instanceof Error) {
-        log.write("ERROR",`Unable to decrypt "apikey" in config: ${decrypted.message}`)
-        return null
-    }
+    const decrypted = await decryptkey(apikey)
+    if (decrypted instanceof Error) return { ok: false, reason: "decrypt", msg: decrypted.message }
 
-    return buildAuthorization({ username, webApiKey: decrypted })
+    return { ok: true, key: decrypted }
+}
+ 
+const getauth = async (username: string,apikey: string,dialog?: boolean) => {
+    const userdata = await getuserdata(username,apikey)
+    if (userdata.ok) return buildAuthorization({ username, webApiKey: userdata.key })
+
+    if (userdata.reason === "credentials") throw new Error(userdata.msg)
+
+    log.write("ERROR",`Unable to decrypt "apikey" in config: ${userdata.msg}`)
+    dialog && ipcRenderer.send("raconnection",userdata as RAConnection) // RA API errors in `raworker.ts` on game start are forwarded to `renderer.ts` to show dialog
+    return null
 }
 
+export const checkraconnection = async (username: string,apikey: string): Promise<RAConnection> => {
+    const userdata = await getuserdata(username,apikey)
+    if (!userdata.ok) return userdata
+
+    const res = await fetch(`https://retroachievements.org/API/API_GetUserProfile.php?${new URLSearchParams({ z: username, y: userdata.key, u: username })}`,{ signal: AbortSignal.timeout(10000) }).catch((err: Error) => err) // Fetch instead of using `getUserProfile`, as the RA lib just throws a generic `Error` with the status code in `err.message`
+ 
+    if (res instanceof Error) return { ok: false, reason: "network", msg: res.message }
+    if (res.ok) return { ok: true }
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "auth", msg: `${res.status} ${res.statusText}` }
+    if (res.status === 404) return { ok: false, reason: "user", msg: `${res.status} ${res.statusText}` }
+ 
+    return { ok: false, reason: "server", msg: `${res.status} ${res.statusText}` }
+}
+ 
 // Custom action overrides for specific emulators that do not follow the standard default log file pattern
 const customactions = new Map<string,RAActions>([
-    ["duckstation",{ start: /Identified game: (\d+)/i, stop: null, achievement: null, mode: /Hardcore enabled/i }]
+    ["duckstation",{ start: /Identified game: (\d+)/i, stop: null, achievement: null, mode: /Hardcore enabled/i }],
+    ["ppsspp",{ start: null, stop: /(?:Unloading game (\d+)|Achievements shut down\.)/i, achievement: null }],
+    ["flycast",{ start: /RA: game (\d+) loaded:/i, stop: /RA: game unloaded/i, achievement: /RA: Achievement .+ \((\d+)\) for game .+ unlocked/i }]
 ])
-
+ 
 const actionmap = (emu: string) => {
     const defaultactions: RAActions = { start: null, stop: null, achievement: null }
     const { start, stop, achievement, mode } = customactions.get(emu) || defaultactions
@@ -65,20 +90,20 @@ const actionmap = (emu: string) => {
         ...(mode ? [["mode",mode]] as const : [])
     ])
 }
-
+ 
 let lastaction: LogAction | null = null
-
+ 
 // Splits log file into "session chunks":
 // - If no lines matching regex are found, don't do anything until a new "start" action is found
 // - If the last found action is "stop", don't do anything and wait for the next "start" action to begin tracking newly-logged achievements
 // - If the last found action is "start", start the next session from this point and assume the game is currently running
 const getsessionchunk = (key: string,lines: string[]): string[] => {
     const [start,stop] = [...actionmap(key).values()]
-
+ 
     if (!start) return []
-
+ 
     let startindex: number | null = null
-
+ 
     // Using traditional `for` loop allows iterating lines in reverse order to begin parsing from start of log file
     for (let i = lines.length - 1; i >= 0; i--) {
         const line = lines[i]
@@ -90,18 +115,18 @@ const getsessionchunk = (key: string,lines: string[]): string[] => {
             break
         }
     }
-
+ 
     if (!startindex) return []
     return lines.slice(startindex)
 }
-
+ 
 export const getlastactions = (key: string,file: string): LogAction[] => {
     const contents = getsessionchunk(key,fs.readFileSync(file).toString().split("\n")).reverse()    
     const actions = actionmap(key)
     const moderegex = actions.get("mode")
-
+ 
     const lastactions: LogAction[] = []
-
+ 
     for (const line of contents) {
         for (const [action,regex] of actions) {
             if (action === "mode") continue
@@ -109,19 +134,19 @@ export const getlastactions = (key: string,file: string): LogAction[] => {
             
             if (match) {
                 let mode: "hard" | "soft" | undefined = undefined
-
+ 
                 if (action === "start") {
                     if (moderegex) mode = (line.match(moderegex) ?? contents.find(line => moderegex.test(line))?.match(moderegex)) ? "hard" : "soft"
                     if (!mode) mode = match[2] === "enabled" ? "hard" : "soft"
                 }
-
+ 
                 const newaction = { key, file, action, value: match[1] ? parseInt(match[1]) : null, mode }
-
+ 
                 if (!lastactions.length && action === "stop") {
                     lastaction = newaction
                     return [newaction]
                 }
-
+ 
                 if (action === "stop") continue
     
                 if (!lastaction || lastaction.action !== newaction.action || lastaction.value !== newaction.value) {
@@ -134,42 +159,48 @@ export const getlastactions = (key: string,file: string): LogAction[] => {
             }
         }
     }
-
+ 
     return lastactions.filter(action => action.action !== "idle")
 }
-
+ 
 let gameid = 0
 let ramode: "hard" | "soft" = "hard"
 let nowtrackingshown = false
+let hasshown = false
+ 
 export let racached: RAAchievement[] = []
-
+ 
 export const executeaction = async (lastaction: LogAction): Promise<[string | null,(string | null)[]]> => {
     const { key, action, value, mode } = lastaction
-
+ 
     try {
         switch (action) {
             case "start":
                 if (!value) return ["ERROR",[key,`Unable to parse GameID in "start" action`]]
                 if (!key) return ["ERROR",["<unknown>",`Unable to parse emulator name in "start" action`]]
-
+ 
                 gameid = value
                 
                 emu = key
                 ipcRenderer.send("emu",emu) // Update global `emu` variable in `listeners.ts`
                 
                 ramode = mode!
-
+ 
                 // Prevents occasional bug where the "Now Tracking" notification is displayed again after unlocking simultaneous achievements
                 if (nowtrackingshown) return ["INFO",[key,`[RA]: "start" action in "${emu || key}" re-triggered by GameID ${gameid || value} - skipping...`]]
-
+                
+                hasshown = false
+ 
                 log.write("INFO",`GameID ${value} is running in ${mode!.replace(mode![0],mode![0].toUpperCase())}core Mode`)
                 
                 const config = sanconfig.get()
                 
                 racached = await cacheradata(gameid,config.get("rauser"),config.get("rakey"),config.get("nowtracking"),mode as "hard" | "soft")
+                if (!racached.length) throw new Error(`Unable to load RetroAchievements data for GameID ${gameid} - check RA username/API key under Settings > RetroAchievements`)
+                
                 sanhelper.devmode && console.log(racached)
                 nowtrackingshown = true
-
+ 
                 ipcRenderer.send("ragame",action,{ emu, gamename: racached[0].gamename, gameid } as RAGame)
                 
                 return ["INFO",[key,`[RA]: "${emu || key}" started GameID ${gameid || value}`]]
@@ -183,32 +214,25 @@ export const executeaction = async (lastaction: LogAction): Promise<[string | nu
                 ramode = "hard"
                 racached.length = 0
                 nowtrackingshown = false
-
+                hasshown = false
+ 
                 ipcRenderer.send("ragame",action)
                 
                 return stopmsg
             case "achievement":
                 if (value) {
                     localStorage.setItem("ralastachievement",`${value}`) // Set the id of the last earned achievement in localStorage
-
+ 
                     const config = sanconfig.get()
-                    const notify = await ranotify(gameid,value,ramode)
-
-                    const { type } = notify
-                    const themeswitch: [key: string,ThemeSwitch] | undefined = usertheme.themeswitchentries(gameid)
-                    const customisation = config.get(`customisation.${type}${themeswitch ? `.usertheme.${themeswitch[1].themes[type]}.customisation` : ""}`) as Customisation
-                    
-                    if (themeswitch) {
-                        log.write("INFO",`[RA]: Auto-switch entry detected for ${gameid}`)
-                        sanhelper.devmode && console.log(customisation)
-                    }
-
-                    const notifycopy = { ...notify, customisation }
-
-                    sanhelper.devmode && console.log(notifycopy)
-                    ;["notify","sendwebhook"].forEach(cmd => ipcRenderer.send(cmd,notifycopy,undefined,themeswitch?.[1].src || config.get("monitor")))
-
-                    ipcRenderer.send("ragame",action,{ emu, gamename: notifycopy.gamename, gameid } as RAGame)
+                    const { info, platobj } = await ranotify(gameid,value,ramode)
+ 
+                    const notify = sannotify.show(gameid,info,config.get("monitor"))
+                    sanhelper.devmode && console.log(notify)
+ 
+                    const platshown = raplatnotify(platobj)
+                    platshown && log.write("INFO",`"plat" notification triggered for GameID ${gameid}`)
+ 
+                    ipcRenderer.send("ragame",action,{ emu, gamename: notify.gamename, gameid } as RAGame)
                 }
                 
                 return [value ? "INFO" : "ERROR",[key,`[RA]: ${!value ? "Unable to display achievement notification - " : ""}"${emu || key}" unlocked Achievement ${value} in GameID ${gameid || value}${!value ? `, but no AchievementID value was found in "achievement" action` : ""}`]]
@@ -217,28 +241,38 @@ export const executeaction = async (lastaction: LogAction): Promise<[string | nu
                 return ["CONSOLE",[key,`[RA]: ${!emu ? "No emulator actions detected" : `"${emu || key}" is idle${gameid ? ` for GameID ${gameid}` : ""}`}`]]
         }
     } catch (err) {
-        return ["ERROR",[null,(err as Error).message]]
+        return ["ERROR",[key,`[RA]: ${(err as Error).message}`]]
     }
 }
-
+ 
 const raurl = `https://media.retroachievements.org`
-
-const geticon = async (type: "gameicon" | "gameartlibhero" | "achievement",label: string | number,url: string,format?: string) => (await downloadicon({ apiname: type !== "achievement" ? `${label}_${type}` : `${label}`, iconurl: url },format || "png")).replace(/\\/g,"/")
-
+const geticon = async (gameid: number,type: "gameicon" | "gameartlibhero" | "achievement",label: string | number,url: string,format = "png") => (await sanachievement.downloadicon([url],path.join(sanhelper.temp,"RetroAchievements",`${gameid}`,`${type !== "achievement" ? type : label}.${format}`)) ?? sanhelper.setfilepath("img","sanlogosquare.svg")).replace(/\\/g,"/") // Cache RA icons to "temp/RetroAchievements/<GameID>" to prevent clashes with Steam AppID dirs
+ 
+export const getgamenamefromgameid = async (gameid: number,username: string,apikey: string) => {
+    if (!gameid) throw new Error(`No "gameid" provided`)
+    const auth = await getauth(username,apikey)
+    if (!auth) return undefined
+ 
+    return (await getGame(auth,{ gameId: gameid }))?.title
+}
+ 
 const cacheradata = async (gameid: number,username: string,apikey: string,nowtracking: boolean,mode: "hard" | "soft"): Promise<RAAchievement[]> => {
     if (!gameid) throw new Error(`No "gameid" detected`)
-    const auth = await getauth(username,apikey)
+    const auth = await getauth(username,apikey,true)
     if (!auth) return []
-
+ 
     const { imageBoxArt, imageIcon, title: gamename, achievements, numDistinctPlayersCasual, numDistinctPlayersHardcore } = await getGameInfoAndUserProgress(auth,{ username, gameId: gameid })
     const [iconurl,gameartlibherourl] = [imageIcon,imageBoxArt].map(asset => `${raurl}${asset}`)
-
-    const gameicon = await geticon("gameicon",gameid,iconurl)
-    const gameartlibhero = await geticon("gameartlibhero",gameid,gameartlibherourl)
-
+ 
+    const gameicon = await geticon(gameid,"gameicon",gameid,iconurl)
+    const gameartlibhero = await geticon(gameid,"gameartlibhero",gameid,gameartlibherourl)
+ 
     const raachievements = await Promise.all(Object.values(achievements).map(async achievement => {
-        const icon = await geticon("achievement",achievement.badgeName,`${raurl}/Badge/${achievement.badgeName}.png`)
-
+        const icon = await geticon(gameid,"achievement",achievement.badgeName,`${raurl}/Badge/${achievement.badgeName}.png`).catch(err => {
+            log.write("WARN",`Unable to cache RA icon: ${(err as Error).message}`);
+            return ""
+        })
+ 
         return {
             ...achievement,
             icon,
@@ -250,32 +284,28 @@ const cacheradata = async (gameid: number,username: string,apikey: string,nowtra
             unlocked: !!achievement[`dateEarned${mode === "hard" ? "Hardcore" : ""}`]
         }
     }))
-
+ 
     nowtracking && ipcRenderer.send("showtrack",gamename,{ icon: gameicon, gameartlibhero })
     return raachievements
 }
-
+ 
 const ranotify = async (gameid: number,achid: number,mode: "hard" | "soft") => {
-    const config = sanconfig.get()
-    const { customisation, rarity, semirarity, trophymode } = config.store
+    const { rarity, semirarity, trophymode, rauser } = sanconfig.get().store
     const achievement = racached.find(achievement => achievement.id === achid)
     if (!achievement) throw new Error(`No matching achievement found for AchievementID ${achid} in GameID ${gameid}`)
-
+ 
     achievement.unlocked = true // Update the achievement's `unlocked` value in `racached`
-
+ 
     const percent = achievement[`${mode}corepercent`]
     const type = percent <= rarity ? "rare" : (trophymode && (percent <= semirarity && percent > rarity) ? "semi" : "main")
-
-    const notify: Notify = {
+ 
+    const info: NotifyInfo = {
         ra: true,
         emu,
-        id: Math.round(Date.now() / Math.random() * 1000),
-        appid: gameid,
         type,
-        customisation: customisation[type],
         apiname: achievement.badgeName,
         raAchievementId: achievement.id,
-        raUser: config.get("rauser"),
+        raUser: rauser,
         englishname: achievement.title,
         name: achievement.title,
         desc: achievement.description,
@@ -283,73 +313,55 @@ const ranotify = async (gameid: number,achid: number,mode: "hard" | "soft") => {
         gameicon: achievement.gameicon,
         gamename: achievement.gamename,
         libhero: achievement.gameartlibhero,
-        unlocked: true,
-        hidden: false,
         steam3id: 0,
         percent,
-        unlocktime: new Date(Date.now()).toISOString()
+        achnum: {
+            unlocked: racached.filter(achievement => achievement.unlocked).length,
+            total: racached.length
+        }
     }
-
-    const { monitor, rauser } = config.store
-    const themeswitch: [key: string,ThemeSwitch] | undefined = usertheme.themeswitchentries(gameid)
-    const platcustomisation = themeswitch ? customisation.plat.usertheme[themeswitch[1].themes.plat].customisation as Customisation : customisation.plat
-    
-    const platobj: RAAPlatObj = {
+ 
+    const platobj: RAPlat = {
         achievement,
-        customisation: platcustomisation,
-        platicon: platcustomisation.usegameicon ? achievement.gameicon : (platcustomisation.usecustomimgicon ? platcustomisation.customimgicon :platcustomisation.customicons.plat as string),
-        monitor: themeswitch?.[1].src || monitor,
         username: rauser,
         numawarded: racached.filter(achievement => achievement.unlocked).length,
         numachievements: racached.length
     }
-
-    await raplatnotify(platobj)
-    return notify
+ 
+    return { info, platobj }
 }
-
-let hasshown = false
-
-const raplatnotify = async (platobj: RAAPlatObj) => {
-    const { achievement, customisation, platicon, monitor, username, numawarded, numachievements } = platobj
+ 
+const raplatnotify = (platobj: RAPlat) => {
+    const { achievement, username, numawarded, numachievements } = platobj
     log.write("INFO",`"${username}" has unlocked ${numawarded}/${numachievements} in ${achievement.gamename}${numawarded === numachievements ? " - triggering 100% notification..." : ""}`)
-
+ 
     if (numawarded < numachievements) return false
     if (hasshown) return false
-
-    const platnotify: Notify = {
+ 
+    const platnotify = sannotify.show(gameid,{
         ra: true,
         emu,
-        id: Date.now(),
-        appid: gameid,
         type: "plat",
-        customisation,
         apiname: "PLAT_NOTIFICATION",
         englishname: "100%",
         name: "100%",
-        desc: "",
-        icon: platicon,
-        gameicon: achievement.gameicon,
         gamename: achievement.gamename,
         libhero: achievement.gameartlibhero,
-        unlocked: true,
-        hidden: false,
+        gameicon: achievement.gameicon,
         steam3id: 0,
-        percent: 0,
-        unlocktime: new Date(Date.now()).toISOString()
-    }
-
-    // Set timer to ensure last achievement is added to queue before plat notification
-    setTimeout(() => {
-        sanhelper.devmode && console.log(platnotify)
-        ;["notify","sendwebhook"].forEach(cmd => ipcRenderer.send(cmd,platnotify,undefined,monitor))
-
-        hasshown = true
-    },1000)
-
+        achnum: {
+            unlocked: numachievements,
+            total: numachievements
+        }
+    },sanconfig.get().get("monitor"))
+ 
+    sanhelper.devmode && console.log(platnotify)
+    
+    hasshown = true
+    
     return true
 }
-
+ 
 export const testraunlock = (achid: number) => {
     try {
         localStorage.setItem("ralastachievement","0")
@@ -358,9 +370,9 @@ export const testraunlock = (achid: number) => {
         const file = logmap.get(emu)
         if (!file) throw new Error(`"${emu}" not found in logmap`)
             
-        const line = `Achievement ${achid} awarded\n`
+        const line = `Awarding achievement ${achid}:\n`
         fs.appendFileSync(file,line)
     } catch (err) {
-        console.log(`[RA]: ${(err as Error).message}`)
+        log.write("WARN",`[RA]: ${(err as Error).message}`)
     }
 }

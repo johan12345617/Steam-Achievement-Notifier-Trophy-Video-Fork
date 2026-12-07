@@ -34,6 +34,8 @@ export const translations = {
         gamecomplete: "100% Terminé",
         achievementdesc: "Cliqué sur le bouton Afficher la notification de test",
         gamecompletedesc: "Vous avez débloqué tous les succès !",
+        setname: "Nom de la série",
+        setcomplete: "Vous avez terminé l'ensemble des succès !",
         defaultcustomfont: "Par défaut (Aucune police sélectionnée)",
         defaultsoundfile: "Par défaut (Aucun fichier sélectionné)",
         defaultsounddir: "Par défaut (Aucun dossier sélectionné)",
@@ -44,11 +46,6 @@ export const translations = {
         show: "Afficher",
         exit: "Quitter",
         donotshowagain: "Ne plus afficher cette boîte de dialogue",
-        releasegame: "Libérer le Jeu",
-        releasegamesub: [
-            `Redémarrez le processus Worker en arrière-plan et libérez le jeu actuel du suivi`,
-            `Essayez cette option si vous avez récemment fermé un jeu mais que Steam l'affiche toujours comme en cours d'exécution, ou si Steam Achievement Notifier indique toujours le suivi d'un jeu qui a déjà été fermé`
-        ],
         noupdateavailable: "Aucune mise à jour disponible",
         latestversion: "Dernière version installée",
         missingdeps: "Dépendance manquante",
@@ -62,6 +59,7 @@ export const translations = {
         new: "Nouveau...",
         nodata: "Aucune donnée",
         webhookunlockmsg: "$user a débloqué un succès",
+        webhookunlockmsgset: "$user a terminé une série de succès",
         webhookunlockmsgplat: "$user a débloqué tous les succès",
         webhookingame: "dans $gamename",
         notconnected: "Non connecté",
@@ -153,6 +151,22 @@ export const translations = {
                         <li><span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></li>
                     </ul>
                 </div>
+            </details>`,
+            `<details>
+                <summary id="flycast">Flycast</summary>
+                <div>
+                    ❗ Nécessite Flycast <span class="hl">v2.7-308-g40e9377fa</span> (23 novembre 2026) ou une version ultérieure
+                    <br>
+                    <br>
+                    <span class="hl">Flycast > Settings > Advanced > Log to File</span> doit être activé, ainsi que RetroAchievements, et vous devez être connecté
+                    <br>
+                    <br>
+                    Avec les paramètres d'installation par défaut, <span class="hl">"flycast.log"</span> est stocké dans :
+                    <br>
+                    <ul>
+                        <li><span class="hllb">Le répertoire d'installation de Flycast</span></li>
+                    </ul>
+                </div>
             </details>`
         ],
         betaunsupported: "Beta non supportée",
@@ -163,8 +177,18 @@ export const translations = {
         ],
         betaghreleases: "Releases",
         checkapplog: "Veuillez consulter le journal de l'application pour plus de détails.",
-        workercrash: "Worker a planté!",
-        workercrashsub: "Cliquez ici pour redémarrer Worker et relancer le suivi du jeu"
+        customtextvars: "Variables",
+        customtextvarssub: `<span class="hl">Les variables</span> peuvent être utilisées dans le <span class="hl">Texte personnalisé</span> pour afficher des informations sur le jeu/les succès dans les notifications :`,
+        customtextvarsdesc: {
+            game: "Titre du jeu",
+            title: "Titre du succès",
+            desc: "Description du succès",
+            percent: "Pourcentage de déblocage du succès",
+            total: "Succès débloqués/total",
+            totalpercent: "Pourcentage débloqué/total"
+        },
+        customtextvarsset: "Nom de l'ensemble de succès",
+        customtextvarsplat: `Message "$gamecomplete"`
     },
     app: {
         content: {
@@ -196,10 +220,6 @@ export const translations = {
             content: {
                 rarity: "Pourcentage de rareté",
                 semirarity: "Pourcentage d'argent",
-                rareonly: "Rares seulement",
-                all: "Tout",
-                off: "Désactivé",
-                showpercent: "Afficher le pourcentage",
                 soundonly: "Mode son uniquement",
                 nowtracking: "Afficher la notification de suivi",
                 nowtrackingscale: "Échelle de suivi",
@@ -222,14 +242,18 @@ export const translations = {
                 trophymode: "Mode Trophée",
                 notifymax: "Notifications maximales", 
                 notifyspace: "Espacement des notifications",
-                notify1line: "Limiter le texte à 1 ligne"
+                notifylinemode: "Mode des lignes",
+                single: "Unique",
+                max: "Maximum",
+                notifyoverflow: "Mode de débordement",
+                ellipsis: "Points de suspension",
+                scroll: "Défilement",
+                setplat: "Notifications de complétion à 100 %"
             }
         },
         games: {
             title: "Jeux",
             content: {
-                linkedgames: "Jeux liés",
-                autoreleasegames: "Jeux à libération automatique",
                 themeswitch: "Changement automatique de thème",
                 exclusionlist: "Liste d'exclusion",
                 inclusionlist: "Liste d'inclusion",
@@ -241,8 +265,7 @@ export const translations = {
         media: {
             title: "Médias",
             content: {
-                steamss: "Prendre une capture d'écran de Steam",
-                screenshots: "Médias supplémentaires",
+                screenshots: "Type de média",
                 off: "Désactivé",
                 ssonly: "Capture d’écran uniquement",
                 overlay: "Capture d'écran avec superposition de notification",
@@ -297,30 +320,40 @@ export const translations = {
                 `,
                 resetgametimerfailed: "Impossible de réinitialiser le minuteur.",
                 resetgametimercomplete: "L’AppID $appid a déjà été terminé.",
-                extwinnotify: "Afficher une notification à l'écran"
+                extwinnotify: "Afficher une notification à l'écran",
+                statwintype: "Type de fenêtre",
+                statwinunlockonly: "Afficher uniquement lors du déverrouillage",
+                statwinunlockonlydisplaytime: "Durée d'affichage",
+                statwinunlockonlysync: "Synchroniser avec la notification",
+                default: "Par défaut",
+                progressbar: "Barre de progression"
             }
         },
         accessibility: {
             title: "Accessibilité",
             content: {
+                uimode: "Mode d’interface",
+                basic: "Basique",
+                advanced: "Avancé",
                 noanim: "Désactiver les animations de fenêtre d'application",
                 noupdatedialog: "Désactiver la boîte de dialogue de mise à jour",
                 nvda: "Activer le support NVDA",
                 tooltips: "Afficher les info-bulles",
                 showsystrayopts: "Afficher les options de la barre système",
-                releaseshortcut: "Raccourci Libérer le Jeu",
                 noshortcuts: "Désactiver les raccourcis clavier"
+            }
+        },
+        plugins: {
+            title: "Plugins",
+            content: {
+                plugins: "Utiliser les plugins",
+                loadplugin: "Charger un plugin"
             }
         },
         advanced: {
             title: "Avancé",
             content: {
                 pollrate: "Taux de Sondage",
-                initdelay: "Délai de Suivi",
-                releasedelay: "Délai de Sortie",
-                maxretries: "Nombre maximal de tentatives de traitement",
-                debug: "Panneau de débogage",
-                userust: "Mode de traitement alternatif",
                 notifydebug: "Afficher les notifications de débogage",
                 workerdebug: "Afficher les DevTools du Worker",
                 exportachdata: "Exporter les données de succès",
@@ -328,6 +361,7 @@ export const translations = {
                 audiocooldown: "Délai du son",
                 usecustomfiles: "Utiliser des fichiers d'application personnalisés",
                 showcustomfiles: "Afficher les fichiers d'application personnalisés",
+                cleariconcache: "Vider le cache des icônes",
                 appdatadir: "Afficher le dossier AppData",
                 backup: "Sauvegarde",
                 backuppath: "Chemin de la sauvegarde",
@@ -344,8 +378,7 @@ export const translations = {
                     "❗ Une fois confirmé, l'application redémarrera pour restaurer le fichier de sauvegarde sélectionné"
                 ],
                 restorefailed: "Impossible de restaurer la sauvegarde.",
-                usesanwatcher: "SANWatcher",
-                releasewaittime: "Délai d'attente avant libération"
+                logresourceusage: "Journaliser l’utilisation des ressources"
             }
         },
         ra: {
@@ -359,6 +392,7 @@ export const translations = {
                 pcsx2: "PCSX2",
                 duckstation: "Duckstation",
                 ppsspp: "PPSSPP",
+                flycast: "Flycast",
                 installdir: "Chemin du fichier log",
                 rapercenttype: "Type de pourcentage",
                 hard: "Hardcore",
@@ -392,14 +426,16 @@ export const translations = {
             content: {
                 preset: "Préréglage de Notification",
                 iconanim: "Animation d'Icône Rare",
-                alldetails: "Afficher Tous les Détails",
                 usepercent: "Utiliser le Pourcentage",
                 displaytime: "Temps d'Affichage",
                 scale: "Échelle",
                 customtext: "Texte Personnalisé",
-                usegametitle: "Utiliser le Titre du Jeu",
                 customfont: "Police Personnalisée",
-                platcustomtext: "Texte personnalisé pour les 100 %"
+                usecustomtext: "Texte personnalisé",
+                customtextunlockmsg: "Message de déverrouillage",
+                customtexttitle: "Titre du succès",
+                customtextdesc: "Description du succès",
+                scrollrepeat: "Répétition du défilement"
             }
         },
         sound: {
@@ -435,7 +471,6 @@ export const translations = {
                 descfontsize: "Description",
                 textvspace: "Espacement du texte",
                 opacity: "Opacité",
-                bgonly: "Fond Seulement",
                 glow: "Lueur",
                 glowcolor: "Couleur",
                 glowsize: "Taille",
@@ -485,7 +520,8 @@ export const translations = {
                 fontshadowcolor: "Couleur de l'Ombre de la Police",
                 fontshadowscale: "Échelle de l'Ombre de la Police",
                 fontshadowx: "Décalage Horizontal",
-                fontshadowy: "Décalage Vertical"
+                fontshadowy: "Décalage Vertical",
+                decorationshadow: "Ombre de décoration"
             }
         },
         icons: {
@@ -571,6 +607,14 @@ export const translations = {
                 copytheme: "Copier le thème",
                 copythemesub: "Sélectionnez le(s) type(s) de notification vers lequel copier le thème sélectionné"
             }
+        },
+        platnotifytype: {
+            title: "Personnaliser",
+            content: {
+                platsubtype: "Sous-type",
+                game: "Jeu",
+                set: "Série"
+            }
         }
     },
     logwin: {
@@ -594,6 +638,7 @@ export const translations = {
     error: {
         content: {
             subtitle: "Steam Achievement Notifier a rencontré un problème et doit être fermé.",
+            steam: "Installation de Steam introuvable",
             details: "Voici les détails de l'erreur :",
             sub: "Cliquez sur les boutons ci-dessous pour signaler ce problème via votre plateforme préférée.",
             report: "Signaler",
@@ -610,8 +655,8 @@ export const translations = {
         discord: "Rejoindre sur Discord !",
         github: "Signaler un problème",
         lang: "Sélectionnez la langue de l'interface utilisateur utilisée dans l'application",
-        steamlang: `Tenter de charger les traductions situées dans les fichiers de l'application Steam afin d'afficher les informations des succès dans la langue choisie par l'utilisateur dans le client Steam<br><br><span class="ttdesc">Cette option tente de localiser les traductions dans un fichier JSON stocké dans les données de l'application Steam. Si une traduction pour le succès actuel ne peut pas être trouvée, les informations du succès récupérées depuis Steamworks seront affichées à la place.</span>`,
-        maxsteamlangretries: `Le nombre de tentatives (toutes les 100 ms) pour trouver des traductions valides pour le succès actuel<br><br><span class="ttdesc">Actuellement, Steam ne stocke qu'une petite quantité de données sur les succès dans le fichier JSON associé à chaque jeu. Tous les succès qui ne sont pas présents dans ce fichier seront ajoutés après le déverrouillage du succès.<br><br>Étant donné que l'ajout de nouvelles données peut prendre du temps, augmenter cette valeur augmentera la probabilité de trouver des données de traduction pour le succès actuel, mais cela peut également retarder l'apparition de la notification à l'écran du temps calculé par ce paramètre.<br><br>Si aucune donnée de traduction valide ne peut être trouvée pour le succès actuel, la traduction reviendra à la langue spécifiée dans Steamworks.</span>`,
+        steamlang: `Tenter de charger les traductions présentes dans les fichiers de l'application Steam afin d'afficher les informations des succès dans la langue choisie par l'utilisateur dans son client Steam<br><br><span class="ttdesc">Cette option tente de localiser les traductions dans un fichier JSON stocké dans les données de l'application Steam. Si aucune traduction ne peut être trouvée pour le succès actuel, les informations du succès récupérées à partir des fichiers binaires internes de Steam seront affichées à la place</span>`,
+        maxsteamlangretries: `Nombre de tentatives (toutes les 100ms) pour trouver des traductions valides pour le succès actuel<br><br><span class="ttdesc">Steam ne stocke actuellement qu'une petite quantité de données sur les succès dans le fichier JSON associé à chaque jeu. Tous les succès absents de ce fichier seront ajoutés après leur déverrouillage.<br><br>Comme l'ajout de nouvelles données peut prendre du temps, augmenter cette valeur accroît les chances de trouver les données de traduction du succès actuel, mais peut également retarder l'affichage de la notification à l'écran du temps calculé par ce paramètre.<br><br>Si aucune donnée de traduction valide ne peut être trouvée pour le succès actuel, les traductions anglaises seront utilisées.</span>`,
         desktop: "Activez un raccourci sur le bureau pour exécuter l'application",
         startwin: "Démarrer Steam Achievement Notifier automatiquement après la connexion",
         startmin: "Après le lancement, masquez la fenêtre de l'interface utilisateur de l'application jusqu'à son ouverture depuis la barre d'état système",
@@ -619,7 +664,6 @@ export const translations = {
         litemode: "Désactiver tous les éléments interactifs de l'interface utilisateur, tout en fournissant uniquement une fonctionnalité limitée de l'application via l'icône de la barre d'état système. Peut améliorer les ressources consommées par l'application",
         rarity: `Le pourcentage à partir duquel les notifications de succès rares seront déclenchées.<br><br>Tout succès avec un pourcentage de déverrouillage supérieur à cette valeur sera affiché comme une notification Principale<br><br><span class="ttdesc">Si le <span class="hl">Mode Trophée</span> est activé, tout succès avec un pourcentage de déverrouillage supérieur à cette valeur sera affiché comme une notification Argent à la place</span>`,
         semirarity: `Le pourcentage à partir duquel les éléments de notification "Argent" seront affichés (par ex. <span class="hl">Badges de rareté</span>, <span class="hl">Décorations</span>, etc.).<br><br>Tout succès avec un pourcentage de déverrouillage inférieur ou égal à cette valeur, et supérieur à la valeur du <span class="hl">Pourcentage de rareté</span>, affichera les éléments de notification configurés pour les raretés "Argent".<br><br>Tout succès avec un pourcentage de déverrouillage supérieur à cette valeur affichera les éléments de notification configurés pour les raretés "Bronze"<br><br><span class="ttdesc">Si le <span class="hl">Mode Trophée</span> est activé, tout succès avec un pourcentage de déverrouillage supérieur à cette valeur sera affiché comme une notification Bronze à la place</span>`,
-        showpercent: "Affiche le pourcentage de déverrouillage du succès dans la notification pour le(s) type(s) sélectionné(s)",
         soundonly: "Désactive les notifications, en jouant uniquement les sons définis via le Personnaliseur",
         extwin: "Créez une fenêtre qui duplique toutes les notifications actuellement affichées à l'écran. Cette fenêtre peut ensuite être ajoutée comme source de capture de fenêtre pour être utilisée dans un logiciel de streaming, comme OBS",
         extwinframerate: "Définir le taux de trame cible pour les notifications de diffusion",
@@ -630,7 +674,6 @@ export const translations = {
         nowtrackingscale: `Définir la taille de la notification de suivi`,
         shortcuts: "Déclenche une notification de test via un raccourci clavier. Les raccourcis peuvent être personnalisés pour chaque type de notification",
         noiconcache: `Désactive le cache des icônes de succès lors du lancement des jeux.<br><br><span class="ttdesc">Cela peut grandement améliorer les performances de l'application lors du lancement des jeux et résoudre également les problèmes de suivi avec les jeux comportant un grand nombre de succès. Cependant, dans de rares cas, la désactivation du cache des icônes peut entraîner l'absence d'icônes de succès dans les notifications</span>`,
-        steamss: "Prendre une capture d'écran Steam lorsqu'un succès est déverrouillé",
         screenshots: "Sélectionnez le type de média supplémentaire à créer lorsqu'une notification est affichée",
         monitors: "L'écran qui sera capturé lors de la prise de capture d'écran",
         hdrmode: `Prendre des captures d'écran en utilisant une méthode compatible avec les moniteurs utilisant la plage dynamique élevée (HDR)`,
@@ -645,11 +688,6 @@ export const translations = {
         tooltips: "Affiche des info-bulles lors du survol de certains éléments de l'interface utilisateur",
         colorprofile: `Forcer toutes les fenêtres de l'application à s'afficher avec le profil de couleur sélectionné<br><br><span class="ttdesc">Nécessite un redémarrage de l'application</span>`,
         pollrate: `Définir l'intervalle de mise à jour des données de réalisation pendant le jeu<br><br><span class="ttdesc">Les performances peuvent augmenter/diminuer en fonction de la valeur ou du matériel du système. Les valeurs plus élevées entraînent généralement une charge système plus faible, mais peuvent retarder les notifications</span>`,
-        initdelay: `Définissez le délai entre la détection de l'<span class="hl">AppID</span> actuel et le début du suivi des processus/réalisations<br><br><span class="ttdesc">Augmenter cette valeur peut empêcher des scénarios où Steam ne peut pas lancer le jeu actuel (en raison de l'initialisation de l'application dans Steamworks avant le lancement du jeu)</span><br><br><span class="ttdesc">Alternativement, augmenter cette valeur peut également être utilisé pour contourner la détection incorrecte des processus de pré-lancement du jeu</span>`,
-        releasedelay: `Définissez la durée pendant laquelle le processus Worker en arrière-plan attend avant de redémarrer après la libération du jeu actuel. Affecte à la fois le suivi automatique des processus et la Libération automatique des jeux<br><br><span class="ttdesc">Permet un délai plus long pour que Steamworks soit complètement libéré de l’application. L’augmentation de cette valeur peut empêcher des comportements inhabituels, comme le suivi d’un jeu précédemment fermé</span>`,
-        maxretries: `Définissez le nombre maximal de tentatives pour lier un processus en cours d’exécution à un AppID détecté. Affecte à la fois le suivi automatique des processus et la Libération automatique des jeux<br><br><span class="ttdesc">Les tentatives sont effectuées une fois par seconde. Si un processus en cours d’exécution n’est pas lié à l’AppID actuel après ce nombre de tentatives, un processus invalide sera renvoyé. Dans ce cas, le jeu devra être libéré manuellement via System Tray > Options > Libérer le jeu</span>`,
-        debug: "Ouvrez le panneau de débogage, qui affiche des informations détaillées de suivi des processus",
-        userust: "Utilisez une fonction alternative basée sur Rust pour vérifier si les processus de jeu suivis sont actuellement en cours d'exécution sur le système. Lorsque non cochée, le contrôle de processus par défaut basé sur NodeJS sera utilisé à la place.",
         notifydebug: "Crée une fenêtre DevTools pour toutes les notifications. Utile pour le débogage/le dépannage des problèmes de notification",
         workerdebug: "Créer une fenêtre DevTools pour le processus Worker. Utile pour le débogage/la résolution des problèmes de suivi des jeux",
         usecustomfiles: "Permet aux notifications de charger des fichiers personnalisables par l'utilisateur. La prudence est recommandée pour les utilisateurs réguliers",
@@ -660,12 +698,10 @@ export const translations = {
         replay: "Redémarrer l'animation de l'aperçu de la notification",
         preset: "Sélectionnez le préréglage de notification à personnaliser",
         iconanim: "Activer/désactiver la bordure et l'animation de l'icône Rare",
-        alldetails: "Affiche tous les éléments de texte dans la notification, y compris ceux masqués par défaut pour ce préréglage",
         usepercent: "Afficher le pourcentage de déblocage de l'exploit, au lieu de la valeur XP/S",
         displaytime: "Définir le nombre de secondes pendant lesquelles la notification sera affichée",
         scale: "Augmenter ou diminuer la taille de la notification",
         customtext: `Définissez un message personnalisé à afficher dans la notification<br><br><span class="ttdesc">Cette option sera masquée lorsque Personnaliseur > Préréglage > Éléments de notification > Message de déverrouillage est désactivé</span>`,
-        usegametitle: "Afficher le titre du jeu en cours dans la notification",
         customfont: "Charger une police personnalisée à utiliser dans la notification",
         soundmode: "Sélectionnez soit un seul fichier audio, soit un fichier audio sélectionné au hasard dans un dossier contenant plusieurs fichiers audio, lorsqu'une notification se produit",
         soundfile: "Sélectionnez un fichier audio à lire lorsqu'une notification se produit",
@@ -682,7 +718,6 @@ export const translations = {
         roundness: "Définir l'arrondi des bords de la notification",
         fontsize: "Définir la taille de la police utilisée dans la notification",
         opacity: "Définir l'opacité globale de la notification",
-        bgonly: "Définir uniquement l'opacité de l'arrière-plan de la notification, en maintenant les autres éléments à une opacité maximale",
         glow: "Activer un effet de lueur qui entoure la notification",
         glowcolor: "Définir la couleur de l'effet de lueur",
         glowsize: "Définir la taille de l'effet de lueur",
@@ -750,6 +785,7 @@ export const translations = {
         webhooksemi: `Activer ou désactiver l’envoi d’informations de succès à un serveur Discord lorsqu’un succès $semi est déverrouillé`,
         webhookrare: "Activer ou désactiver l’envoi d’informations de succès à un serveur Discord lorsqu’un succès $rare est déverrouillé",
         webhookplat: "Activer ou désactiver l’envoi d’informations de succès à un serveur Discord lorsqu’un succès $plat est déverrouillé",
+        webhookset: "Activer ou désactiver la publication des informations sur les succès sur un serveur Discord lorsqu'une série de succès est terminée",
         webhooktest: "Activer ou désactiver l'envoi d'informations de test à un serveur Discord lorsque des notifications de test de tout type sont déclenchées",
         webhookurl: `Définissez la <span class="hl">URL du Webhook</span> pour le serveur Discord souhaité<br><br><span class="ttdesc">Une <span class="hl">URL de Webhook</span> est utilisée pour publier sur un serveur/kanal Discord au nom d'un utilisateur ou d'une application. Pour configurer un nouveau Webhook pour un serveur Discord, l'utilisateur doit avoir un rôle dans le serveur souhaité qui autorise la création de Webhooks<br><br><u>Une URL de Webhook est requise lorsque vous utilisez cette option</u><br><br>Consultez la documentation officielle de Discord pour plus d'informations</span>`,
         webhookspoilers: `Ajouter un tag spoiler aux réalisations "Cachées" lors de leur publication sur Discord`,
@@ -759,8 +795,6 @@ export const translations = {
         desc: "Définissez la position de la description du succès dans le $type",
         notification: "notification",
         screenshot: "capture d'écran",
-        percentpos: "Définissez la position du pourcentage de rareté dans le $type",
-        sspercentpos: "Définissez la position du pourcentage de rareté dans le $type",
         hiddeniconpos: "Définissez la position de l'icône de succès caché/secrète dans le $type",
         sshiddeniconpos: "Définissez la position de l'icône de succès caché/secrète dans le $type",
         decorationpos: "Définissez la position de l'élément de décoration dans le $type",
@@ -796,7 +830,6 @@ export const translations = {
         themeswitch: `Changer automatiquement pour tout <span class="hl">Thème</span> enregistré lorsqu'un jeu spécifique est détecté`,
         userthemesync: `Synchroniser les personnalisations du <span class="hl">Thème</span> sélectionné avec tous les autres types de notification`,
         showsystrayopts: `Afficher toutes les options généralement situées sous <span class="hl">Barre système</span> > <span class="hl">Options</span> dans <span class="hl">Paramètres</span> > <span class="hl">Divers</span>`,
-        releaseshortcut: "Libérer le jeu actuellement suivi à l'aide du raccourci clavier spécifié",
         themeselect: "Sélectionnez un Thème enregistré précédemment",
         statwin: `Affichez des statistiques de succès configurables pour le jeu en cours dans une fenêtre externe<br><br><span class="ttdesc">Lorsqu'elle est utilisée avec l'option <span class="hl">Traduire les succès dans la langue de Steam</span>, certaines traductions peuvent ne pas être disponibles tant que le succès spécifié n'est pas débloqué</span>`,
         statwinaot: `Activez le mode "Toujours au premier plan" pour la fenêtre des statistiques de succès, permettant à la fenêtre d'apparaître au-dessus de la fenêtre du jeu<br><br><span class="ttdesc">Lorsqu'elle est activée, la fenêtre des statistiques de succès ne prendra plus en compte les interactions de l'utilisateur, telles que les événements de "clic". Pour réactiver les interactions avec la fenêtre, cette option doit être désactivée</span>`,
@@ -824,6 +857,7 @@ export const translations = {
         webhookembedcolorsemi: "Définir la couleur utilisée dans l'intégration webhook lorsqu’un succès $semi est déverrouillé",
         webhookembedcolorrare: "Définir la couleur utilisée dans l'intégration webhook lorsqu’un succès $rare est déverrouillé",
         webhookembedcolorplat: "Définir la couleur utilisée dans l'intégration webhook lorsqu’un succès $plat est déverrouillé",
+        webhookembedcolorset: "Définir la couleur utilisée dans l'intégration du webhook lorsqu'une série de succès est terminée",
         raemus: "Afficher des notifications lorsque des jeux sont détectés dans des émulateurs pris en charge",
         rauser: "Définir le nom d'utilisateur RetroAchievements pour suivre les succès",
         rakey: `Définissez la clé Web API à utiliser pour l'authentification à l'API RetroAchievements<br><br><span class="ttdesc">Une clé Web API peut être copiée ou régénérée en vous connectant au site RetroAchievements et en accédant à <span class="hl">Paramètres > Clés > Clé Web API</span><br><br>🔒 La clé fournie sera chiffrée avant d'être stockée localement sur le système (si le système d'exploitation actuel prend en charge le chiffrement)</span>`,
@@ -833,16 +867,18 @@ export const translations = {
         pcsx2: `Afficher les notifications RetroAchievements pour les jeux émulés via PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Outils > Activer la journalisation des fichiers</span> doit être activé</span>`,
         duckstation: `Afficher les notifications RetroAchievements pour les jeux émulés via Duckstation<br><br><span class="ttdesc">❗ Le fichier <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> doit être téléchargé et déplacé dans le <span class="hl">répertoire d'installation de Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Paramètres > Succès > RAIntegration (Développeurs uniquement)</span> doit être activé</span>`,
         ppsspp: `Afficher les notifications RetroAchievements pour les jeux émulés via PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> doit être activé et configuré avec les paramètres suivants :<br><br><ul><li><span class="hllb">Achievements</span> : <span class="hlgreen">Info</span></span>`,
+        flycast: `Afficher les notifications RetroAchievements pour les jeux émulés via Flycast<br><br><span class="ttdesc">❗ Nécessite Flycast <span class="hl">v2.7-308-g40e9377fa</span> (23 novembre 2026) ou une version ultérieure</span><br><br><span class="ttdesc"><span class="hl">Flycast > Settings > Advanced > Log to File</span> doit être activé, ainsi que RetroAchievements, et vous devez être connecté</span>`,
         retroarchpath: `Définir le chemin du fichier journal <span class="hl">"retroarch.log"</span> de RetroArch<br><br><span class="ttdesc">Avec les paramètres d'installation par défaut, <span class="hl">"retroarch.log"</span> est enregistré dans <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Définir le chemin du fichier journal <span class="hl">"dolphin.log"</span> de Dolphin<br><br><span class="ttdesc">Avec les paramètres d'installation par défaut, <span class="hl">"dolphin.log"</span> est enregistré dans l'un des emplacements suivants :<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Définir le chemin du fichier journal <span class="hl">"emulog.txt"</span> de PCSX2<br><br><span class="ttdesc">Avec les paramètres d'installation par défaut, <span class="hl">"emulog.txt"</span> est enregistré dans <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
         duckstationpath: `Définissez le chemin vers le fichier journal <span class="hl">"RALog.txt"</span> de Duckstation<br><br><span class="ttdesc">Avec les paramètres d'installation par défaut, <span class="hl">"RALog.txt"</span> est enregistré dans <span class="hllb">%USERPROFILE%\\Downloads\\duckstation-windows-x64-release\\RACache</span></span>`,
         ppsspppath: `Définir le chemin vers le fichier journal <span class="hl">"log.txt"</span> de PPSSPP<br><br><span class="ttdesc">Avec les paramètres d’installation par défaut, le fichier <span class="hl">"log.txt"</span> est enregistré dans <span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></span>`,
+        flycastpath: `Définir le chemin d'accès au fichier journal <span class="hl">"flycast.log"</span> de Flycast<br><br><span class="ttdesc">Avec les paramètres d'installation par défaut, <span class="hl">"flycast.log"</span> est stocké dans le <span class="hllb">répertoire d'installation de Flycast</span></span>`,
         usecustomfontcolors: "Définir individuellement la couleur des éléments de texte dans la notification",
         unlockmsgfontcolor: "Définir la couleur du premier élément de texte",
         titlefontcolor: "Définir la couleur du deuxième élément de texte",
         descfontcolor: "Définir la couleur du troisième élément de texte",
-        exportachdata: `Exporter les données de succès vers un fichier JSON lorsqu'un succès est débloqué<br><br><span class="ttdesc">Lorsqu'il est activé, <span class="ttcode">achdata.json</span> sera exporté vers :<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V1.9)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V1.9)</span></li></ul></span>`,
+        exportachdata: `Exporter les données de succès vers un fichier JSON lorsqu'un succès est débloqué<br><br><span class="ttdesc">Lorsqu'il est activé, <span class="ttcode">achdata.json</span> sera exporté vers :<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V$version)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V$version)</span></li></ul></span>`,
         textvspace: "Ajuste l’espacement vertical entre les éléments de texte dans la notification",
         ssmode: `Définissez si les captures d’écran doivent inclure l’écran entier ou la fenêtre du jeu actuelle<span style="color: red;">*</span><br><br><span class="ttdesc">Si le <span class="hl">fichier exécutable</span> du jeu actuel ne peut pas être localisé (<i>que ce soit via le <span class="hl">suivi automatique des processus</span> ou lorsqu’il est ajouté comme entrée dans <span class="hl">Libération automatique des jeux</span></i>), cette option sera définie par défaut sur le mode « Écran »</span>`,
         replaynotify: "Répéter la dernière notification de réussite",
@@ -861,10 +897,10 @@ export const translations = {
         audiocooldown: `Définir le délai avant que les notifications suivantes puissent rejouer un son<br><br><span class="ttdesc">Le son ne sera pas affecté si Notifications maximales est défini sur 1</span>`,
         rauseemudir: "Enregistrer les captures d'écran/images de notification débloquées via RetroAchievements dans un sous-dossier pour l'émulateur actuel dans le répertoire de chemin des captures/images spécifié",
         ssext: "Définir le format de fichier des captures d'écran générées via l'option de capture d'écran avec superposition de notification",
-        notify1line: `Limiter le nombre de lignes de texte affichées dans toutes les notifications à 1<br><br><span class="ttdesc">Les chaînes de texte dépassant la longueur d'une ligne seront tronquées avec "..."</span>`,
         copytheme: "Copier le thème sélectionné vers un autre type de notification",
         ssaddtosteam: "Ajouter automatiquement les médias générés aux Enregistrements et Captures d’écran du jeu actuel dans Steam",
         appdatadir: "Ouvrir l'emplacement du dossier AppData de l'application",
+        cleariconcache: "Supprimer toutes les icônes de succès précédemment mises en cache",
         backup: "Sauvegardez le contenu du dossier AppData de l'application vers un emplacement choisi, qui servira de point de restauration pour l'état actuel de l'application",
         restore: "Restaurez le contenu du dossier AppData de l'application à partir d'une sauvegarde précédente",
         gametimerwin: "Affiche un minuteur à l'écran indiquant le temps nécessaire pour débloquer tous les succès du jeu actuel",
@@ -873,10 +909,27 @@ export const translations = {
         resetgametimer: "Réinitialise le minuteur de fin de jeu du jeu actuel",
         noshortcuts: `Désactive tous les raccourcis clavier de l'application<br><br><span class="ttdesc">Lorsqu'il est activé, <u>tous les raccourcis de l'application ne fonctionneront plus</u>. Toutes les options liées aux raccourcis clavier seront également masquées</span>`,
         extwinnotify: "Active ou désactive la visibilité de toutes les notifications à l'écran lors de l'utilisation de Stream Notifications",
-        usesanwatcher: `Activer le nouveau surveillant de processus de jeu de SAN<br><br><span class="ttdesc">Les différences entre le nouveau SANWatcher et les anciennes méthodes de suivi automatique des processus sont les suivantes :<br><br><div class="wrapper sanwatcher"><span class="hl">ACTIVÉ</span><ul><li>Surveille activement les événements de démarrage/arrêt de tout processus stocké dans le répertoire d'installation du jeu</li><li>Il n'est pas nécessaire de connaître l'exécutable du jeu pour libérer le jeu actuel</li><li>Le comportement des lanceurs préalables au jeu peut varier, la compatibilité complète avec tous les jeux Steam n'est donc pas garantie</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">DÉSACTIVÉ</span><ul><li>Analyse le répertoire d'installation du jeu à la recherche d'exécutables en cours d'exécution après le lancement du jeu</li><li>Nécessite que l'exécutable du jeu soit connu pour libérer le jeu actuel</li><li>Si le processus du jeu ne peut pas être déterminé automatiquement, l'utilisateur doit ajouter manuellement une nouvelle entrée à <span class="hl">Libération automatique des jeux</span> afin que les jeux puissent être libérés automatiquement</li></ul></div>`,
-        releasewaittime: `Définissez combien de temps SANWatcher attendra l’apparition de nouveaux processus de jeu avant de libérer le jeu actuel<br><br><span class="ttdesc">Par exemple, si le jeu actuel lance une fenêtre de lancement/configuration avant de démarrer le jeu lui-même, ce paramètre détermine le nombre de secondes pendant lesquelles SANWatcher attendra l’apparition de la fenêtre du jeu réel après la fermeture de la fenêtre de lancement/configuration<br><br>Si un nouveau processus de jeu actif est détecté pendant ce délai d’attente, la libération sera annulée et le nouveau processus actif sera suivi à la place<br><br>💡 Le nom du jeu <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">clignotera</span> dans la zone <span class="hl">Affichage du jeu</span> pendant que le jeu actuel attend d’être libéré</span>`,
-        platcustomtext: `Définissez un message personnalisé de progression à 100 % du jeu à afficher dans la notification<br><br><span class="ttdesc">Cette option sera masquée lorsque Personnaliseur > Préréglage > Éléments de notification > Description du succès est désactivé</span>`,
-        raui: "Afficher les noms des jeux RetroAchievements détectés dans l'interface d'affichage des jeux/de la zone de notification"
+        raui: "Afficher les noms des jeux RetroAchievements détectés dans l'interface d'affichage des jeux/de la zone de notification",
+        radefault: `Toujours basculer automatiquement vers cette entrée lorsqu'un succès RetroAchievements est débloqué<br><br><span class="ttdesc">Une seule entrée Changement automatique de thème peut être définie par défaut pour tous les succès RetroAchievements. Cette valeur par défaut peut également être remplacée pour chaque jeu en ajoutant une nouvelle entrée Changement automatique de thème pour un <span class="hl">GameID</span> RetroAchievements spécifique</span>`,
+        statwintype: "Définir le type de disposition de la Fenêtre des Statistiques de Succès",
+        statwinunlockonly: "Garder la Fenêtre des Statistiques de Succès masquée jusqu'à ce qu'un succès soit déverrouillé",
+        statwinunlockonlydisplaytime: "Définir le nombre de secondes pendant lesquelles la Fenêtre des Statistiques de Succès sera affichée après le déverrouillage d'un succès",
+        statwinunlockonlysync: "Synchroniser le nombre de secondes pendant lesquelles la Fenêtre des Statistiques de Succès sera affichée avec la Durée d'affichage de la notification actuelle",
+        logresourceusage: `Journaliser les statistiques d’utilisation des ressources de l’application/du système lorsque les notifications de succès sont déclenchées<br><br><span class="ttdesc">Cela peut être utilisé pour déterminer si certains problèmes dans l’application peuvent être causés par la charge totale du système lors du déverrouillage des succès</span>`,
+        decorationshadow: "Définir si l’ombre de la police est également appliquée à l’élément de décoration",
+        uimode: `Sélectionner le nombre d’options affichées dans les menus Paramètres/Personnalisation<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Basique</span> : Afficher uniquement un ensemble limité d’options d’interface faciles à utiliser</li><li><span class="hl">Avancé</span> : Afficher toutes les options d’interface disponibles</li></ul></span>`,
+        usecustomtext: "Définir les messages personnalisés à afficher dans la notification",
+        customtextunlockmsg: `Définir un message personnalisé à afficher dans l’élément Message de déverrouillage<br><br><span class="ttdesc">Cette option sera masquée lorsque Personnalisation > Préréglage > Éléments de notification > Message de déverrouillage est désactivé</span>`,
+        customtexttitle: `Définir un message personnalisé à afficher dans l’élément Titre du succès<br><br><span class="ttdesc">Cette option sera masquée lorsque Personnalisation > Préréglage > Éléments de notification > Titre du succès est désactivé</span>`,
+        customtextdesc: `Définir un message personnalisé à afficher dans l’élément Description du succès<br><br><span class="ttdesc">Cette option sera masquée lorsque Personnalisation > Préréglage > Éléments de notification > Description du succès est désactivé</span>`,
+        notifylinemode: "Définir le nombre maximal de lignes de texte à afficher dans les notifications",
+        notifyoverflow: "Définir le comportement du texte qui dépasse l'espace disponible dans les notifications",
+        scrollrepeat: `Définir le nombre de fois que le texte excédentaire défile pendant que la notification est affichée à l'écran<br><br><span class="ttdesc">La vitesse de défilement dépend de la durée d'affichage, mais des valeurs de répétition plus élevées peuvent ne pas convenir à tous les préréglages</span>`,
+        setplat: "Afficher des notifications lorsque chaque série de succès est terminée dans les jeux compatibles",
+        platsubtype: `Sélectionnez le sous-type de notification <span class="hl">100%</span> à personnaliser<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Jeu</span> : La notification affichée lorsque tous les succès du jeu sont débloqués</li><li><span class="hl">Série</span> : La notification affichée lorsque tous les succès d'une seule série sont débloqués</li></ul></span>`,
+        plugins: `Activer la prise en charge du chargement de plugins dans l'application<br><br><span class="ttdesc">Les plugins étendent les fonctionnalités à d'autres plateformes/jeux afin de suivre les succès et d'afficher des notifications dans l'application</span>`,
+        loadplugin: "Charger un plugin depuis le disque et l'extraire dans le répertoire des plugins de l'application",
+        ratestconnection: "Tester la connexion à l'API RetroAchievements avec les identifiants fournis"
     },
     update: {
         updateavailable: "Mise à jour disponible",
@@ -886,64 +939,6 @@ export const translations = {
             `Notes de version complètes disponibles sur <span id="discordreleasenotes"></span> et <span id="githubreleasenotes"></span>`
         ],
         update: "Mise à jour"
-    },
-    linkgame: {
-        content: {
-            exepath: "Chemin de l'exécutable",
-            linkedgame: "Lier un jeu",
-            autoreleasegame: "Libération automatique du jeu",
-            linkedgamessub: [
-                `Remplacez le suivi automatique de tous les processus de jeu en cours effectué par <span class="hl">SANWatcher</span>, et vérifiez uniquement si <span class="hl">l'exécutable du jeu</span> sélectionné est actuellement actif`,
-                `Liez l'<span class="hl">AppID</span> de n'importe quel jeu à un <span class="hl">exécutable de jeu</span> cible, ou <span class="hl">supprimez</span> un lien existant`
-            ],
-            autoreleasegamessub: [
-                `Si Steam affiche toujours un jeu comme étant <i>En cours</i> après la fermeture de sa fenêtre, essayez d'ajouter une nouvelle entrée à <span class="hl">$linkgame</span>`,
-                `Ajoutez l'<span class="hl">AppID</span> d'un jeu spécifique avec son <span class="hl">exécutable de jeu</span> attendu, ou <span class="hl">supprimez</span> une entrée existante`,
-            ],
-            managesub: [
-                `Une fois qu'un jeu a été détecté, de nouvelles entrées peuvent également être ajoutées via le <span class="hl">focus de la fenêtre</span> en <i>cliquant avec le bouton droit</i> sur <span class="hl">l'icône de la zone de notification</span> > <span class="hl">$linkgame</span>`,
-                `<span class="hl help" id="appidhelp"><u>Comment trouver l'AppID d'un jeu Steam ?</u></span>`
-            ],
-            linknew: "Nouvelle entrée",
-            linknewsub: [
-                `Liez l'<span class="hl">AppID</span> d'un nouveau jeu à un <span class="hl">exécutable de jeu</span> cible`,
-                `Une fois ajoutées, les entrées peuvent être <span class="hl">supprimées</span> via le menu <span class="hl">$linkgame</span> précédent`
-            ],
-            linkedit: "Modifier l'entrée",
-            linkeditsub: [
-                `Modifiez un lien existant entre l'<span class="hl">AppID</span> d'un jeu et <span class="hl">l'exécutable de jeu</span> cible`,
-                `Une fois ajoutées, les entrées peuvent être <span class="hl">supprimées</span> via le menu <span class="hl">$linkgame</span> précédent`
-            ],
-            link: "Ajouter",
-            findappid: "Trouver l'AppID Steam",
-            findappidsub: [
-                `Chaque jeu Steam possède un numéro unique appelé <span class="hl">AppID</span>. Vous pouvez trouver l'AppID de n'importe quel jeu Steam de l'une des façons suivantes :`,
-                `Dans le <span class="hl">client Steam</span>, <i>cliquez avec le bouton droit</i> sur un jeu de votre <span class="hl">Bibliothèque</span>, puis sélectionnez <i>Propriétés</i> > <i>Mises à jour</i> - l'AppID y sera affiché`,
-                `L'<span class="hl">URL</span> de la <span class="hl">page de la boutique</span> du jeu - il s'agit du numéro situé après <span class="hl">app/</span> : <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-                `Des sites tels que <span class="hl">SteamDB</span> - la section <span class="hl">App Info</span> affiche l'AppID de chaque jeu`
-            ],
-            noexe: "EXE du jeu introuvable!",
-            noexesub: "Cliquez ici pour plus d'informations",
-            noexedialogsub: [
-                `Steam Achievement Notifier n'a pas pu localiser automatiquement le fichier exécutable de ce jeu. L'emplacement du fichier exécutable du jeu est nécessaire afin de pouvoir « libérer » le jeu une fois fermé`,
-                `Pour libérer manuellement le jeu après sa fermeture, <i>cliquez avec le bouton droit</i> sur <span class="hl">l'icône de la zone de notification</span> > <span class="hl">Options</span> > <span class="hl">Libérer le jeu</span>, ou utilisez le <span class="hl">Raccourci de libération du jeu</span>`,
-                `Vous pouvez également cliquer sur le bouton <span class="hl">Ajouter</span> ci-dessous pour ajouter le fichier exécutable associé à la fenêtre active à <span class="hl">Paramètres</span> > <span class="hl">Jeux</span> > <span class="hl">Jeux à libération automatique</span>`,
-            ],
-            linkedgamefocussub: `Pour remplacer le suivi automatique de tous les processus de jeu en cours effectué par <span class="hl">SANWatcher</span>, ajoutez une nouvelle entrée à <span class="hl">Jeux liés</span>`,
-            autoreleasegamefocussub: `Si Steam affiche toujours un jeu comme étant <i>En cours</i> après la fermeture de sa fenêtre, essayez d'ajouter une nouvelle entrée à <span class="hl">Jeux à libération automatique</span>`,
-            focussub: `Pour faire cela pour le jeu actuel, cliquez sur le bouton <span class="hl">Ajouter</span> ci-dessous afin d'ajouter le fichier exécutable associé à la fenêtre active à <span class="hl">Paramètres</span> > <span class="hl">Jeux</span> > <span class="hl">$linkgame</span>`,
-            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Que se passe-t-il lorsque je clique sur le bouton Ajouter ?</u></span>`,
-            linkgamehelp: "Lier via le focus",
-            linkgamehelpsub: [
-                `En cliquant sur le bouton <span class="hl">Ajouter</span>, une nouvelle entrée sera automatiquement ajoutée à <span class="hl">Paramètres</span> > <span class="hl">Jeux</span> > <span class="hl">Jeux à libération automatique</span>, en utilisant les informations de la fenêtre actuellement active.`,
-                `Après avoir cliqué sur le bouton <span class="hl">Ajouter</span>, un compte à rebours de 5 secondes commencera`,
-                `Avant la fin du compte à rebours, mettez le focus sur la fenêtre du jeu`,
-                `Une fois le compte à rebours terminé, une nouvelle entrée pour l'<span class="hl">AppID</span> actuel sera ajoutée à <span class="hl">Paramètres</span> > <span class="hl">Jeux</span> > <span class="hl">Jeux à libération automatique</span>, en utilisant le fichier exécutable associé à la fenêtre active`,
-                `Les nouvelles tentatives remplaceront les entrées existantes, ou l'entrée pourra être supprimée via <span class="hl">Paramètres</span> > <span class="hl">Jeux</span> > <span class="hl">Jeux à libération automatique</span> en cliquant sur le bouton <span id="linkhelpunlink"></span>`
-            ],
-            addlinkfailed: "Impossible d'ajouter la fenêtre",
-            addlinkfailedsub: `Cliquez sur le bouton <span class="hl">Ajouter</span> pour réessayer`
-        }
     },
     exclusions: {
         content: {
@@ -989,8 +984,6 @@ export const translations = {
             sshiddeniconpos: "Icône cachée",
             decorationpos: "Décoration",
             ssdecorationpos: "Décoration",
-            percentpos: "Pourcentage de rareté",
-            sspercentpos: "Pourcentage de rareté",
             percentbadge: "Insigne de pourcentage",
             sspercentbadge: "Insigne de pourcentage",
             percentbadgepos: "Position de l'insigne",
@@ -1042,11 +1035,56 @@ export const translations = {
             themes: "Thèmes",
             src: "Source de capture d'écran",
             themedeleted: "Thème supprimé",
+            findappid: "Trouver l'AppID Steam",
+            findappidsub: [
+                `Chaque jeu Steam possède un numéro unique appelé <span class="hl">AppID</span>. Vous pouvez trouver l'AppID de n'importe quel jeu Steam de l'une des façons suivantes :`,
+                `Dans le <span class="hl">client Steam</span>, <i>cliquez avec le bouton droit</i> sur un jeu de votre <span class="hl">Bibliothèque</span>, puis sélectionnez <i>Propriétés</i> > <i>Mises à jour</i> - l'AppID y sera affiché`,
+                `L'<span class="hl">URL</span> de la <span class="hl">page de la boutique</span> du jeu - il s'agit du numéro situé après <span class="hl">app/</span> : <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Des sites tels que <span class="hl">SteamDB</span> - la section <span class="hl">App Info</span> affiche l'AppID de chaque jeu`
+            ],
             rafindgameid: "Trouver le GameID RA",
             rafindgameidsub: [
                 `Chaque jeu RetroAchievements possède un numéro unique qui lui est associé, appelé <span class="hl">GameID</span>. Vous pouvez trouver le GameID de n'importe quel jeu RetroAchievements en vérifiant :`,
                 `L'<span class="hl">URL</span> de la <span class="hl">page du jeu</span> sur le site RetroAchievements : il s'agit du numéro indiqué après <span class="hl">game/</span> : <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
-            ]
+            ],
+            radefault: "Définir comme valeur par défaut pour RetroAchievements"
+        }
+    },
+    raconnection: {
+        title: "Tester la connexion",
+        success: {
+            title: "Connecté",
+            sub: "Connexion à RetroAchievements établie avec succès."
+        },
+        failure: {
+            title: "Non connecté",
+            sub: "Impossible de se connecter à l'API RetroAchievements.",
+            reason: {
+                credentials: {
+                    title: "Erreur d'identifiants",
+                    sub: "Un nom d'utilisateur RetroAchievements et une clé API doivent tous deux être fournis."
+                },
+                decrypt: {
+                    title: "Échec du déchiffrement",
+                    sub: "Impossible de déchiffrer la clé API RetroAchievements stockée sur le disque. Veuillez saisir à nouveau votre clé API RetroAchievements."
+                },
+                auth: {
+                    title: "Erreur d'authentification",
+                    sub: "Impossible d'accéder à RetroAchievements avec les identifiants fournis. Veuillez vérifier votre nom d'utilisateur et votre clé API RetroAchievements."
+                },
+                user: {
+                    title: "Utilisateur introuvable",
+                    sub: `Aucun utilisateur RetroAchievements correspondant à "$rauser" n'a été trouvé. Veuillez vérifier votre nom d'utilisateur RetroAchievements.`
+                },
+                network: {
+                    title: "Erreur réseau",
+                    sub: "Impossible d'accéder à RetroAchievements. Veuillez vérifier votre connexion Internet et réessayer."
+                },
+                server: {
+                    title: "Erreur du serveur",
+                    sub: "Impossible de se connecter à RetroAchievements en raison d'une erreur du serveur. Veuillez réessayer plus tard."
+                }
+            }
         }
     }
 }

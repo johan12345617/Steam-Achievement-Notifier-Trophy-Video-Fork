@@ -30,7 +30,6 @@ let captureQueue: Promise<void> = Promise.resolve()
 let lifecycleQueue: Promise<void> = Promise.resolve()
 let launchedObsPid: number | null = null
 let replayBufferStartedByFork = false
-let trackingActive = false
 let gameDetected = false
 let shutdownTimer: NodeJS.Timeout | null = null
 let shutdownPluginAvailable: boolean | null = null
@@ -415,9 +414,9 @@ const clearShutdownTimer = () => {
 }
 
 const refreshLifecycle = async () => {
-    if (trackingActive || gameDetected) {
+    if (gameDetected) {
         clearShutdownTimer()
-        log.write("INFO",`Keeping OBS ready for active lifecycle (tracking: ${trackingActive}, game: ${gameDetected})`)
+        log.write("INFO","Keeping OBS ready for an active game")
         await ensureReplayBufferReady()
         return
     }
@@ -430,8 +429,8 @@ const refreshLifecycle = async () => {
         shutdownTimer = null
         lifecycleQueue = lifecycleQueue
             .then(async () => {
-                if (trackingActive || gameDetected) {
-                    log.write("INFO",`OBS shutdown cancelled by active lifecycle (tracking: ${trackingActive}, game: ${gameDetected})`)
+                if (gameDetected) {
+                    log.write("INFO","OBS shutdown cancelled because a game is active")
                     return
                 }
 
@@ -539,7 +538,8 @@ const shouldCapture = (notify: Notify): boolean => {
     if (notify.istestnotification)
         return ["main","semi","rare","plat"].includes(notify.type)
 
-    return !!notify.appid
+    return notify.unlocked
+        && !!notify.appid
         && !!notify.gamename
         && !!notify.englishname
         && ["main","semi","rare","plat"].includes(notify.type)
@@ -573,20 +573,6 @@ const captureReplay = async (notify: Notify) => {
 }
 
 export const trophyvideo = {
-    prewarm: () => undefined,
-    setTrackingActive: async (value: boolean) => {
-        if (trackingActive === value)
-            return
-
-        trackingActive = value
-        log.write("INFO",`OBS tracking lifecycle set to ${value}`)
-
-        lifecycleQueue = lifecycleQueue
-            .then(async () => await refreshLifecycle())
-            .catch(err => log.write("ERROR",`Unable to update OBS tracking lifecycle: ${err}`))
-
-        await lifecycleQueue
-    },
     setGameDetected: async (value: boolean) => {
         if (gameDetected === value)
             return
@@ -601,7 +587,6 @@ export const trophyvideo = {
         await lifecycleQueue
     },
     shutdown: async () => {
-        trackingActive = false
         gameDetected = false
         clearShutdownTimer()
 

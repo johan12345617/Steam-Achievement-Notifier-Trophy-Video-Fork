@@ -6,12 +6,13 @@ body[nativeos] #settingscontent .cont:has(.title#media) .opt:has(select#screensh
 body[nativeos] #settingscontent .cont:has(.title#media) .opt[overlay],
 body[nativeos] #ovtabs,
 body[active] #settingscontent > .cont:has(.title#notifications) > .optcont > .opt:has(#noiconcache),
-body[active] #settingscontent > .cont:has(.title#advanced) > .optcont > .opt:has(#pollrate,#maxretries,#userust,#releasewaittime),
+body[active] #settingscontent > .cont:has(.title#advanced) > .optcont > .opt:has(#pollrate),
 dialog[menu] #settingscontent > .cont:has(.title#media) > .optcont:has(#ovmatch:checked) > .opt:has(select#ovpos),
 body[beta] button#checkforupdates,
 body[beta] button#joinbetachannel,
 #settingscontent > .cont:has(.title#notifications) > .optcont:has(#customtriggerusedisplaytime:checked) > .opt:has(#customtriggerdelay),
-#settingscontent > .cont:has(.title#notifications) .opt:has(#notifymax)[extwin] {
+#settingscontent > .cont:has(.title#notifications) .opt:has(#notifymax)[extwin],
+#settingscontent:has(input#statwinunlockonlysync:checked) > .cont:has(.title#streaming) .opt:has(#statwinunlockonlydisplaytime) {
     opacity: 0.5;
     pointer-events: none;
 }
@@ -58,8 +59,11 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
 
 #settingsheader > span {
     justify-self: center;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     text-transform: uppercase;
+    font-family: "Montserrat", "Roboto";
+    -webkit-text-stroke: var(--primary) 0.075rem;
+    paint-order: stroke fill;
 }
 
 #settingsheader > .menubtn#settingsclose {
@@ -68,7 +72,8 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
 }
 
 #settingscontent {
-    --primary: #203e7a;
+    --primary: #2f5bb5;
+    --primarygradient: radial-gradient(circle,var(--primary),color-mix(in srgb,var(--primary),black 35%));
     display: block;
     padding-right: 1rem;
     overflow: hidden scroll;
@@ -93,6 +98,7 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
     gap: 0.5rem;
     padding: 0.25rem;
     background-color: var(--primary);
+    background: var(--primarygradient);
     transition: background-color var(--transition);
     text-transform: uppercase;
 }
@@ -134,6 +140,10 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
     --icon: url("../../icon/accessibility.svg");
 }
 
+.cont:has(#plugins) > .title::before {
+    --icon: url("../../icon/plugin.svg");
+}
+
 .cont:has(#advanced) > .title::before {
     --icon: url("../../icon/build.svg");
 }
@@ -149,6 +159,7 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
 .optcont {
     padding: 0.7rem;
     gap: 0.5rem;
+    background-color: var(--mediumgrey);
 }
 
 .opt {
@@ -180,27 +191,31 @@ dialog[menu] .contentwrapper > .wrapper#contentcontainer {
 
 .opt:has(#nowtracking:not(:checked)) ~ .wrapper:has(#nowtrackingscale,#nowtrackingpos),
 .opt:has(#shortcuts:not(:checked)) + .wrapper:has(#shortcuttabs),
+.opt:has(#testnotifycustomtext:not(:checked)) ~ .wrapper:has(#testnotifycustomtexttitle,#testnotifycustomtextdesc),
 .opt:has(#webhooks:not(:checked)) + .wrapper#webhookwrapper,
 body:not([trophymode]) .wrapper#webhooktypeswrapper > .opt:has(#webhooksemi),
 .opt:has(#steamlang:not(:checked)) + .wrapper:has(#maxsteamlangretries),
 .opt:has(#extwin:not(:checked)) ~ .wrapper:has(#extwinframerate,#extwinshow,#extwinnotify),
 .cont:has(input[type="checkbox"]#nohwa:checked) ~ .cont:has(.title#streaming) .opt:has(#extwinnotify),
-.opt:has(#statwin:not(:checked)) + .wrapper:has(#statwinaot),
+.opt:has(#statwin:not(:checked)) ~ .wrapper:has(#statwinaot,#statwintype,#statwinunlockonly,#statwinunlockonlydisplaytime,#statwinunlockonlysync),
 .opt:has(#gametimerwin:not(:checked)) + .wrapper:has(#gametimerwinaot),
 .opt:has(#gametimerwin:not(:checked)) ~ button#resetgametimer,
+.opt:has(input[type="checkbox"][id$="win"]:not(:checked)) > button.iconbtn,
 .opt:has(#customtrigger:not(:checked)) ~ .wrapper:has(#customtriggershortcut,#customtriggerdelay,#customtriggerusedisplaytime),
 .opt:has(#notifymax)[value="1"] + .wrapper:has(#notifyspace),
-.optcont:has(input#usesanwatcher:checked) > .opt:has(#maxretries),
-.optcont:has(input#usesanwatcher:checked) > .opt:has(#initdelay),
-.optcont:has(input#usesanwatcher:not(:checked)) > .opt:has(#releasewaittime),
-#settingscontent:has(input#usesanwatcher:checked) > .cont:has(.title#games) > .optcont > button#autoreleasegames,
-#settingscontent:has(input#usesanwatcher:not(:checked)) > .cont:has(.title#games) > .optcont > button#linkedgames {
+#settingscontent:has(select#statwintype > option[value="default"]:checked) > .cont:has(.title#streaming) .opt:has(#statwinunlockonly,#statwinunlockonlydisplaytime,#statwinunlockonlysync),
+#settingscontent:has(input#statwinunlockonly:not(:checked)) > .cont:has(.title#streaming) .opt:has(#statwinunlockonlydisplaytime,#statwinunlockonlysync),
+.optcont:has(select#showpercent > option[value="off"]:checked) > .opt:has(select#showpercentpos,select#showpercentstyle),
+.optcont:has(select#notifylinemode > option[value="single"]:not(:checked)) > .opt:has(select#notifyoverflow),
+body:not([setplat]) .multiselect .wrapper:has(> input[id$="set"]),
+.opt:has(#plugins:not(:checked)) + button#loadplugin {
     display: none;
 }
 
 .opt:has(#ssenabled:not(:checked)) ~ .opt:has(#ovpos,#ovmatch,.lbl#sselemselectorlbl,#ovpath,#imgpath,#ssdelay,#sspreview,#rauseemudir),
 .opt:has(#ssenabled:not(:checked)) ~ .wrapper[ssonly]:has(> .wrapper[ssonly]):has(#ovx,#ovy,#rauseemudir),
-.opt:has(#ssenabled:not(:checked)) ~ .wrapper[overlay]:has(> .wrapper[overlay]):has(#ovx,#ovy,#rauseemudir) {
+.opt:has(#ssenabled:not(:checked)) ~ .wrapper[overlay]:has(> .wrapper[overlay]):has(#ovx,#ovy,#rauseemudir),
+.optcont:has(select#ssmode > option[value="window"]:checked) > .opt:has(select#monitors) {
     display: none !important;
 }
 
@@ -329,11 +344,15 @@ dialog[menu]:has(#settingscontent) .optcont:has(select#screenshots > option[valu
     margin-block: 0.5rem;
 }
 
+.opt:has(> input#ovmatch) {
+    margin-bottom: 0.5rem;
+}
+
 dialog[menu]:has(#settingscontent) .optcont:has(.wrapper[overlay]) > .opt:last-child {
     margin-top: 0.5rem;
 }
 
-dialog[menu] #settingscontent .opt:has(button.rect) {
+dialog[menu] #settingscontent .opt:has(button.rect:not([plugin])) {
     grid-template-columns: 1fr;
     gap: 0;
 }
@@ -392,24 +411,9 @@ body[plat] .rect#sspreview {
     --icon: url("../../icon/trophy_plat.svg");
 }
 
-#linkedgames,
-#autoreleasegames {
-    --icon: url("../../icon/link.svg");
-    background-color: #1e90ffb5;
-}
-
-#linkedgames:hover,
-#autoreleasegames:hover {
-    background-color: #1e90ff;
-}
-
 #exclusionlist {
     --icon: url("../../icon/exclusion.svg");
-    background-color: #000000b5;
-}
-
-#exclusionlist:hover {
-    background-color: #000000;
+    --btn: black;
 }
 
 button#listmode {
@@ -426,11 +430,13 @@ button#listmode {
 }
 
 .cont:has(.title#games) > .optcont > button#exclusionlist {
-    grid-row-start: 3;
+    /* grid-row-start: 3; */
+    grid-row-start: 2;
 }
 
 .cont:has(.title#games) > .optcont > button#listmode {
-    grid-row-start: 3;
+    /* grid-row-start: 3; */
+    grid-row-start: 2;
     grid-column-start: 2;
     gap: 0;
 }
@@ -453,7 +459,6 @@ button#listmode {
 }
 
 .cont:has(.title#games) > .optcont:has(button#listmode[mode="inclusion"]) > button#exclusionlist {
-    background-color: #ffffffb5;
     color: black;
 }
 
@@ -462,17 +467,17 @@ button#listmode {
 }
 
 .cont:has(.title#games) > .optcont:has(button#listmode[mode="inclusion"]) > button#exclusionlist:hover {
-    background-color: #ffffff;
+    color: white;
+}
+
+.cont:has(.title#games) > .optcont:has(button#listmode[mode="inclusion"]) > button#exclusionlist:hover::before {
+    filter: none;
 }
 
 #themeswitch {
     --icon: url("../../icon/autoswitchtheme.svg");
+    --btn: #7830ad;
     position: relative;
-    background-color: #7830adb5;
-}
-
-#themeswitch:hover {
-    background-color: #7830ad;
 }
 
 body[themeswitch] #themeswitch::after {
@@ -491,47 +496,26 @@ body[themeswitch] #themeswitch::after {
 
 #showcustomfiles {
     --icon: url("../../icon/customfiles.svg");
-    background-color: #5662f6b5;
-}
-
-#showcustomfiles:hover {
-    background-color: #5662f6;
 }
 
 #checkforupdates {
     --icon: url("../../icon/update_white.svg");
-    background-color: #1b8945b5;
-}
-
-#checkforupdates:hover {
-    background-color: #1b8945;
+    --btn: #1b8945;
 }
 
 #joinbetachannel {
     --icon: url("../../icon/beta.svg");
-    background-color: #8a2be2b5;
-}
-
-#joinbetachannel:hover {
-    background-color: #8a2be2;
+    --btn: #8a2be2;
 }
 
 #log {
     --icon: url("../../icon/clipboard.svg");
-    background-color: #4169e1b5;
-}
-
-#log:hover {
-    background-color: #4169e1;
+    --btn: #4169e1;
 }
 
 #reset {
     --icon: url("../../icon/reset.svg");
-    background-color: #b90505b5;
-}
-
-#reset:hover {
-    background-color: #b90505;
+    --btn: #b90505;
 }
 
 #reset:hover::before {
@@ -540,29 +524,16 @@ body[themeswitch] #themeswitch::after {
 
 #appdatadir {
     --icon: url("../../icon/folder.svg");
-    background-color: #5662f6b5;
-}
-
-#appdatadir:hover {
-    background-color: #5662f6;
 }
 
 #backup {
     --icon: url("../../icon/backup.svg");
-    background-color: #778899b5;
-}
-
-#backup:hover {
-    background-color: #778899;
+    --btn: #778899;
 }
 
 #restore {
     --icon: url("../../icon/restore.svg");
-    background-color: #6a5acdb5;
-}
-
-#restore:hover {
-    background-color: #6a5acd;
+    --btn: #6a5acd;
 }
 
 #settingscontent:has(#showsystrayopts:not(:checked)) .cont:has(.title#misc) button[systray] {
@@ -570,32 +541,11 @@ body[themeswitch] #themeswitch::after {
 }
 
 button[systray] {
-    background-color: #505050b5;
-}
-
-button[systray]:hover {
-    background-color: #505050;
+    --btn: #505050;
 }
 
 #resetwindow {
     --icon: url("../../icon/resetwin.png");
-}
-
-#releasegame {
-    --icon: url("../../icon/donotdisturb.svg");
-}
-
-#suspendresume {
-    --icon: url("../../icon/power.svg");
-}
-
-#suspendresume::before {
-    mask: var(--icon) center / contain no-repeat;
-    background: red;
-}
-
-#suspendresume[suspend]::before {
-    background: limegreen;
 }
 
 #restartapp {
@@ -674,7 +624,8 @@ input[type="checkbox"][id^="webhook"] {
     grid-column-start: 3;
 }
 
-.multiselect > .wrapper:first-child {
+.multiselect > .wrapper:first-child,
+.opt:has(#testnotifycustomtexttitle,#testnotifycustomtextdesc) {
     margin: 0;
 }
 
@@ -687,14 +638,13 @@ input[type="checkbox"][id^="webhook"] {
     background-color: var(--lightgrey);
 }
 
-.multiselect .wrapper:has(> input) > span::before {
-    --trophy: url("../../icon/trophy_gold.svg");
+.multiselect .wrapper:has(> input) > span:not(.lbl)::before {
     content: "";
     display: inline-block;
     width: 0.7rem;
     height: 0.7rem;
     margin-right: 0.25rem;
-    background: var(--trophy) center / contain no-repeat;
+    background: var(--trophy,url("../../icon/trophy_gold.svg")) center / contain no-repeat;
     vertical-align: -0.1rem;
 }
 
@@ -720,6 +670,10 @@ body[trophymode] .multiselect .wrapper:has(> input[id$="rare"]) > span::before {
 
 .multiselect .wrapper:has(> input[id$="plat"]) > span::before {
     --trophy: url("../../icon/trophy_plat.svg");
+}
+
+.multiselect .wrapper:has(> input[id$="set"]) > span::before {
+    --trophy: url("../../icon/trophy_set.svg");
 }
 
 .multiselect .wrapper:has(> input[id$="test"]) > span::before {
@@ -757,6 +711,10 @@ body[trophymode] .multiselect .wrapper:has(> input[id$="rare"]) > span::before {
 
 #webhooklaststatus[error] {
     background-color: red;
+}
+
+.wrapper:has(> .opt#raemuswrapper) {
+    margin-bottom: 0.5rem;
 }
 
 .opt#raemuswrapper .opt:has(> input[type="text"]) {
@@ -799,6 +757,10 @@ body[trophymode] .multiselect .wrapper:has(> input[id$="rare"]) > span::before {
 
 .multiselect#raemuswrapper .wrapper:has(> input#ppsspp) > span::before {
     --trophy: url("../../img/ra/ppsspp.png");
+}
+
+.multiselect#raemuswrapper .wrapper:has(> input#flycast) > span::before {
+    --trophy: url("../../img/ra/flycast.png");
 }
 
 .opt#raemuswrapper input[type="text"] {
@@ -922,9 +884,14 @@ body[ragameid] .wrapper#rastatuswrapper > div#ragame > span:nth-child(2):after {
     content: " [" var(--ragameid) "]";
 }
 
-span#raloghelp {
+.opt:has(#raui) {
+    margin-block: 0.25rem 0.5rem;
+}
+
+button#raloghelp {
+    --icon: url("../../icon/ranogame.svg");
+    --btn: #b90505;
     font-size: 0.65rem;
-    text-align: center;
 }
 
 .opt:has(input[type="checkbox"]#rauseemudir) {
@@ -955,6 +922,10 @@ span#raloghelp {
     margin-bottom: 0.5rem;
 }
 
+#settingscontent .optcont > .opt:has(> .shortcutbtn#replaynotifyshortcut) {
+    margin-top: 0.25rem;
+}
+
 .rect#replaynotify {
     --icon: url("../../icon/history.svg");
 }
@@ -977,17 +948,13 @@ body:not([allowreplay]) #settingscontent button.rect#replaynotify::after {
 
 button#resetgametimer {
     --icon: url("../../icon/timer_start.svg");
+    --btn: #b90505;
     display: none;
-    background-color: #b90505b5;
 }
 
 body[active] button#resetgametimer,
 body[ragameid] button#resetgametimer {
     display: grid;
-}
-
-button#resetgametimer:hover {
-    background-color: #b90505;
 }
 
 .opt[beta] > span::before {
@@ -996,7 +963,133 @@ button#resetgametimer:hover {
     font-family: "VT323";
     margin-right: 0.25rem;
     padding: 0.1rem 0.25rem;
-    /* border-radius: 0.25rem; */
+}
+
+.opt:has(button.iconbtn) {
+    grid-template-columns: 1fr auto auto;
+    gap: 0;
+}
+
+.opt:has(button.iconbtn) > input[type="checkbox"] {
+    order: 1;
+}
+
+button.iconbtn {
+    --icon: url("../../icon/unlock.svg");
+    width: 1rem;
+    height: 1rem;
+    margin-inline: 1rem 0.25rem;
+    background: var(--icon) center / contain no-repeat;
+    opacity: 0.5;
+    scale: 0.85;
+    transition:
+        scale var(--transition),
+        opacity var(--transition);
+    cursor: pointer;
+}
+
+button.iconbtn:hover {
+    scale: 1;
+    opacity: 1;
+}
+
+.opt:has(input[type="checkbox"][id$="win"]) > button[aot] {
+    --icon: url("../../icon/lock.svg");
+}
+
+#cleariconcache {
+    --icon: url("../../icon/clearicons.svg");
+}
+
+#loadplugin {
+    --icon: url("../../icon/plugin.svg");
+}
+
+.optcont > button[id^="sanplugin"] {
+    --btn: var(--color,var(--defaultbtn));
+    grid-column: 1 / -1;
+    font-size: 0.65rem;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt:has(> input[type="checkbox"][plugin]) > .opt:has(input[type="text"][plugin]) {
+    grid-template-columns: 1fr auto;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt:has(> input[type="checkbox"][plugin]:not(:checked)) > .opt:has(input[type="text"][plugin]) {
+    display: none;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt:has(> input[type="checkbox"][plugin]:checked) {
+    margin-bottom: 0.5rem;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt > .opt:has(> input[type="text"][plugin]) > input[type="text"][plugin] {
+    grid-column-start: 1;
+    background-color: var(--mediumgrey);
+    border-radius: 0 0 0 var(--elembr);
+    transition: background-color var(--transition);
+    text-overflow: ellipsis;
+    direction: rtl;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt > .opt:has(> input[type="text"][plugin]) > input[type="text"]:hover {
+    background-color: var(--lightgrey);
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt > .opt:has(> input[type="text"][plugin]) > button.rect[plugin] {
+    --icon: url("../../icon/search.svg");
+    grid-template-columns: 1fr;
+    gap: 0;
+    grid-column-start: 2;
+    grid-row-start: 2;
+    width: 2rem;
+    border-radius: 0 var(--elembr) var(--elembr) 0;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt >  .opt:has(> input[type="text"][plugin]) > button.rect[plugin]::before {
+    place-self: center;
+}
+
+dialog[menu] #settingscontent .multiselect:has(button.rect[plugin]) > .opt >  .opt:has(> input[type="text"][plugin]) > button.rect[plugin]:hover::before {
+    filter: invert();
+}
+
+button#ratestconnection {
+    --icon: url("../../icon/wifi.svg");
+    margin-block: 0.25rem 0.5rem;
+}
+
+.wrapper:has(> .multiselect#webhooktypeswrapper) {
+    margin-bottom: 0.25rem;
+}
+
+.wrapper:has(> input#webhookurl) {
+    margin-top: 0.25rem;
+}
+
+/* Emulates `.rect::after` animation for Settings buttons without affecting existing tooltip selectors */
+#settingscontent .optcont > button.wrapper:not(#listmode) {
+    --bgcolor: white;
+    background:
+        linear-gradient(90deg,var(--bgcolor) 50%,transparent 50%) 101% 0 / 200% 100% no-repeat,
+        var(--btn,var(--defaultbtn));
+    transition:
+        background-position var(--transition),
+        color var(--transition);
+}
+
+#settingscontent .optcont > button.wrapper:not(#listmode):hover {
+    background-position: 0 0, 0 0;
+    color: black;
+}
+
+#settingscontent .optcont > button.wrapper:not(#listmode):hover::before {
+    filter: invert();
+}
+
+#settingscontent .optcont:has(#listmode[mode="inclusion"]) > #exclusionlist {
+    --bgcolor: black;
+    --btn: white;
 }
 
 @media (orientation: portrait) {

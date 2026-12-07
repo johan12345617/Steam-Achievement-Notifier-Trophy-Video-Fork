@@ -24,11 +24,7 @@ declare interface Res {
     }
 }
 
-interface SANHelper {
-    [key: string]: function | boolean | number | string | Promise<any> | undefined
-}
-
-declare type NotifyType = "main" | "semi" | "rare" | "plat"
+declare type NotifyType = "main" | "semi" | "rare" | "plat" | "set"
 declare type TrophyType = "bronze" | "silver" | "gold"
 
 declare interface Config {
@@ -41,7 +37,6 @@ declare interface Config {
     rarity: number,
     semirarity: number,
     soundonly: boolean,
-    showpercent: "rareonly" | "all" | "off",
     extwin: boolean,
     extwinframerate: number,
     extwinshow: boolean,
@@ -55,7 +50,6 @@ declare interface Config {
     nowtrackingscale: number,
     nowtrackingpos: "bottomcenter" | "topcenter" | "topleft" | "topright" | "bottomleft" | "bottomright",
     shortcuts: boolean,
-    steamss: boolean,
     screenshots: "off" | "ssonly" | "overlay" | "notifyimg",
     ssmode: "screen" | "window",
     hdrmode: boolean,
@@ -70,29 +64,24 @@ declare interface Config {
     tooltips: boolean,
     notifydebug: boolean,
     pollrate: number,
-    maxretries: number,
-    initdelay: number,
-    releasedelay: number,
     width: number,
     height: number,
     x: number,
     y: number,
     usecustomfiles: boolean,
-    noreleasedialog: boolean,
     norestartdialog: boolean,
     noupdatedialog: boolean,
-    userust: boolean,
-    debug: boolean,
     noiconcache: boolean,
     exclusions: number[],
     inclusionlist: boolean,
-    logtype: "san" | "rust" | "sanhelperrs" | "bak",
+    logtype: LogFiles | "bak",
     ssalldetails: string[],
     webhooks: boolean,
     webhookmain: boolean,
     webhooksemi: boolean,
     webhookrare: boolean,
     webhookplat: boolean,
+    webhookset: boolean,
     webhooktest: boolean,
     webhookurl: string,
     webhooklaststatus: string,
@@ -101,6 +90,7 @@ declare interface Config {
     webhookembedcolorsemi: string,
     webhookembedcolorrare: string,
     webhookembedcolorplat: string,
+    webhookembedcolorset: string,
     webhookappid: boolean,
     // discord: {
     //     [key: string]: string,
@@ -111,7 +101,6 @@ declare interface Config {
     steamlang: boolean,
     maxsteamlangretries: number,
     showsystrayopts: boolean,
-    releaseshortcut: string,
     statwin: boolean,
     statwinpos: {
         width: number,
@@ -126,12 +115,17 @@ declare interface Config {
     statwinaot: boolean,
     statwinopacity: boolean,
     statwindisplaymode: "locked" | "unlocked",
+    statwintype: "default" | "progressbar",
+    statwinunlockonly: boolean,
+    statwinunlockonlydisplaytime: number,
+    statwinunlockonlysync: boolean,
     raemus: string[],
     retroarchpath: string,
     dolphinpath: string,
     pcsx2path: string,
     duckstationpath: string,
     ppsspppath: string,
+    flycastpath: string,
     rauser: string,
     rakey: string,
     rauseemudir: boolean,
@@ -149,7 +143,8 @@ declare interface Config {
     notifyspace: number,
     audiocooldown: number,
     ssext: "png" | "jpg",
-    notify1line: boolean,
+    notifylinemode: "single" | "max",
+    notifyoverflow: "ellipsis" | "scroll",
     ssaddtosteam: boolean,
     backuppath: string,
     gametimerwin: boolean,
@@ -163,15 +158,17 @@ declare interface Config {
     gametimerwinaot: boolean,
     gametimerwinopacity: boolean,
     noshortcuts: boolean,
-    usesanwatcher: boolean,
-    releasewaittime: number,
     workerdebug: boolean,
-    platcustomtext: string,
+    logresourceusage: boolean,
+    uimode: "basic" | "advanced",
+    setplat: boolean,
+    plugins: boolean,
     customisation: {
         main: Customisation,
         semi: Customisation,
         rare: Customisation,
         plat: Customisation,
+        set: Customisation
         [key: string]: object
     },
     [key: string]: string | number | boolean | object
@@ -185,8 +182,6 @@ declare interface Customisation {
     preset: string,
     displaytime: number,
     scale: number,
-    customtext: string,
-    usegametitle: boolean,
     bgstyle: "solid" | "gradient" | "bgimg" | "gameart",
     gradientangle: number,
     bgimg: string,
@@ -201,7 +196,6 @@ declare interface Customisation {
     titlefontsize: number,
     descfontsize: number,
     opacity: number,
-    bgonly: boolean,
     glow: boolean,
     glowcolor: string,
     glowsize: number,
@@ -250,7 +244,6 @@ declare interface Customisation {
     ovmatch: boolean,
     ovx: number,
     ovy: number,
-    alldetails: boolean,
     primarycolor: string,
     secondarycolor: string,
     tertiarycolor: string,
@@ -270,8 +263,6 @@ declare interface Customisation {
     sshiddeniconpos: number,
     decorationpos: number,
     ssdecorationpos: number,
-    percentpos: number,
-    sspercentpos: number,
     percentbadge: boolean,
     sspercentbadge: boolean,
     percentbadgepos: "topleft" | "topcenter" | "topright" | "bottomleft" | "bottomcenter" | "bottomright",
@@ -314,6 +305,12 @@ declare interface Customisation {
     iconborderimgbronze: string,
     iconborderimgsilver: string,
     textvspace: number,
+    decorationshadow: boolean,
+    usecustomtext: boolean,
+    customtextunlockmsg: string,
+    customtexttitle: string,
+    customtextdesc: string,
+    scrollrepeat: number,
     usertheme: UserTheme[],
     [key: string]: string | number | boolean | object | null
 }
@@ -351,7 +348,19 @@ declare interface Achievement {
     percent: number,
     hidden: boolean,
     icon?: string,
-    unlocktimestamp?: number
+    unlocktimestamp?: number,
+    statid?: number,
+    setid?: number,
+    bit?: number,
+    unlocktime?: number,
+    relocked?: boolean,
+    raw?: any,
+    progress?: AchievementProgress
+}
+
+declare interface AchievementNum {
+    unlocked: number,
+    total: number
 }
 
 declare interface Notify extends Achievement {
@@ -370,8 +379,12 @@ declare interface Notify extends Achievement {
     raUser?: string,
     emu?: string | null,
     libhero?: string,
-    unlocktime?: string
+    unlocktime?: string,
+    setname?: string,
+    achnum?: AchievementNum & { totalpercent: number }
 }
+
+declare type NotifyInfo = Pick<Notify,"type" | "apiname" | "name" | "gamename" | "steam3id"> & Partial<Omit<Notify,"customisation" | "achnum">> & { achnum?: AchievementNum }
 
 declare interface StatsObj {
     appid: number,
@@ -379,6 +392,11 @@ declare interface StatsObj {
     achievements?: Achievement[],
     ra?: boolean,
     mode?: "hard" | "soft"
+}
+
+declare interface LocalisedObj {
+    name: string | null,
+    desc: string | null
 }
 
 declare interface StatsEntry {
@@ -407,7 +425,8 @@ declare interface UserTheme extends Button {
     enabled: boolean,
     version?: string,
     userthemedir?: string,
-    usecustomfiles?: boolean
+    usecustomfiles?: boolean,
+    set?: Customisation
 }
 
 declare interface WinType {
@@ -431,8 +450,16 @@ declare interface Info {
     gamearticon: string,
     gameartlibhero: string,
     gameartlogo: string,
-    notify1line: boolean,
+    notifylinemode: "single" | "max",
+    notifyoverflow: "ellipsis" | "scroll",
     ra?: boolean
+}
+
+declare interface PercentInfo {
+    value: number,
+    rarity: number,
+    semirarity: number,
+    isplat: boolean
 }
 
 declare interface BuildNotifyInfo {
@@ -442,16 +469,12 @@ declare interface BuildNotifyInfo {
     steam3id: number,
     appid: number,
     apiname: string,
+    name: string,
     unlockmsg: string,
     title: string,
     desc: string,
     icon: string,
-    percent: {
-        value: number,
-        rarity: number,
-        semirarity: number,
-        showpercent: "rareonly" | "all" | "off"
-    },
+    percent: PercentInfo,
     hidden: boolean
 }
 
@@ -475,26 +498,9 @@ declare interface ProcessInfo {
 
 declare interface AppInfo {
     appid: number,
-    status?: "Active" | "Released",
     gamename?: string | null
     pollrate?: number,
-    releasedelay?: number,
-    maxretries?: number,
-    userust?: boolean,
-    debug?: boolean,
     noiconcache?: boolean
-}
-
-declare interface DebugInfo extends AppInfo {
-    username?: string,
-    steam3id?: number,
-    steam64id?: string,
-    releasedelay?: number,
-    processes: ProcessInfo[] | DebugProcessInfo[]
-}
-
-declare interface DebugProcessInfo extends ProcessInfo {
-    active: boolean
 }
 
 declare interface AchievementIcon {
@@ -517,9 +523,12 @@ declare interface ThemeSwitch {
         main: number,
         semi: number,
         rare: number,
-        plat: number
+        plat: number,
+        set?: number
     },
-    src: number
+    src: number,
+    ra?: boolean,
+    radefault?: boolean
 }
 
 declare interface StatsObjTranslations {
@@ -588,11 +597,8 @@ declare interface RAAchievement {
     unlocktimestamp?: number
 }
 
-declare interface RAAPlatObj {
+declare interface RAPlat {
     achievement: RAAchievement,
-    customisation: Customisation,
-    platicon: string,
-    monitor: number,
     username: string,
     numawarded: number,
     numachievements: number
@@ -612,6 +618,20 @@ declare interface RAActions {
 }
 
 declare type RAStatus = "wait" | "idle" | "start" | "stop" | "achievement"
+
+declare interface RAConnectionSuccess {
+    ok: true
+}
+
+declare type RAConnectionReason = "credentials" | "decrypt" | "auth" | "user" | "network" | "server" | "unknown"
+
+declare interface RAConnectionFailure {
+    ok: false,
+    reason: RAConnectionReason,
+    msg?: string
+}
+
+declare type RAConnection = RAConnectionSuccess | RAConnectionFailure
 
 declare interface ScreenshotConfig {
     config: any,
@@ -635,7 +655,9 @@ declare interface SSWin {
     src: number,
     timer: NodeJS.Timeout | null,
     windowtitle: string | null,
-    haswarned: boolean
+    haswarned: boolean,
+    capturing: boolean,
+    display?: Electron.Display,
 }
 
 declare type ExtWins = "ext" | "stat" | "gametimer"
@@ -681,14 +703,14 @@ declare interface LastKnownGame {
     installdir: string | null
 }
 
-declare type ErrNotifyType = "noexe" | "addlinkfailed" | "workercrash"
-
-declare interface ErrNotify {
-    channel: ErrNotifyType
-    skipnotify?: boolean
+declare interface SystemUsage {
+    cpupercent: number,
+    mempercent: number,
+    memusedMB: number,
+    memtotalMB: number
 }
 
-declare interface ResourceUsage {
+declare interface AppUsage {
     processes: number,
     cpupercent: number,
     memmainMB: number,
@@ -701,12 +723,48 @@ declare interface ResourceUsage {
 
 declare interface GameDisplayInfo {
     gamename: string | null,
-    achnum?: number,
-    releasing?: boolean
+    achnum?: number
 }
 
 declare type GameDisplay = Record<Platform,GameDisplayInfo>
 
+declare type LogFiles = "san" | "sanhelper" | "sanhelperworker"
+
+declare interface SteamUser {
+    steam3id: number,
+    steam64id: string,
+    timestamp: number,
+    personaname?: string,
+    mostrecent?: boolean | null,
+}
+
+declare interface SteamStat {
+    statid: string,
+    type: string,
+    default: number
+}
+
+declare interface AchievementProgress {
+    stat: string,
+    value: number,
+    min: number,
+    max: number,
+    percent: number
+}
+
+declare interface MigrationResult {
+    level: "INFO" | "ERROR",
+    msg: string
+}
+
+declare interface PluginData {
+    id: string,
+    dir: string,
+    ui: string,
+    icon?: string
+}
+
+declare type PluginValue = string | boolean
+
 declare module "simple-vdf"
 declare module "adm-zip"
-declare module "steam-game-path"

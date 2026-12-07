@@ -4,10 +4,47 @@ import path from "path"
 import Store from "electron-store"
 import { __root, sanhelper } from "./sanhelper"
 
+// Caches parsed `config.json` contents, so `config.get()` does not re-read the entire file on disk for every element when opening menus
+// Cache is cleared on write (i.e. `config.set()`), and when the current block ends or reaches an `await`
+class SANStore<T extends Record<string,any>> extends Store<T> {
+    private cache?: T
+
+    get store(): T {
+        if (!this.cache) {
+            this.cache = super.store
+            queueMicrotask(() => this.cache = undefined)
+        }
+        
+        return this.cache
+    }
+
+    set store(value: T) {
+        this.cache = undefined
+        super.store = value
+    }
+
+    get<Key extends keyof T>(key: Key): T[Key]
+    get<Key extends keyof T>(key: Key,defaultvalue: Required<T>[Key]): Required<T>[Key]
+    get<Key extends string,Value = unknown>(key: Exclude<Key,keyof T>,defaultvalue?: Value): Value
+    get(key: string,defaultvalue?: unknown): unknown {
+        const value = super.get(key as any,defaultvalue as any)
+        return typeof value === "object" && value !== null ? structuredClone(value) : value
+    }
+}
+
 // Contains keys whose values are filepaths in "config"
 const configfilekeys = [
     "ovpath",
     "imgpath"
+]
+
+// Contains keys whose values are stored in "config.customisation.<type>" but should be treated as Settings-level (i.e. persist between Theme switches)
+export const settingslvlkeys: (keyof Customisation)[] = [
+    "ovpos",
+    "ovx",
+    "ovy",
+    "ovmatch",
+    "elemsmatch"
 ]
 
 // Contains keys whose values are filepaths in "config.customisation.<type>"
@@ -21,15 +58,17 @@ export const customfilekeys = [
     "sounddir",
     "soundfile",
     "percentbadgeimg",
+    "iconborderimg"
 ].flatMap(id => {
-    if (id !== "percentbadgeimg") return [id]
-    return ["bronze","silver","gold"].flatMap(type => [`${id}${type}`,`ss${id}${type}`])
+    if (id === "percentbadgeimg") return ["bronze","silver","gold"].flatMap(type => [`${id}${type}`,`ss${id}${type}`])
+    if (id === "iconborderimg") return ["bronze","silver"].map(type => `${id}${type}`).concat(id)
+    
+    return [id]
 })
 
 // Contains non-"shortcut" suffixed key names for all options that are assigned a `globalShortcut`
 // Additionally, passes boolean flag for whether partial combos should be allowed
 export const shortcutkeys = new Map<string,boolean>([
-    ["release",false],
     ["statwin",false],
     ["gametimerwin",false],
     ["replaynotify",false],
@@ -40,7 +79,8 @@ const defaultuserthemelbls = {
     main: "Main",
     semi: "Semi-Rare",
     rare: "Rare",
-    plat: "100%"
+    plat: "100%",
+    set: "Set"
 } as const
 
 const defaultcolors = {
@@ -48,13 +88,15 @@ const defaultcolors = {
         main: "203e7a",
         semi: "60707a",
         rare: "663399",
-        plat: "4e75c9"
+        plat: "4e75c9",
+        set: "ae45bd"
     },
     secondary: {
         main: "0c2a66",
         semi: "4c5c66",
         rare: "521f85",
-        plat: "3a61b5"
+        plat: "3a61b5",
+        set: "8a2be2"
     }
 } as const
 
@@ -121,7 +163,7 @@ export const sanconfig = {
             }],
             ["xboxone",{
                 logo: sanhelper.setfilepath("img","sanlogotrophy.svg"),
-                decoration: null,
+                decoration: sanhelper.setfilepath("img","s.svg"),
                 index: {
                     percent: 1,
                     hiddenicon: 1,
@@ -219,7 +261,6 @@ export const sanconfig = {
                 rarity: 10,
                 semirarity: 25,
                 soundonly: false,
-                showpercent: "rareonly",
                 extwin: false,
                 extwinframerate: 60,
                 extwinshow: true,
@@ -233,7 +274,6 @@ export const sanconfig = {
                 nowtrackingscale: 100,
                 nowtrackingpos: "bottomright",
                 shortcuts: false,
-                steamss: false,
                 screenshots: "off",
                 ssmode: "screen",
                 hdrmode: false,
@@ -248,19 +288,13 @@ export const sanconfig = {
                 tooltips: true,
                 notifydebug: false,
                 pollrate: 250,
-                maxretries: 10,
-                initdelay: 0,
-                releasedelay: 0,
                 width: target.width,
                 height: target.height,
                 x: Math.round((width / 2) - (target.width / 2)),
                 y: Math.round((height / 2) - (target.height / 2)),
                 usecustomfiles: false,
-                noreleasedialog: false,
                 norestartdialog: false,
                 noupdatedialog: false,
-                userust: false,
-                debug: false,
                 noiconcache: false,
                 exclusions: [],
                 inclusionlist: false,
@@ -280,6 +314,7 @@ export const sanconfig = {
                 webhooksemi: true,
                 webhookrare: true,
                 webhookplat: true,
+                webhookset: true,
                 webhooktest: false,
                 webhookurl: "",
                 webhooklaststatus: "",
@@ -288,6 +323,7 @@ export const sanconfig = {
                 webhookembedcolorsemi: `#${defaultcolors.primary.semi}`,
                 webhookembedcolorrare: `#${defaultcolors.primary.rare}`,
                 webhookembedcolorplat: `#${defaultcolors.primary.plat}`,
+                webhookembedcolorset: `#${defaultcolors.primary.set}`,
                 webhookappid: false,
                 // discord: {
                 //     userid: "",
@@ -297,7 +333,6 @@ export const sanconfig = {
                 steamlang: false,
                 maxsteamlangretries: 10,
                 showsystrayopts: false,
-                releaseshortcut: "CTRL+SHIFT+Q",
                 statwin: false,
                 statwinpos: {
                     width: 250,
@@ -312,12 +347,17 @@ export const sanconfig = {
                 statwinaot: false,
                 statwinopacity: false,
                 statwindisplaymode: "locked",
+                statwintype: "default",
+                statwinunlockonly: false,
+                statwinunlockonlydisplaytime: 10,
+                statwinunlockonlysync: false,
                 raemus: [],
                 retroarchpath: "",
                 dolphinpath: "",
                 pcsx2path: "",
                 duckstationpath: "",
                 ppsspppath: "",
+                flycastpath: "",
                 rauser: "",
                 rakey: "",
                 rauseemudir: false,
@@ -335,7 +375,8 @@ export const sanconfig = {
                 notifyspace: -25,
                 audiocooldown: 1000,
                 ssext: "png",
-                notify1line: false,
+                notifylinemode: "max",
+                notifyoverflow: "ellipsis",
                 ssaddtosteam: false,
                 backuppath: "",
                 gametimerwin: false,
@@ -349,15 +390,17 @@ export const sanconfig = {
                 gametimerwinaot: false,
                 gametimerwinopacity: false,
                 noshortcuts: false,
-                usesanwatcher: false,
-                releasewaittime: 5,
                 workerdebug: false,
-                platcustomtext: "",
+                logresourceusage: false,
+                uimode: "advanced",
+                setplat: true,
+                plugins: false,
                 customisation: {
                     main: {} as Customisation,
                     semi: {} as Customisation,
                     rare: {} as Customisation,
-                    plat: {} as Customisation
+                    plat: {} as Customisation,
+                    set: {} as Customisation
                 }
             }
 
@@ -371,8 +414,6 @@ export const sanconfig = {
                 preset: "default",
                 displaytime: 10,
                 scale: 100,
-                customtext: "",
-                usegametitle: false,
                 bgstyle: "solid",
                 gradientangle: 90,
                 bgimg: "",
@@ -387,7 +428,6 @@ export const sanconfig = {
                 titlefontsize: 100,
                 descfontsize: 100,
                 opacity: 100,
-                bgonly: false,
                 glow: false,
                 glowcolor: "#8a2be2",
                 glowsize: 50,
@@ -436,7 +476,6 @@ export const sanconfig = {
                 ovmatch: false,
                 ovx: 0,
                 ovy: 0,
-                alldetails: false,
                 primarycolor: "",
                 secondarycolor: "",
                 tertiarycolor: "#ffffff",
@@ -462,14 +501,12 @@ export const sanconfig = {
                 sshiddeniconpos: 2,
                 decorationpos: 1,
                 ssdecorationpos: 1,
-                percentpos: 1,
-                sspercentpos: 1,
                 percentbadge: false,
                 sspercentbadge: false,
                 percentbadgepos: "bottomcenter",
                 sspercentbadgepos: "bottomcenter",
-                percentbadgecolor: `#${sanhelper.settypevalue(props,defaultcolors.primary)}`,
-                sspercentbadgecolor: `#${sanhelper.settypevalue(props,defaultcolors.primary)}`,
+                percentbadgecolor: `#${sanhelper.settypevalue(props as NotifyType,defaultcolors.primary)}`,
+                sspercentbadgecolor: `#${sanhelper.settypevalue(props as NotifyType,defaultcolors.primary)}`,
                 percentbadgefontsize: 100,
                 sspercentbadgefontsize: 100,
                 percentbadgefontcolor: "#ffffff",
@@ -507,6 +544,12 @@ export const sanconfig = {
                 iconborderimgbronze: sanhelper.setfilepath("img","saniconborder_bronze.png"),
                 iconborderimgsilver: sanhelper.setfilepath("img","saniconborder_silver.png"),
                 textvspace: 0,
+                decorationshadow: true,
+                usecustomtext: false,
+                customtextunlockmsg: "",
+                customtexttitle: "",
+                customtextdesc: "",
+                scrollrepeat: 1,
                 usertheme: [] as UserTheme[]
             }
 
@@ -517,7 +560,7 @@ export const sanconfig = {
         return {
             primarycolor: `#${sanhelper.settypevalue(type,defaultcolors.primary)}`,
             secondarycolor: `#${sanhelper.settypevalue(type,defaultcolors.secondary)}`,
-            shortcut: `CTRL+SHIFT+${sanhelper.settypevalue(type,{ main: 1, semi: "W", rare: 2, plat: 3 })}`,
+            shortcut: `CTRL+SHIFT+${sanhelper.settypevalue<number | string>(type,{ main: 1, semi: "W", rare: 2, plat: 3, set: "S" })}`,
             elems: sanconfig.defaulticons.get(customobj.preset)!.elems,
             usertheme: [{
                 id: 0,
@@ -552,32 +595,31 @@ export const sanconfig = {
         const props = { id, imgpath, target, width, height }
         const obj = sanconfig.defaultobj("config",props) as Config
 
-        if (validate) {
-            sanconfig.validateconfigobj(obj)
-        }
+        validate && sanconfig.validateconfigobj(obj)
 
         for (const type in obj.customisation) {
             const customobj = sanconfig.defaultobj("customisation",type as NotifyType) as Customisation
-            validate && sanconfig.validateconfigobj(customobj,type as NotifyType)
+
+            if (validate) sanconfig.validateconfigobj(customobj,type as NotifyType)
 
             if (!validate) {
                 sanconfig.defaulticons.forEach((value: CustomIcon,key: string) => {
                     customobj.customicons[key] = value
-                    type === "plat" && (customobj.customicons.plat = sanhelper.setfilepath("img","ribbon.svg"))
+                    sanhelper.plattype(type as NotifyType) && (customobj.customicons.plat = sanhelper.setfilepath("img","ribbon.svg"))
                 })
-                
+
                 Object.assign(customobj,sanconfig.defaultcustomobj(customobj,type as NotifyType))
-    
+
                 customobj.usertheme[0].customisation = { ...customobj as any }
                 delete (customobj.usertheme[0].customisation as any).usertheme
-    
+
                 obj.customisation[type] = customobj
             }
         }
 
         return obj
     },
-    get: (watch?: boolean): Store<Config> => new Store<Config>({
+    get: (watch?: boolean): Store<Config> => new SANStore<Config>({
         cwd: sanhelper.appdata,
         watch: watch || false
     }),
@@ -618,15 +660,44 @@ export const sanconfig = {
         const missingfiles = await sanconfig.validatefiles(config,objkeys,type as NotifyType | undefined)
         missingfiles.size && sanconfig.resetmissingfiles(missingfiles,config,log)
     },
+    linkset: async (config: Store<Config>,defaultset?: Customisation) => {
+        defaultset ||= sanconfig.create().customisation.set.usertheme[0].customisation as Customisation // Each "plat" Theme stores its "set" customisation in `theme.set` - `customisation.set.usertheme` mirrors that key
+
+        const platthemes = (config.get(`customisation.plat.usertheme`) ?? []) as UserTheme[]
+
+        platthemes.forEach((theme,i) => {
+            const legacy = (theme as any).settheme as Customisation | undefined
+
+            if (legacy) {
+                !theme.set && config.set(`customisation.plat.usertheme.${i}.set`,legacy)
+                config.delete(`customisation.plat.usertheme.${i}.settheme` as any)
+            }
+
+            !theme.set && !legacy && config.set(`customisation.plat.usertheme.${i}.set`,{ ...defaultset })
+        })
+
+        const linked = (config.get(`customisation.plat.usertheme`) as UserTheme[]).map(theme => {
+            const customisation = { ...defaultset, ...theme.set } as Customisation
+            delete (customisation as any).usertheme
+
+            for (const key of settingslvlkeys) {
+                delete (customisation as any)[key]
+            }
+
+            return { id: theme.id, label: theme.label, icon: theme.icon, customisation, enabled: theme.enabled, userthemedir: theme.userthemedir } as UserTheme
+        })
+
+        config.set(`customisation.set.usertheme`,linked)
+    },
     validatecustomicons: async (type: NotifyType) => {
         const config = sanconfig.get()
         const log = (await import("./log")).log
-        const defaulticons = sanconfig.defaulticons
+        const defaulticons = new Map<string,CustomIcon | string>(sanconfig.defaulticons)
 
         const customicons = config.get(`customisation.${type}.customicons`) as { [key: string]: any }
         const userthemes = config.get(`customisation.${type}.usertheme`) as UserTheme[]
 
-        type === "plat" && defaulticons.set("plat",sanhelper.setfilepath("img","ribbon.svg"))
+        sanhelper.plattype(type) && defaulticons.set("plat",sanhelper.setfilepath("img","ribbon.svg"))
 
         const defaulticonkeys = Array.from(defaulticons.keys())
         const customiconkeys = Object.keys(customicons)
@@ -656,7 +727,10 @@ export const sanconfig = {
         missingfiles.size && sanconfig.resetmissingfiles(missingfiles,config,log)
 
         const { customisation } = sanconfig.create()
-        const defaultkeys = Object.keys(customisation[type]).filter(key => key !== "usertheme")
+        const defaultkeys = Object.keys(customisation[type]).filter(key => key !== "usertheme" && !settingslvlkeys.includes(key as keyof Customisation))
+
+        // Link the default "set" customisation to any "plat" Theme saved before "set" `NotifyType` existed
+        sanhelper.plattype(type) && await sanconfig.linkset(config,customisation.set.usertheme[0].customisation as Customisation)
 
         userthemes.forEach((theme,i) => {
             const userthemecustomicons = theme.customisation!.customicons
@@ -706,7 +780,7 @@ export const sanconfig = {
         }
 
         // If the value is an Array, return the key plus the index of the missing file appended to the key string. If it's a string, just return as normal
-        return new Map(Array.from(files).flatMap(([key,value]) => Array.isArray(value) ? value.map((file,i) => !fs.existsSync(file) ? [[`${key[0]}.${i}`,`${key[1]}.${i}`],file] : null).filter((entry): entry is [string[],string] => Boolean(entry)) : !fs.existsSync(value) ? [[key,value]] : []))
+        return new Map(Array.from(files).flatMap(([key,value]) => Array.isArray(value) ? value.map((file,i) => !fs.existsSync(file) ? [[`${key[0]}.${i}`,`${key[1]}.${i}`],file] : null).filter((entry): entry is [string[],string] => !!entry) : !fs.existsSync(value) ? [[key,value]] : []))
     },
     resetmissingfiles: (files: Map<string[],string>,config: Store<Config>,log: any) => files.forEach((value,key) => {
         log.write("WARN",`"${value}" does not exist, but is currently in use by "${key[1]}" - resetting to default...`)
@@ -722,31 +796,33 @@ export const sanconfig = {
     validateconfigobj: async (obj: Config | Customisation,type?: NotifyType) => {
         const config = sanconfig.get()
         const customisation = `customisation.${type}`
-        
+
         // Creates new notification type object in config if missing
         if (type && !config.get(customisation)) {
             const customobj = sanconfig.defaultobj("customisation",type) as Customisation
             
             Object.assign(customobj,sanconfig.defaultcustomobj(customobj,type))
-
+            
             customobj.usertheme[0].customisation = { ...customobj as any }
             delete (customobj.usertheme[0].customisation as any).usertheme
-
+            
             config.set(customisation,customobj)
         }
 
         const configkeys = Object.keys(!type ? config.store : config.get(`customisation.${type}`))
         const objkeys = Object.keys(obj)
-
         const keys = !type ? configfilekeys : customfilekeys
-        keys.forEach(key => sanconfig.defaultfiles[key] = obj[key])
+
+        for (const key of keys) {
+            sanconfig.defaultfiles[key] = obj[key]
+        }
 
         await sanconfig.validateconfigkeys(configkeys,objkeys,obj,type)
-        type && await sanconfig.validatecustomicons(type as NotifyType)
+        type && await sanconfig.validatecustomicons(type)
     },
     get defaultextwins(): Record<ExtWins,ExtWinConfig> {
         const config = sanconfig.get()
-        const { statwinpos, gametimerwinpos } = config.store
+        const { statwinpos, statwintype, gametimerwinpos } = config.store
         
         return {
             ext: {
@@ -759,9 +835,9 @@ export const sanconfig = {
             stat: {
                 wintitle: "Achievement Stats Overlay",
                 width: statwinpos?.width ?? 250,
-                height: statwinpos?.height ?? 500,
-                minWidth: 200,
-                minHeight: 300,
+                height: statwinpos?.height ?? (statwintype === "progressbar" ? 111 : 500),
+                minWidth: 250,
+                minHeight: statwintype === "progressbar" ? 111 : 300,
             },
             gametimer: {
                 wintitle: "Game Completion Timer",

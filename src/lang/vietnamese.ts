@@ -34,6 +34,8 @@ export const translations = {
         gamecomplete: "Hoàn Thành 100%",
         achievementdesc: "Nhấp vào nút để hiển thị thông báo thử nghiệm",
         gamecompletedesc: "Bạn đã mở khóa tất cả các thành tích!",
+        setname: "Tên bộ thành tích",
+        setcomplete: "Bạn đã hoàn thành bộ thành tích!",
         defaultcustomfont: "Mặc Định (Không Chọn Font)",
         defaultsoundfile: "Mặc Định (Không Chọn File)",
         defaultsounddir: "Mặc Định (Không Chọn Thư Mục)",
@@ -44,11 +46,6 @@ export const translations = {
         show: "Hiển thị",
         exit: "Thoát",
         donotshowagain: "Không hiển thị hộp thoại này nữa",
-        releasegame: "Giải phóng Trò chơi",
-        releasegamesub: [
-            `Khởi động lại quá trình Worker nền và giải phóng trò chơi hiện tại khỏi việc được theo dõi`,
-            `Hãy thử tùy chọn này nếu bạn vừa mới đóng một trò chơi nhưng Steam vẫn hiển thị nó đang chạy, hoặc nếu Steam Achievement Notifier vẫn hiển thị đang theo dõi một trò chơi đã được đóng`
-        ],
         noupdateavailable: "Không có bản cập nhật nào khả dụng",
         latestversion: "Phiên bản mới nhất đã được cài đặt",
         missingdeps: "Thiếu phụ thuộc",
@@ -62,6 +59,7 @@ export const translations = {
         new: "Mới...",
         nodata: "Không có dữ liệu",
         webhookunlockmsg: "$user đã mở khóa một thành tựu",
+        webhookunlockmsgset: "$user đã hoàn thành một bộ thành tích",
         webhookunlockmsgplat: "$user đã mở khóa tất cả thành tích",
         webhookingame: "trong $gamename",
         notconnected: "Chưa kết nối",
@@ -153,6 +151,22 @@ export const translations = {
                         <li><span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></li>
                     </ul>
                 </div>
+            </details>`,
+            `<details>
+                <summary id="flycast">Flycast</summary>
+                <div>
+                    ❗ Yêu cầu Flycast <span class="hl">v2.7-308-g40e9377fa</span> (23 tháng 11, 2026) trở lên
+                    <br>
+                    <br>
+                    Phải bật <span class="hl">Flycast > Settings > Advanced > Log to File</span>, đồng thời bật RetroAchievements và đăng nhập tài khoản
+                    <br>
+                    <br>
+                    Với cài đặt mặc định, tệp <span class="hl">"flycast.log"</span> được lưu tại:
+                    <br>
+                    <ul>
+                        <li><span class="hllb">Thư mục cài đặt Flycast</span></li>
+                    </ul>
+                </div>
             </details>`
         ],
         betaunsupported: "Beta không được hỗ trợ",
@@ -163,8 +177,18 @@ export const translations = {
         ],
         betaghreleases: "Phiên bản phát hành",
         checkapplog: "Vui lòng kiểm tra Nhật ký Ứng dụng để biết chi tiết.",
-        workercrash: "Worker đã gặp sự cố!",
-        workercrashsub: "Nhấn vào đây để khởi động lại Worker và thử theo dõi trò chơi lại"
+        customtextvars: "Biến văn bản tùy chỉnh",
+        customtextvarssub: `<span class="hl">Biến</span> có thể được sử dụng trong <span class="hl">Văn bản tùy chỉnh</span> để hiển thị thông tin trò chơi/thành tích trong thông báo:`,
+        customtextvarsdesc: {
+            game: "Tên trò chơi",
+            title: "Tên thành tích",
+            desc: "Mô tả thành tích",
+            percent: "Tỷ lệ phần trăm người chơi mở khóa thành tích",
+            total: "Số thành tích đã mở khóa/tổng số thành tích",
+            totalpercent: "Tỷ lệ phần trăm đã mở khóa/tổng cộng"
+        },
+        customtextvarsset: "Tên bộ thành tích",
+        customtextvarsplat: `Thông báo "$gamecomplete"`
     },
     app: {
         content: {
@@ -196,10 +220,6 @@ export const translations = {
             content: {
                 rarity: "Tỷ lệ hiếm",
                 semirarity: "Tỷ lệ bạc",
-                rareonly: "Chỉ Hiếm",
-                all: "Tất cả",
-                off: "Tắt",
-                showpercent: "Hiển thị Phần trăm",
                 soundonly: "Chỉ Âm thanh",
                 nowtracking: "Hiển thị Thông báo Theo dõi",
                 nowtrackingscale: "Tỷ lệ Theo dõi",
@@ -222,14 +242,18 @@ export const translations = {
                 trophymode: "Chế độ Cúp",
                 notifymax: "Số lượng thông báo tối đa", 
                 notifyspace: "Khoảng cách giữa các thông báo",
-                notify1line: "Giới hạn văn bản trong 1 dòng"
+                notifylinemode: "Chế độ dòng",
+                single: "Một dòng",
+                max: "Tối đa",
+                notifyoverflow: "Chế độ tràn",
+                ellipsis: "Dấu ba chấm",
+                scroll: "Cuộn",
+                setplat: "Thông báo hoàn thành 100%"
             }
         },
         games: {
             title: "Trò chơi",
             content: {
-                linkedgames: "Trò chơi liên kết",
-                autoreleasegames: "Trò chơi tự động giải phóng",
                 themeswitch: "Tự động chuyển đổi chủ đề",
                 exclusionlist: "Danh sách Loại trừ",
                 inclusionlist: "Danh sách bao gồm",
@@ -241,8 +265,7 @@ export const translations = {
         media: {
             title: "Đa phương tiện",
             content: {
-                steamss: "Chụp Ảnh Màn hình Steam",
-                screenshots: "Phương tiện Bổ sung",
+                screenshots: "Loại phương tiện",
                 off: "Tắt",
                 ssonly: "Chỉ Ảnh Chụp Màn hình",
                 overlay: "Chụp Ảnh Màn hình với Chồng Lên Thông báo",
@@ -297,30 +320,40 @@ export const translations = {
                 `,
                 resetgametimerfailed: "Không thể đặt lại bộ đếm thời gian.",
                 resetgametimercomplete: "AppID $appid đã được hoàn thành.",
-                extwinnotify: "Hiển thị thông báo trên màn hình"
+                extwinnotify: "Hiển thị thông báo trên màn hình",
+                statwintype: "Loại cửa sổ",
+                statwinunlockonly: "Chỉ hiển thị khi mở khóa",
+                statwinunlockonlydisplaytime: "Thời gian hiển thị",
+                statwinunlockonlysync: "Đồng bộ với thông báo",
+                default: "Mặc định",
+                progressbar: "Thanh tiến trình"
             }
         },
         accessibility: {
             title: "Tiện ích Truy cập",
             content: {
+                uimode: "Chế độ giao diện",
+                basic: "Cơ bản",
+                advanced: "Nâng cao",
                 noanim: "Vô hiệu hóa Hiệu ứng Cửa sổ Ứng dụng",
                 noupdatedialog: "Vô hiệu hóa hộp thoại Cập nhật",
                 nvda: "Bật hỗ trợ NVDA",
                 tooltips: "Hiển thị Chú giải Công cụ",
                 showsystrayopts: "Hiện tùy chọn khay hệ thống",
-                releaseshortcut: "Phím tắt phát hành trò chơi",
                 noshortcuts: "Tắt phím tắt bàn phím"
+            }
+        },
+        plugins: {
+            title: "Tiện ích bổ sung",
+            content: {
+                plugins: "Sử dụng tiện ích bổ sung",
+                loadplugin: "Tải tiện ích bổ sung"
             }
         },
         advanced: {
             title: "Nâng cao",
             content: {
                 pollrate: "Tần suất thăm dò",
-                initdelay: "Độ trễ theo dõi",
-                releasedelay: "Độ trễ phát hành",
-                maxretries: "Số lần thử lại tối đa",
-                debug: "Bảng Gỡ lỗi",
-                userust: "Chế độ Xử lý Thay thế",
                 notifydebug: "Hiển thị thông báo gỡ lỗi",
                 workerdebug: "Hiển thị DevTools của Worker",
                 exportachdata: "Xuất dữ liệu thành tích",
@@ -328,6 +361,7 @@ export const translations = {
                 audiocooldown: "Thời gian chờ âm thanh",
                 usecustomfiles: "Sử dụng tập tin ứng dụng tùy chỉnh",
                 showcustomfiles: "Hiển thị tập tin ứng dụng tùy chỉnh",
+                cleariconcache: "Xóa bộ nhớ đệm biểu tượng",
                 appdatadir: "Hiển thị Thư mục AppData",
                 backup: "Sao lưu",
                 backuppath: "Đường dẫn sao lưu",
@@ -344,8 +378,7 @@ export const translations = {
                     "❗ Sau khi xác nhận, ứng dụng sẽ khởi động lại để khôi phục tệp sao lưu đã chọn"
                 ],
                 restorefailed: "Không thể khôi phục bản sao lưu.",
-                usesanwatcher: "SANWatcher",
-                releasewaittime: "Thời gian chờ giải phóng"
+                logresourceusage: "Ghi nhật ký mức sử dụng tài nguyên"
             }
         },
         ra: {
@@ -359,6 +392,7 @@ export const translations = {
                 pcsx2: "PCSX2",
                 duckstation: "Duckstation",
                 ppsspp: "PPSSPP",
+                flycast: "Flycast",
                 installdir: "Đường dẫn tệp nhật ký",
                 rapercenttype: "Loại phần trăm",
                 hard: "Hardcore",
@@ -392,14 +426,16 @@ export const translations = {
             content: {
                 preset: "Cài đặt thông báo",
                 iconanim: "Hoạt ảnh biểu tượng hiếm",
-                alldetails: "Hiển thị tất cả chi tiết",
                 usepercent: "Sử dụng Phần trăm",
                 displaytime: "Thời gian hiển thị",
                 scale: "Tỷ lệ",
                 customtext: "Văn bản tùy chỉnh",
-                usegametitle: "Sử dụng tiêu đề trò chơi",
                 customfont: "Phông chữ tùy chỉnh",
-                platcustomtext: "Văn bản 100% tùy chỉnh"
+                usecustomtext: "Văn bản tùy chỉnh",
+                customtextunlockmsg: "Thông báo mở khóa",
+                customtexttitle: "Tiêu đề thành tích",
+                customtextdesc: "Mô tả thành tích",
+                scrollrepeat: "Số lần cuộn lặp lại"
             }
         },
         sound: {
@@ -435,7 +471,6 @@ export const translations = {
                 descfontsize: "Mô tả",
                 textvspace: "Khoảng cách giữa các đoạn văn bản",
                 opacity: "Độ mờ",
-                bgonly: "Chỉ nền",
                 glow: "Phát sáng",
                 glowcolor: "Màu sắc",
                 glowsize: "Kích thước",
@@ -485,7 +520,8 @@ export const translations = {
                 fontshadowcolor: "Màu bóng chữ",
                 fontshadowscale: "Tỷ lệ bóng chữ",
                 fontshadowx: "Độ dịch chuyển ngang",
-                fontshadowy: "Độ dịch chuyển dọc"
+                fontshadowy: "Độ dịch chuyển dọc",
+                decorationshadow: "Bóng trang trí"
             }
         },
         icons: {
@@ -571,6 +607,14 @@ export const translations = {
                 copytheme: "Sao chép giao diện",
                 copythemesub: "Chọn (các) loại thông báo để sao chép giao diện đã chọn sang"
             }
+        },
+        platnotifytype: {
+            title: "Tùy chỉnh",
+            content: {
+                platsubtype: "Loại phụ",
+                game: "Trò chơi",
+                set: "Bộ thành tích"
+            }
         }
     },
     logwin: {
@@ -594,6 +638,7 @@ export const translations = {
     error: {
         content: {
             subtitle: "Ứng dụng Steam Achievement Notifier gặp sự cố và cần đóng lại.",
+            steam: "Không tìm thấy bản cài đặt Steam",
             details: "Dưới đây là chi tiết lỗi:",
             sub: "Nhấn vào các nút dưới đây để báo cáo sự cố này thông qua nền tảng ưa thích của bạn.",
             report: "Báo cáo",
@@ -610,8 +655,8 @@ export const translations = {
         discord: "Tham gia trên Discord!",
         github: "Báo cáo sự cố",
         lang: "Chọn ngôn ngữ giao diện người dùng được sử dụng trong ứng dụng",
-        steamlang: `Cố gắng tải các bản dịch nằm trong các tệp ứng dụng Steam để hiển thị thông tin thành tích bằng ngôn ngữ mà người dùng đã chọn trong ứng dụng Steam<br><br><span class="ttdesc">Tùy chọn này cố gắng tìm các bản dịch trong một tệp JSON lưu trữ trong dữ liệu ứng dụng Steam. Nếu không thể tìm thấy bản dịch cho thành tích hiện tại, thông tin về thành tích sẽ được hiển thị từ Steamworks thay thế.</span>`,
-        maxsteamlangretries: `Số lần thử (mỗi 100 ms) để tìm các bản dịch hợp lệ cho thành tích hiện tại<br><br><span class="ttdesc">Steam hiện chỉ lưu trữ một lượng nhỏ dữ liệu thành tích trong tệp JSON liên kết với mỗi trò chơi. Các thành tích không có trong tệp này sẽ được thêm vào sau khi thành tích được mở khóa.<br><br>Vì việc thêm dữ liệu mới có thể mất thời gian, việc tăng giá trị này sẽ làm tăng khả năng tìm thấy dữ liệu dịch cho thành tích hiện tại, nhưng cũng có thể làm chậm việc hiển thị thông báo trên màn hình theo thời gian tính toán bởi cài đặt này.<br><br>Nếu không thể tìm thấy dữ liệu dịch hợp lệ cho thành tích hiện tại, bản dịch sẽ quay lại ngôn ngữ được chỉ định trong Steamworks.</span>`,
+        steamlang: `Thử tải các bản dịch nằm trong tệp ứng dụng Steam để hiển thị thông tin thành tích bằng ngôn ngữ Steam mà người dùng đã chọn<br><br><span class="ttdesc">Tùy chọn này sẽ tìm kiếm các bản dịch trong tệp JSON được lưu trữ trong dữ liệu ứng dụng Steam. Nếu không tìm thấy bản dịch cho thành tích hiện tại, thông tin thành tích được lấy từ các tệp nhị phân nội bộ của Steam sẽ được hiển thị thay thế</span>`,
+        maxsteamlangretries: `Số lần thử tìm kiếm bản dịch hợp lệ cho thành tích hiện tại (mỗi 100 mili giây)<br><br><span class="ttdesc">Hiện tại, Steam chỉ lưu trữ một lượng nhỏ dữ liệu thành tích trong tệp JSON tương ứng của mỗi trò chơi. Những thành tích không có trong tệp này sẽ được bổ sung sau khi được mở khóa.<br><br>Vì việc bổ sung dữ liệu mới có thể mất thời gian, tăng giá trị này sẽ làm tăng khả năng tìm thấy dữ liệu bản dịch cho thành tích hiện tại, nhưng cũng có thể trì hoãn thời điểm thông báo xuất hiện trên màn hình theo khoảng thời gian được tính từ cài đặt này.<br><br>Nếu không tìm thấy dữ liệu bản dịch hợp lệ cho thành tích hiện tại, tiếng Anh sẽ được sử dụng thay thế.</span>`,
         desktop: "Chuyển đổi một phím tắt trên Màn hình để chạy ứng dụng",
         startwin: "Khởi động Steam Achievement Notifier tự động sau khi đăng nhập",
         startmin: "Sau khi khởi chạy, ẩn cửa sổ giao diện người dùng của ứng dụng cho đến khi mở từ Khay hệ thống",
@@ -619,7 +664,6 @@ export const translations = {
         litemode: "Vô hiệu hóa tất cả các yếu tố giao diện người dùng tương tác, chỉ cung cấp chức năng ứng dụng giới hạn thông qua biểu tượng Khay hệ thống. Có thể cải thiện tài nguyên tiêu thụ của ứng dụng",
         rarity: `Tỷ lệ phần trăm kích hoạt thông báo thành tích hiếm.<br><br>Bất kỳ thành tích nào có tỷ lệ mở khóa cao hơn giá trị này sẽ hiển thị dưới dạng thông báo Chính<br><br><span class="ttdesc">Nếu <span class="hl">Chế độ Cúp</span> được bật, bất kỳ thành tích nào có tỷ lệ mở khóa cao hơn giá trị này sẽ hiển thị dưới dạng thông báo Bạc thay thế</span>`,
         semirarity: `Tỷ lệ phần trăm mà các phần tử thông báo "Bạc" sẽ hiển thị (ví dụ: <span class="hl">Huy hiệu độ hiếm</span>, <span class="hl">Trang trí</span> v.v.).<br><br>Bất kỳ thành tích nào có tỷ lệ mở khóa thấp hơn (hoặc bằng) giá trị này và cao hơn giá trị <span class="hl">Tỷ lệ hiếm</span> sẽ hiển thị các phần tử thông báo được cấu hình cho độ hiếm "Bạc".<br><br>Bất kỳ thành tích nào có tỷ lệ mở khóa cao hơn giá trị này sẽ hiển thị các phần tử thông báo được cấu hình cho độ hiếm "Đồng"<br><br><span class="ttdesc">Nếu <span class="hl">Chế độ Cúp</span> được bật, bất kỳ thành tích nào có tỷ lệ mở khóa cao hơn giá trị này sẽ hiển thị dưới dạng thông báo Đồng thay thế</span>`,
-        showpercent: "Hiển thị phần trăm mở khóa của thành tựu trong thông báo cho các loại đã chọn",
         soundonly: "Vô hiệu hóa thông báo, chỉ phát âm thanh được thiết lập qua Tùy chỉnh",
         extwin: "Tạo một cửa sổ sao chép tất cả thông báo hiện đang hiển thị trên màn hình. Cửa sổ này có thể được thêm vào làm nguồn bắt cửa sổ để sử dụng trong phần mềm phát sóng, chẳng hạn như OBS",
         extwinframerate: "Đặt tốc độ khung hình mục tiêu cho thông báo phát trực tuyến",
@@ -630,7 +674,6 @@ export const translations = {
         nowtrackingpos: `Đặt vị trí của thông báo theo dõi`,
         shortcuts: "Kích hoạt Thông báo Kiểm tra thông qua phím tắt bàn phím. Phím tắt có thể được tùy chỉnh cho mỗi loại thông báo",
         noiconcache: `Tắt việc lưu cache biểu tượng thành tự động khi khởi động trò chơi.<br><br><span class="ttdesc">Điều này có thể cải thiện đáng kể hiệu suất ứng dụng khi khởi động trò chơi và cũng có thể giải quyết các vấn đề theo dõi trong các trò chơi có số lượng thành tựu lớn. Tuy nhiên, trong các trường hợp hiếm hoi, việc tắt bộ nhớ cache biểu tượng có thể dẫn đến việc thiếu biểu tượng thành tựu trong thông báo</span>`,
-        steamss: "Chụp ảnh Màn hình Steam khi mở khóa thành tựu",
         screenshots: "Chọn loại Phương tiện Bổ sung để tạo khi hiển thị thông báo",
         monitors: "Màn hình sẽ được chụp ảnh khi chụp ảnh màn hình",
         hdrmode: `Chụp ảnh màn hình bằng phương pháp tương thích với các màn hình sử dụng công nghệ High Dynamic Range (HDR)`,
@@ -645,11 +688,6 @@ export const translations = {
         tooltips: "Hiển thị gợi ý khi di chuột qua các yếu tố giao diện người dùng cụ thể",
         colorprofile: `Buộc tất cả cửa sổ ứng dụng hiển thị theo hồ sơ màu đã chọn<br><br><span class="ttdesc">Cần khởi động lại ứng dụng</span>`,
         pollrate: `Đặt khoảng thời gian cập nhật cho dữ liệu thành tựu trong khi chơi game<br><br><span class="ttdesc">Hiệu suất có thể tăng/giảm tùy thuộc vào giá trị hoặc phần cứng của hệ thống. Các giá trị cao thường dẫn đến tải hệ thống thấp hơn, nhưng có thể gây trễ trong thông báo</span>`,
-        initdelay: `Đặt thời gian chờ giữa khi phát hiện <span class="hl">AppID</span> hiện tại và khi bắt đầu theo dõi quy trình/thành tựu<br><br><span class="ttdesc">Tăng giá trị này có thể ngăn ngừa những tình huống khi Steam không thể khởi động trò chơi hiện tại (do việc khởi tạo ứng dụng trong Steamworks trước khi trò chơi được khởi động)</span><br><br><span class="ttdesc">Hoặc có thể sử dụng giá trị này để tránh phát hiện không chính xác các quy trình khởi động trước trò chơi</span>`,
-        releasedelay: `Thiết lập thời gian mà tiến trình Worker chạy nền sẽ chờ trước khi khởi động lại sau khi trò chơi hiện tại đã được giải phóng. Ảnh hưởng đến cả việc theo dõi tiến trình tự động và Trò chơi Giải phóng Tự động<br><br><span class="ttdesc">Cho phép khoảng thời gian dài hơn để Steamworks được giải phóng hoàn toàn khỏi ứng dụng. Việc tăng giá trị này có thể ngăn chặn các hành vi bất thường, chẳng hạn như tiếp tục theo dõi một trò chơi đã đóng trước đó</span>`,
-        maxretries: `Thiết lập số lần thử lại tối đa để liên kết một tiến trình đang chạy với AppID được phát hiện. Ảnh hưởng đến cả việc theo dõi tiến trình tự động và Trò chơi Giải phóng Tự động<br><br><span class="ttdesc">Các lần thử lại được thực hiện mỗi giây một lần. Nếu một tiến trình đang chạy không được liên kết với AppID hiện tại sau số lần thử này, một tiến trình không hợp lệ sẽ được trả về. Trong những trường hợp như vậy, trò chơi sẽ cần được giải phóng thủ công thông qua Khay Hệ thống > Tùy chọn > Giải phóng Trò chơi</span>`,
-        debug: "Mở Bảng Gỡ lỗi, hiển thị thông tin theo dõi quy trình chi tiết",
-        userust: "Sử dụng chức năng thay thế dựa trên Rust để kiểm tra xem các quy trình trò chơi đã được theo dõi có đang chạy trên hệ thống không. Khi không được đánh dấu, kiểm tra quy trình mặc định dựa trên NodeJS sẽ được sử dụng thay vào đó.",
         notifydebug: "Tạo một cửa sổ DevTools cho tất cả các thông báo. Hữu ích để gỡ lỗi/viết mã sửa lỗi vấn đề thông báo",
         workerdebug: "Tạo một cửa sổ DevTools cho tiến trình Worker. Hữu ích để gỡ lỗi và khắc phục sự cố theo dõi trò chơi",
         usecustomfiles: "Cho phép thông báo tải tệp tùy chỉnh của người dùng. Cần thận trọng đối với người dùng thông thường",
@@ -660,12 +698,10 @@ export const translations = {
         replay: "Khởi động lại hoạt ảnh của xem trước thông báo",
         preset: "Chọn cài đặt thông báo để tùy chỉnh",
         iconanim: "Chuyển đổi viền và hoạt ảnh biểu tượng Hiếm",
-        alldetails: "Hiển thị tất cả các yếu tố văn bản trong thông báo, bao gồm cả những yếu tố bị ẩn theo mặc định cho cài đặt này",
         usepercent: "Hiển thị phần trăm mở khóa của thành tựu, thay vì giá trị XP/S",
         displaytime: "Đặt số giây thông báo sẽ hiển thị",
         scale: "Tăng hoặc giảm kích thước của thông báo",
         customtext: `Đặt một thông báo tùy chỉnh để hiển thị trong thông báo<br><br><span class="ttdesc">Tùy chọn này sẽ bị ẩn khi Customiser > Cài đặt sẵn > Thành phần thông báo > Thông báo mở khóa bị vô hiệu hóa</span>`,
-        usegametitle: "Hiển thị tiêu đề của trò chơi hiện tại trong thông báo",
         customfont: "Tải một phông chữ tùy chỉnh để sử dụng trong thông báo",
         soundmode: "Chọn một tệp âm thanh duy nhất hoặc một tệp âm thanh được chọn ngẫu nhiên từ một thư mục chứa nhiều tệp âm thanh khi có thông báo xảy ra",
         soundfile: "Chọn một tệp âm thanh để phát khi có thông báo xảy ra",
@@ -682,7 +718,6 @@ export const translations = {
         roundness: "Đặt độ cong của các cạnh thông báo",
         fontsize: "Đặt kích thước của phông chữ được sử dụng trong thông báo",
         opacity: "Đặt độ mờ tổng thể của thông báo",
-        bgonly: "Chỉ đặt độ mờ cho nền thông báo, giữ các yếu tố khác ở độ mờ đầy đủ",
         glow: "Bật hiệu ứng phát sáng bao quanh thông báo",
         glowcolor: "Đặt màu sắc của hiệu ứng phát sáng",
         glowsize: "Đặt kích thước của hiệu ứng phát sáng",
@@ -750,6 +785,7 @@ export const translations = {
         webhooksemi: `Chuyển đổi việc đăng thông tin thành tích lên máy chủ Discord khi mở khóa thành tích $semi`,
         webhookrare: "Chuyển đổi việc đăng thông tin thành tích lên máy chủ Discord khi mở khóa thành tích $rare",
         webhookplat: "Chuyển đổi việc đăng thông tin thành tích lên máy chủ Discord khi mở khóa thành tích $plat",
+        webhookset: "Bật hoặc tắt việc đăng thông tin thành tích lên máy chủ Discord khi một bộ thành tích được hoàn thành",
         webhooktest: "Chuyển đổi xem có gửi thông tin kiểm tra đến máy chủ Discord khi bất kỳ loại thông báo kiểm tra nào được kích hoạt hay không",
         webhookurl: `Cài đặt <span class="hl">URL Webhook</span> cho máy chủ Discord mong muốn<br><br><span class="ttdesc">URL Webhook được sử dụng để đăng lên máy chủ/kanal Discord thay mặt cho người dùng hoặc ứng dụng. Để thiết lập một Webhook mới cho máy chủ Discord, người dùng phải có một vai trò trên máy chủ mong muốn cho phép tạo Webhooks<br><br><u>URL Webhook là cần thiết khi sử dụng tùy chọn này</u><br><br>Xem tài liệu chính thức của Discord để biết thêm thông tin</span>`,
         webhookspoilers: `Thêm thẻ spoiler cho các thành tích "Ẩn" khi đăng lên Discord`,
@@ -759,8 +795,6 @@ export const translations = {
         desc: "Cài đặt vị trí của mô tả thành tựu trong $type",
         notification: "thông báo",
         screenshot: "ảnh chụp màn hình",
-        percentpos: "Cài đặt vị trí của tỷ lệ hiếm có trong $type",
-        sspercentpos: "Cài đặt vị trí của tỷ lệ hiếm có trong $type",
         hiddeniconpos: "Cài đặt vị trí của biểu tượng thành tựu ẩn/bí mật trong $type",
         sshiddeniconpos: "Cài đặt vị trí của biểu tượng thành tựu ẩn/bí mật trong $type",
         decorationpos: "Cài đặt vị trí của yếu tố trang trí trong $type",
@@ -796,7 +830,6 @@ export const translations = {
         themeswitch: `Tự động chuyển sang bất kỳ <span class="hl">Chủ đề</span> nào đã lưu khi phát hiện một trò chơi cụ thể`,
         userthemesync: `Đồng bộ tùy chỉnh trong <span class="hl">Chủ đề</span> đã chọn với tất cả các loại thông báo khác`,
         showsystrayopts: `Hiển thị tất cả các tùy chọn thường nằm dưới <span class="hl">Khay Hệ thống</span> > <span class="hl">Tùy chọn</span> trong <span class="hl">Cài đặt</span> > <span class="hl">Khác.</span>`,
-        releaseshortcut: "Sử dụng phím tắt đã chỉ định để phát hành trò chơi đang theo dõi",
         themeselect: "Chọn một chủ đề đã lưu trước đó",
         statwin: `Hiển thị thống kê thành tích có thể cấu hình cho trò chơi hiện tại trong cửa sổ ngoài<br><br><span class="ttdesc">Khi sử dụng cùng với tùy chọn <span class="hl">Dịch thành tích sang ngôn ngữ Steam</span>, một số bản dịch có thể không khả dụng cho đến khi thành tích cụ thể được mở khóa</span>`,
         statwinaot: `Đặt cửa sổ Thống kê Thành tích vào chế độ "Luôn ở trên cùng", cho phép cửa sổ hiển thị trên cửa sổ game<br><br><span class="ttdesc">Khi bật, cửa sổ Thống kê Thành tích sẽ không còn ghi nhận các tương tác của người dùng, như các sự kiện "click". Để kích hoạt lại tương tác với cửa sổ, tùy chọn này phải được tắt</span>`,
@@ -824,6 +857,7 @@ export const translations = {
         webhookembedcolorsemi: "Đặt màu được sử dụng trong webhook embed khi mở khóa thành tích $semi",
         webhookembedcolorrare: "Đặt màu được sử dụng trong webhook embed khi mở khóa thành tích $rare",
         webhookembedcolorplat: "Đặt màu được sử dụng trong webhook embed khi mở khóa thành tích $plat",
+        webhookembedcolorset: "Đặt màu được sử dụng trong phần nhúng webhook khi một bộ thành tích được hoàn thành",
         raemus: "Hiển thị thông báo khi phát hiện trò chơi trong các trình giả lập hỗ trợ",
         rauser: "Đặt tên người dùng RetroAchievements để theo dõi các thành tích",
         rakey: `Cài đặt Web API Key sẽ được sử dụng để xác thực với API của RetroAchievements<br><br><span class="ttdesc">Một Web API Key có thể được sao chép hoặc tạo lại bằng cách đăng nhập vào trang web RetroAchievements và đi tới <span class="hl">Cài đặt > Khóa > Web API Key</span><br><br>🔒 Khóa đã cung cấp sẽ được mã hóa trước khi lưu trữ trên hệ thống cục bộ (nếu hệ điều hành hiện tại hỗ trợ mã hóa)</span>`,
@@ -833,16 +867,18 @@ export const translations = {
         pcsx2: `Hiển thị thông báo RetroAchievements cho các trò chơi được giả lập qua PCSX2<br><br><span class="ttdesc"><span class="hl">PCSX2 > Công cụ > Bật ghi vào file</span> phải được bật</span>`,
         duckstation: `Hiển thị thông báo RetroAchievements cho các trò chơi mô phỏng qua Duckstation<br><br><span class="ttdesc">❗ Tệp <span class="dialogcode" style="background-color: var(--mediumgrey);">RA_Integration-x64.dll</span> phải được tải xuống và di chuyển vào <span class="hl">thư mục cài đặt của Duckstation</span></span><br><br><span class="ttdesc"><span class="hl">Duckstation > Cài đặt > Thành tựu > RAIntegration (Chỉ dành cho nhà phát triển)</span> phải được bật</span>`,
         ppsspp: `Hiển thị thông báo RetroAchievements cho các trò chơi được giả lập qua PPSSPP<br><br><span class="ttdesc"><span class="hl">Settings > Tools > Developer Tools > General > Log to File</span> phải được bật và cấu hình với các cài đặt sau:<br><br><ul><li><span class="hllb">Achievements</span>: <span class="hlgreen">Info</span></span>`,
+        flycast: `Hiển thị thông báo RetroAchievements cho các trò chơi được mô phỏng thông qua Flycast<br><br><span class="ttdesc">❗ Yêu cầu Flycast <span class="hl">v2.7-308-g40e9377fa</span> (23 tháng 11, 2026) trở lên</span><br><br><span class="ttdesc">Phải bật <span class="hl">Flycast > Settings > Advanced > Log to File</span>, đồng thời bật RetroAchievements và đăng nhập tài khoản</span>`,
         retroarchpath: `Cài đặt đường dẫn đến file log của RetroArch <span class="hl">"retroarch.log"</span><br><br><span class="ttdesc">Với cài đặt mặc định, file log <span class="hl">"retroarch.log"</span> được lưu tại <span class="hllb">%SYSTEMDRIVE%\\RetroArch-Win64\\Logs</span></span>`,
         dolphinpath: `Cài đặt đường dẫn đến file log của Dolphin <span class="hl">"dolphin.log"</span><br><br><span class="ttdesc">Với cài đặt mặc định, file log <span class="hl">"dolphin.log"</span> được lưu tại một trong các vị trí sau:<br><br><ul><li><span class="hllb">%APPDATA%\\Dolphin Emulator\\Logs</span></li><li><span class="hllb">%USERPROFILE%\\Documents\\Dolphin Emulator\\Logs</span></li><li>🐧 <span class="hllb">$XDG_DATA_HOME/dolphin-emu/Logs</span></li></ul></span>`,
         pcsx2path: `Cài đặt đường dẫn đến file log của PCSX2<span class="hl">"emulog.txt"</span><br><br><span class="ttdesc">Với cài đặt mặc định, file log <span class="hl">"emulog.txt"</span> được lưu tại <span class="hllb">%USERPROFILE%\\Documents\\PCSX2\\Logs</span></span>`,
         duckstationpath: `Đặt đường dẫn tới tệp nhật ký <span class="hl">"RALog.txt"</span> của Duckstation<br><br><span class="ttdesc">Với cài đặt mặc định, tệp <span class="hl">"RALog.txt"</span> được lưu tại <span class="hllb">%USERPROFILE%\\Downloads\\duckstation-windows-x64-release\\RACache</span></span>`,
         ppsspppath: `Đặt đường dẫn đến tệp nhật ký <span class="hl">"log.txt"</span> của PPSSPP<br><br><span class="ttdesc">Với cài đặt mặc định khi cài đặt, <span class="hl">"log.txt"</span> được lưu tại <span class="hllb">%PROGRAMFILES%\\PPSSPP\\PSP\\memstick\\PSP\\SYSTEM\\DUMP</span></span>`,
+        flycastpath: `Đặt đường dẫn đến tệp nhật ký <span class="hl">"flycast.log"</span> của Flycast<br><br><span class="ttdesc">Với cài đặt mặc định, tệp <span class="hl">"flycast.log"</span> được lưu trong <span class="hllb">thư mục cài đặt Flycast</span></span>`,
         usecustomfontcolors: "Tùy chỉnh màu sắc của từng phần văn bản trong thông báo",
         unlockmsgfontcolor: "Chọn màu cho phần văn bản đầu tiên",
         titlefontcolor: "Chọn màu cho phần văn bản thứ hai",
         descfontcolor: "Chọn màu cho phần văn bản thứ ba",
-        exportachdata: `Xuất dữ liệu thành tích vào tệp JSON khi một thành tích được mở khóa<br><br><span class="ttdesc">Khi bật, <span class="ttcode">achdata.json</span> sẽ được xuất ra tại:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V1.9)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V1.9)</span></li></ul></span>`,
+        exportachdata: `Xuất dữ liệu thành tích vào tệp JSON khi một thành tích được mở khóa<br><br><span class="ttdesc">Khi bật, <span class="ttcode">achdata.json</span> sẽ được xuất ra tại:<br><br><ul><li><span class="hllb">%localappdata%\\Steam Achievement Notifier (V$version)</span></li><li>🐧 <span class="hllb">~/.local/share/Steam Achievement Notifier (V$version)</span></li></ul></span>`,
         textvspace: "Điều chỉnh khoảng cách dọc giữa các phần tử văn bản trong thông báo",
         ssmode: `Thiết lập việc chụp toàn bộ màn hình hay cửa sổ trò chơi hiện tại<span style="color: red;">*</span> trong ảnh chụp màn hình<br><br><span class="ttdesc">Nếu không thể tìm thấy <span class="hl">tệp thực thi</span> của trò chơi hiện tại (<i>dù là thông qua <span class="hl">theo dõi tiến trình tự động</span> hay khi được thêm làm một mục <span class="hl">Trò chơi Giải phóng Tự động</span></i>), tùy chọn này sẽ mặc định sử dụng chế độ "Màn hình"</span>`,
         replaynotify: "Phát lại thông báo thành tích cuối cùng",
@@ -861,10 +897,10 @@ export const translations = {
         audiocooldown: `Đặt khoảng thời gian chờ trước khi thông báo tiếp theo có thể phát âm thanh mới<br><br><span class="ttdesc">Âm thanh sẽ không bị ảnh hưởng nếu Số lượng thông báo tối đa được đặt là 1</span>`,
         rauseemudir: "Lưu ảnh chụp màn hình/hình ảnh thông báo mở khóa qua RetroAchievements vào thư mục con cho trình giả lập hiện tại trong thư mục đường dẫn ảnh/chụp màn hình đã chỉ định",
         ssext: "Đặt định dạng tệp của ảnh chụp màn hình được tạo thông qua tùy chọn Screenshot with Notification Overlay",
-        notify1line: `Giới hạn số dòng văn bản hiển thị trong tất cả thông báo xuống 1<br><br><span class="ttdesc">Các chuỗi văn bản không thể vừa trong một dòng sẽ bị cắt ngắn bằng "..."</span>`,
         copytheme: "Sao chép giao diện đã chọn sang loại thông báo khác",
         ssaddtosteam: "Tự động thêm phương tiện đã tạo vào Bản ghi và Ảnh chụp màn hình của trò chơi hiện tại trong Steam",
         appdatadir: "Mở vị trí thư mục AppData của ứng dụng",
+        cleariconcache: "Xóa tất cả biểu tượng thành tích đã được lưu trong bộ nhớ đệm trước đó",
         backup: "Sao lưu nội dung thư mục AppData của ứng dụng đến vị trí đã chọn, sẽ hoạt động như điểm khôi phục cho trạng thái hiện tại của ứng dụng",
         restore: "Khôi phục nội dung thư mục AppData của ứng dụng từ bản sao lưu trước đó",
         gametimerwin: "Hiển thị bộ đếm thời gian trên màn hình cho biết khoảng thời gian đã dùng để mở khóa tất cả thành tựu của trò chơi hiện tại",
@@ -873,10 +909,27 @@ export const translations = {
         resetgametimer: "Đặt lại Bộ đếm thời gian hoàn thành trò chơi cho trò chơi hiện tại",
         noshortcuts: `Tắt tất cả phím tắt bàn phím trong ứng dụng<br><br><span class="ttdesc">Khi được bật, <u>tất cả phím tắt trong ứng dụng sẽ không còn hoạt động</u>. Tất cả các tùy chọn liên quan đến phím tắt bàn phím cũng sẽ bị ẩn</span>`,
         extwinnotify: "Bật/tắt hiển thị tất cả thông báo trên màn hình khi sử dụng Stream Notifications",
-        usesanwatcher: `Bật trình theo dõi tiến trình trò chơi mới của SAN<br><br><span class="ttdesc">Sự khác biệt giữa SANWatcher mới và các phương pháp theo dõi tiến trình tự động cũ như sau:<br><br><div class="wrapper sanwatcher"><span class="hl">BẬT</span><ul><li>Chủ động theo dõi các sự kiện khởi động và kết thúc của mọi tiến trình nằm trong thư mục cài đặt trò chơi</li><li>Không yêu cầu phải biết tệp thực thi của trò chơi để giải phóng trò chơi hiện tại</li><li>Hành vi của các trình khởi chạy trước khi vào trò chơi có thể khác nhau, vì vậy không đảm bảo khả năng tương thích hoàn toàn với tất cả các trò chơi Steam</li></ul></div><br><div class="wrapper sanwatcher"><span class="hl" style="color: firebrick;">TẮT</span><ul><li>Quét thư mục cài đặt trò chơi để tìm các tệp thực thi đang chạy sau khi trò chơi được khởi động</li><li>Yêu cầu phải biết tệp thực thi của trò chơi để giải phóng trò chơi hiện tại</li><li>Nếu không thể tự động xác định tiến trình trò chơi, người dùng phải tự thêm một mục mới vào <span class="hl">Trò chơi Giải phóng Tự động</span> để trò chơi có thể được giải phóng tự động</li></ul></div>`,
-        releasewaittime: `Đặt khoảng thời gian SANWatcher sẽ chờ các tiến trình trò chơi mới khởi chạy trước khi giải phóng trò chơi hiện tại<br><br><span class="ttdesc">Ví dụ: nếu trò chơi hiện tại khởi chạy một trình khởi chạy/cửa sổ cấu hình trước khi vào trò chơi trước khi khởi chạy trò chơi thực tế, cài đặt này sẽ xác định số giây SANWatcher sẽ chờ cửa sổ trò chơi thực tế xuất hiện sau khi trình khởi chạy/cửa sổ cấu hình trước trò chơi đã đóng<br><br>Nếu một tiến trình trò chơi đang hoạt động mới được phát hiện trong khoảng thời gian chờ này, việc giải phóng sẽ bị hủy và tiến trình mới được kích hoạt sẽ được theo dõi thay thế<br><br>💡 Tên trò chơi sẽ <span style="animation: release calc(var(--transition) * 2.5) linear alternate infinite;">nhấp nháy</span> trong hộp <span class="hl">Hiển thị trò chơi</span> khi trò chơi hiện tại đang chờ được giải phóng</span>`,
-        platcustomtext: `Đặt thông báo tùy chỉnh cho việc hoàn thành 100% trò chơi để hiển thị trong thông báo<br><br><span class="ttdesc">Tùy chọn này sẽ bị ẩn khi Customiser > Cài đặt sẵn > Thành phần thông báo > Mô tả thành tích bị vô hiệu hóa</span>`,
-        raui: "Hiển thị tên các trò chơi RetroAchievements được phát hiện trong giao diện hiển thị trò chơi/khu vực khay hệ thống"
+        raui: "Hiển thị tên các trò chơi RetroAchievements được phát hiện trong giao diện hiển thị trò chơi/khu vực khay hệ thống",
+        radefault: `Luôn tự động chuyển sang mục này khi bất kỳ thành tựu RetroAchievements nào được mở khóa<br><br><span class="ttdesc">Chỉ một mục Tự động chuyển đổi chủ đề có thể được chỉ định làm mặc định cho tất cả thành tựu RetroAchievements. Thiết lập mặc định này cũng có thể được ghi đè theo từng trò chơi bằng cách thêm một mục Tự động chuyển đổi chủ đề mới cho <span class="hl">GameID</span> RetroAchievements cụ thể</span>`,
+        statwintype: "Đặt kiểu bố cục của Cửa sổ thống kê thành tích",
+        statwinunlockonly: "Ẩn Cửa sổ thống kê thành tích cho đến khi một thành tích được mở khóa",
+        statwinunlockonlydisplaytime: "Đặt số giây Cửa sổ thống kê thành tích sẽ hiển thị sau khi một thành tích được mở khóa",
+        statwinunlockonlysync: "Đồng bộ số giây Cửa sổ thống kê thành tích sẽ hiển thị với Thời gian hiển thị của thông báo hiện tại",
+        logresourceusage: `Ghi lại thống kê mức sử dụng tài nguyên của ứng dụng/hệ thống khi thông báo thành tích được kích hoạt<br><br><span class="ttdesc">Có thể sử dụng tùy chọn này để xác định liệu một số vấn đề trong ứng dụng có thể do tổng tải hệ thống khi mở khóa thành tích gây ra hay không</span>`,
+        decorationshadow: "Đặt xem Bóng phông chữ có được áp dụng cho cả thành phần Trang trí hay không",
+        uimode: `Chọn số lượng tùy chọn được hiển thị trong các menu Cài đặt/Tùy chỉnh<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Cơ bản</span>: Chỉ hiển thị một số tùy chọn giao diện thân thiện với người dùng</li><li><span class="hl">Nâng cao</span>: Hiển thị tất cả các tùy chọn giao diện hiện có</li></ul></span>`,
+        usecustomtext: "Đặt các thông báo tùy chỉnh sẽ được hiển thị trong thông báo",
+        customtextunlockmsg: `Đặt thông báo tùy chỉnh sẽ được hiển thị trong thành phần Thông báo mở khóa<br><br><span class="ttdesc">Tùy chọn này sẽ bị ẩn khi Tùy chỉnh > Cài đặt sẵn > Thành phần thông báo > Thông báo mở khóa bị tắt</span>`,
+        customtexttitle: `Đặt thông báo tùy chỉnh sẽ được hiển thị trong thành phần Tiêu đề thành tích<br><br><span class="ttdesc">Tùy chọn này sẽ bị ẩn khi Tùy chỉnh > Cài đặt sẵn > Thành phần thông báo > Tiêu đề thành tích bị tắt</span>`,
+        customtextdesc: `Đặt thông báo tùy chỉnh sẽ được hiển thị trong thành phần Mô tả thành tích<br><br><span class="ttdesc">Tùy chọn này sẽ bị ẩn khi Tùy chỉnh > Cài đặt sẵn > Thành phần thông báo > Mô tả thành tích bị tắt</span>`,
+        notifylinemode: "Thiết lập số dòng văn bản tối đa hiển thị trong thông báo",
+        notifyoverflow: "Thiết lập cách xử lý văn bản tràn trong thông báo",
+        scrollrepeat: `Thiết lập số lần văn bản tràn sẽ cuộn trong khi thông báo đang hiển thị trên màn hình<br><br><span class="ttdesc">Tốc độ cuộn phụ thuộc vào Thời gian hiển thị, nhưng giá trị lặp lại cao có thể không phù hợp với tất cả các cấu hình cài đặt sẵn</span>`,
+        setplat: "Hiển thị thông báo khi hoàn thành từng bộ thành tích trong các trò chơi tương thích",
+        platsubtype: `Chọn loại phụ của thông báo <span class="hl">100%</span> để tùy chỉnh<br><br><span class="ttdesc" nostar><ul><li><span class="hl">Trò chơi</span>: Thông báo hiển thị khi tất cả thành tích trong trò chơi đã được mở khóa</li><li><span class="hl">Bộ thành tích</span>: Thông báo hiển thị khi tất cả thành tích trong một bộ thành tích đã được mở khóa</li></ul></span>`,
+        plugins: `Bật hỗ trợ tải tiện ích bổ sung trong ứng dụng<br><br><span class="ttdesc">Tiện ích bổ sung mở rộng chức năng cho các nền tảng/trò chơi khác, cho phép theo dõi thành tích và hiển thị thông báo trong ứng dụng</span>`,
+        loadplugin: "Tải tiện ích bổ sung từ ổ đĩa và giải nén vào thư mục tiện ích bổ sung của ứng dụng",
+        ratestconnection: "Kiểm tra kết nối với API RetroAchievements bằng thông tin đăng nhập đã cung cấp"
     },
     update: {
         updateavailable: "Có bản cập nhật mới",
@@ -886,64 +939,6 @@ export const translations = {
             `Ghi chú phát hành đầy đủ có sẵn trên <span id="discordreleasenotes"></span> và <span id="githubreleasenotes"></span>`
         ],
         update: "Cập nhật"
-    },
-    linkgame: {
-        content: {
-            exepath: "Đường dẫn tệp thực thi",
-            linkedgame: "Liên kết trò chơi",
-            autoreleasegame: "Tự động giải phóng trò chơi",
-            linkedgamessub: [
-                `Ghi đè tất cả tiến trình trò chơi đang chạy được theo dõi tự động bởi <span class="hl">SANWatcher</span>, và thay vào đó chỉ kiểm tra xem <span class="hl">tệp thực thi của trò chơi</span> đã chọn có đang hoạt động hay không`,
-                `Liên kết <span class="hl">AppID</span> của bất kỳ trò chơi nào với <span class="hl">tệp thực thi trò chơi</span> mục tiêu, hoặc <span class="hl">xóa</span> liên kết hiện có`
-            ],
-            autoreleasegamessub: [
-                `Nếu Steam vẫn hiển thị trò chơi là <i>Đang chơi</i> sau khi cửa sổ trò chơi đã đóng, hãy thử thêm một mục mới vào <span class="hl">$linkgame</span>`,
-                `Thêm <span class="hl">AppID</span> của một trò chơi cụ thể cùng với <span class="hl">tệp thực thi trò chơi</span> dự kiến, hoặc <span class="hl">xóa</span> mục hiện có`,
-            ],
-            managesub: [
-                `Sau khi phát hiện trò chơi, các mục mới cũng có thể được thêm qua <span class="hl">cửa sổ đang được focus</span> bằng cách <i>nhấp chuột phải</i> vào <span class="hl">biểu tượng khay hệ thống</span> > <span class="hl">$linkgame</span>`,
-                `<span class="hl help" id="appidhelp"><u>Làm thế nào để tìm AppID của một trò chơi Steam?</u></span>`
-            ],
-            linknew: "Mục mới",
-            linknewsub: [
-                `Liên kết <span class="hl">AppID</span> của trò chơi mới với <span class="hl">tệp thực thi trò chơi</span> mục tiêu`,
-                `Sau khi thêm, các mục có thể được <span class="hl">xóa</span> thông qua menu <span class="hl">$linkgame</span> trước đó`
-            ],
-            linkedit: "Chỉnh sửa mục",
-            linkeditsub: [
-                `Chỉnh sửa liên kết hiện có giữa <span class="hl">AppID</span> của trò chơi và <span class="hl">tệp thực thi trò chơi</span> mục tiêu`,
-                `Sau khi thêm, các mục có thể được <span class="hl">xóa</span> thông qua menu <span class="hl">$linkgame</span> trước đó`
-            ],
-            link: "Thêm",
-            findappid: "Tìm Steam AppID",
-            findappidsub: [
-                `Mỗi trò chơi Steam đều có một số duy nhất gọi là <span class="hl">AppID</span>. Bạn có thể tìm AppID của bất kỳ trò chơi Steam nào bằng một trong các cách sau:`,
-                `Trong <span class="hl">ứng dụng Steam</span>, <i>nhấp chuột phải</i> vào trò chơi trong <span class="hl">Thư viện</span> và chọn <i>Thuộc tính</i> > <i>Cập nhật</i> - AppID sẽ được hiển thị ở đây`,
-                `URL của <span class="hl">trang cửa hàng</span> trò chơi - đó là số nằm sau <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
-                `Các trang web như <span class="hl">SteamDB</span> - mục <span class="hl">App Info</span> sẽ hiển thị AppID của từng trò chơi`
-            ],
-            noexe: "Không tìm thấy file EXE của trò chơi!",
-            noexesub: "Nhấn vào đây để biết thêm thông tin",
-            noexedialogsub: [
-                `Steam Achievement Notifier không thể tự động xác định tệp thực thi của trò chơi này. Vị trí của tệp thực thi là cần thiết để "giải phóng" trò chơi sau khi đóng`,
-                `Để giải phóng trò chơi thủ công sau khi đóng, <i>nhấp chuột phải</i> vào <span class="hl">biểu tượng khay hệ thống</span> > <span class="hl">Tùy chọn</span> > <span class="hl">Giải phóng trò chơi</span>, hoặc sử dụng <span class="hl">phím tắt Giải phóng trò chơi</span>`,
-                `Hoặc nhấn nút <span class="hl">Thêm</span> bên dưới để thêm tệp thực thi của cửa sổ đang focus vào <span class="hl">Cài đặt</span> > <span class="hl">Trò chơi</span> > <span class="hl">Trò chơi tự động giải phóng</span>`,
-            ],
-            linkedgamefocussub: `Để ghi đè tất cả tiến trình trò chơi đang chạy được theo dõi tự động bởi <span class="hl">SANWatcher</span>, hãy thêm một mục mới trong <span class="hl">Trò chơi liên kết</span>`,
-            autoreleasegamefocussub: `Nếu Steam vẫn hiển thị trò chơi là <i>Đang chơi</i> sau khi cửa sổ trò chơi đã đóng, hãy thử thêm một mục mới trong <span class="hl">Trò chơi tự động giải phóng</span>`,
-            focussub: `Để thực hiện điều này cho trò chơi hiện tại, hãy nhấn nút <span class="hl">Thêm</span> bên dưới để thêm tệp thực thi của cửa sổ đang focus vào <span class="hl">Cài đặt</span> > <span class="hl">Trò chơi</span> > <span class="hl">$linkgame</span>`,
-            linkgamehelplink: `<span class="hl help" id="linkgamehelp"><u>Điều gì xảy ra khi tôi nhấn nút Thêm?</u></span>`,
-            linkgamehelp: "Liên kết qua cửa sổ đang focus",
-            linkgamehelpsub: [
-                `Khi nhấn nút <span class="hl">Thêm</span>, một mục mới sẽ tự động được thêm vào <span class="hl">Cài đặt</span> > <span class="hl">Trò chơi</span> > <span class="hl">Trò chơi tự động giải phóng</span>, sử dụng thông tin từ cửa sổ đang focus.`,
-                `Sau khi nhấn nút <span class="hl">Thêm</span>, sẽ bắt đầu đếm ngược 5 giây`,
-                `Trước khi hết thời gian, hãy chuyển focus sang cửa sổ trò chơi`,
-                `Khi hết thời gian, một mục mới cho <span class="hl">AppID</span> hiện tại sẽ được thêm vào <span class="hl">Cài đặt</span> > <span class="hl">Trò chơi</span> > <span class="hl">Trò chơi tự động giải phóng</span>, sử dụng tệp thực thi của cửa sổ đang focus`,
-                `Các lần thử mới sẽ ghi đè mục hiện có, hoặc mục có thể được xóa trong <span class="hl">Cài đặt</span> > <span class="hl">Trò chơi</span> > <span class="hl">Trò chơi tự động giải phóng</span> bằng cách nhấn nút <span id="linkhelpunlink"></span>`
-            ],
-            addlinkfailed: "Không thể thêm cửa sổ",
-            addlinkfailedsub: `Nhấn nút <span class="hl">Thêm</span> để thử lại`
-        }
     },
     exclusions: {
         content: {
@@ -989,8 +984,6 @@ export const translations = {
             sshiddeniconpos: "Biểu tượng ẩn",
             decorationpos: "Trang trí",
             ssdecorationpos: "Trang trí",
-            percentpos: "Tỷ lệ hiếm có",
-            sspercentpos: "Tỷ lệ hiếm có",
             percentbadge: "Huy hiệu Phần trăm",
             sspercentbadge: "Huy hiệu Phần trăm",
             percentbadgepos: "Vị trí Huy hiệu",
@@ -1042,11 +1035,56 @@ export const translations = {
             themes: "Chủ đề",
             src: "Nguồn ảnh chụp màn hình",
             themedeleted: "Đã xóa chủ đề",
+            findappid: "Tìm Steam AppID",
+            findappidsub: [
+                `Mỗi trò chơi Steam đều có một số duy nhất gọi là <span class="hl">AppID</span>. Bạn có thể tìm AppID của bất kỳ trò chơi Steam nào bằng một trong các cách sau:`,
+                `Trong <span class="hl">ứng dụng Steam</span>, <i>nhấp chuột phải</i> vào trò chơi trong <span class="hl">Thư viện</span> và chọn <i>Thuộc tính</i> > <i>Cập nhật</i> - AppID sẽ được hiển thị ở đây`,
+                `URL của <span class="hl">trang cửa hàng</span> trò chơi - đó là số nằm sau <span class="hl">app/</span>: <code class="helpcode">https://store.steampowered.com/app/<span class="hl">4000</span></code>`,
+                `Các trang web như <span class="hl">SteamDB</span> - mục <span class="hl">App Info</span> sẽ hiển thị AppID của từng trò chơi`
+            ],
             rafindgameid: "Tìm RA GameID",
             rafindgameidsub: [
                 `Mỗi trò chơi RetroAchievements có một số duy nhất gọi là <span class="hl">GameID</span>. Bạn có thể tìm GameID của bất kỳ trò chơi RetroAchievements nào bằng cách kiểm tra:`,
                 `URL của <span class="hl">trang trò chơi</span> trên trang RetroAchievements — đó là số nằm sau <span class="hl">game/</span>: <code class="helpcode">https://retroachievements.org/game/<span class="hl">10003</span></code>`
-            ]
+            ],
+            radefault: "Đặt làm mặc định cho RetroAchievements"
+        }
+    },
+    raconnection: {
+        title: "Kiểm tra kết nối",
+        success: {
+            title: "Đã kết nối",
+            sub: "Đã kết nối thành công với RetroAchievements."
+        },
+        failure: {
+            title: "Chưa kết nối",
+            sub: "Không thể kết nối với API RetroAchievements.",
+            reason: {
+                credentials: {
+                    title: "Lỗi thông tin đăng nhập",
+                    sub: "Phải cung cấp cả tên người dùng RetroAchievements và Khóa API."
+                },
+                decrypt: {
+                    title: "Lỗi giải mã",
+                    sub: "Không thể giải mã Khóa API RetroAchievements được lưu trên ổ đĩa. Vui lòng nhập lại Khóa API RetroAchievements của bạn."
+                },
+                auth: {
+                    title: "Lỗi xác thực",
+                    sub: "Không thể truy cập RetroAchievements bằng thông tin đăng nhập đã cung cấp. Vui lòng kiểm tra tên người dùng/Khóa API RetroAchievements của bạn."
+                },
+                user: {
+                    title: "Không tìm thấy người dùng",
+                    sub: `Không tìm thấy người dùng RetroAchievements nào khớp với "$rauser". Vui lòng kiểm tra tên người dùng RetroAchievements của bạn.`
+                },
+                network: {
+                    title: "Lỗi mạng",
+                    sub: "Không thể truy cập RetroAchievements. Vui lòng kiểm tra kết nối Internet và thử lại."
+                },
+                server: {
+                    title: "Lỗi máy chủ",
+                    sub: "Không thể kết nối với RetroAchievements do lỗi máy chủ. Vui lòng thử lại sau."
+                }
+            }
         }
     }
 }
