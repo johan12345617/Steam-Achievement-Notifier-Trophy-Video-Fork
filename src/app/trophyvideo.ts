@@ -17,7 +17,9 @@ interface ObsWebSocketConfig {
 const obsRoot = path.join(process.env.APPDATA || "","obs-studio")
 const obsConfigPath = path.join(obsRoot,"plugin_config","obs-websocket","config.json")
 const obsCollectionsPath = path.join(obsRoot,"basic","scenes")
+const obsProfilesPath = path.join(obsRoot,"basic","profiles")
 const obsReplayScene = "SAN Recorder"
+const obsReplayProfile = "SAN recorder"
 const obsCandidatePaths = [
     "C:/Program Files/obs-studio/bin/64bit/obs64.exe",
     "C:/Program Files (x86)/obs-studio/bin/64bit/obs64.exe",
@@ -104,6 +106,45 @@ const findReplayCollection = (): string | null => {
     return null
 }
 
+const getObsProfileName = (ini: string): string | null => {
+    let inGeneral = false
+    for (const line of ini.split(/\r?\n/)) {
+        const value = line.trim()
+        if (value.startsWith("[")) {
+            if (inGeneral) break
+            inGeneral = value === "[General]"
+        } else if (inGeneral) {
+            const name = /^Name\s*=\s*(.+)$/.exec(value)
+            if (name) return name[1]
+        }
+    }
+    return null
+}
+
+const hasReplayProfile = (): boolean => {
+    let matches = 0
+    try {
+        for (const entry of fs.readdirSync(obsProfilesPath,{ withFileTypes: true })) {
+            if (!entry.isDirectory()) continue
+            try {
+                const ini = fs.readFileSync(path.join(obsProfilesPath,entry.name,"basic.ini"),"utf8")
+                if (getObsProfileName(ini) === obsReplayProfile) matches++
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err
+            }
+        }
+    } catch (err) {
+        warnOnce("obs-profiles-unavailable",`Unable to check OBS profiles: ${err}`)
+        return false
+    }
+
+    if (matches === 1) return true
+    warnOnce("obs-replay-profile",matches
+        ? `OBS was not started because multiple profiles are named "${obsReplayProfile}".`
+        : `OBS was not started because the "${obsReplayProfile}" profile is missing. Create it in OBS first.`)
+    return false
+}
+
 const isObsRunning = (): boolean | null => {
     try {
         const result = spawnSync("tasklist",["/FI","IMAGENAME eq obs64.exe","/FO","CSV","/NH"],{
@@ -127,10 +168,10 @@ const launchObs = async (): Promise<ChildProcess | null> => {
     }
 
     const collection = findReplayCollection()
-    if (!collection) return null
+    if (!collection || !hasReplayProfile()) return null
 
     try {
-        const child = spawn(obsPath,["--collection",collection,"--scene",obsReplayScene,"--minimize-to-tray","--startreplaybuffer"],{
+        const child = spawn(obsPath,["--profile",obsReplayProfile,"--collection",collection,"--scene",obsReplayScene,"--minimize-to-tray","--startreplaybuffer"],{
             cwd: path.dirname(obsPath),
             detached: true,
             stdio: "ignore",
@@ -143,7 +184,7 @@ const launchObs = async (): Promise<ChildProcess | null> => {
             if (launchedObs === child) launchedObs = null
         })
         child.unref()
-        log.write("INFO",`Started OBS on scene "${obsReplayScene}" in collection "${collection}"`)
+        log.write("INFO",`Started OBS with profile "${obsReplayProfile}" and scene "${obsReplayScene}" in collection "${collection}"`)
         return child
     } catch (err) {
         log.write("ERROR",`Unable to start OBS from "${obsPath}": ${err}`)

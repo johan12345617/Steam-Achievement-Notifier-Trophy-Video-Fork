@@ -10,7 +10,7 @@ const code = fs.readFileSync(file,"utf8")
 const recorderCollection = { name: "Replay & Archive", scene_order: [{ name: "SAN Recorder" }] }
 const streamingCollection = { name: "Streaming", scene_order: [{ name: "Live" }] }
 
-const setup = ({ alreadyOpen = false, reachable = true, collections = [streamingCollection,recorderCollection] } = {}) => {
+const setup = ({ alreadyOpen = false, reachable = true, collections = [streamingCollection,recorderCollection], profiles = ["kick streaming","SAN recorder"] } = {}) => {
     const calls = []
     const processes = []
     const logs = []
@@ -65,10 +65,18 @@ const setup = ({ alreadyOpen = false, reachable = true, collections = [streaming
         "obs-websocket-js": { __esModule: true, default: MockObs, EventSubscription: { Outputs: 1 } },
         fs: {
             existsSync: () => true,
-            readdirSync: () => collections.map((_,index) => ({ name: `${index}.json`, isFile: () => true })),
-            readFileSync: filename => path.basename(filename) === "config.json"
-                ? JSON.stringify({ server_enabled: true })
-                : JSON.stringify(collections[parseInt(path.basename(filename),10)])
+            readdirSync: directory => path.basename(directory) === "profiles"
+                ? profiles.map((_,index) => ({ name: `profile_${index}`, isDirectory: () => true }))
+                : collections.map((_,index) => ({ name: `${index}.json`, isFile: () => true })),
+            readFileSync: filename => {
+                const basename = path.basename(filename)
+                if (basename === "config.json") return JSON.stringify({ server_enabled: true })
+                if (basename === "basic.ini") {
+                    const index = Number(path.basename(path.dirname(filename)).split("_")[1])
+                    return `\uFEFF[General]\r\nName=${profiles[index]}\r\n[Output]\r\nMode=Advanced\r\n`
+                }
+                return JSON.stringify(collections[parseInt(basename,10)])
+            }
         },
         child_process: {
             spawnSync: command => {
@@ -101,12 +109,12 @@ const setup = ({ alreadyOpen = false, reachable = true, collections = [streaming
 
 const commands = calls => calls.map(([request]) => request)
 
-test("starts OBS on SAN Recorder and stops the startup replay buffer before closing without force",async () => {
+test("starts OBS with the SAN recorder profile and SAN Recorder scene, then closes without force",async () => {
     const { trophyvideo, state, calls, processes } = setup()
     state.replay = true
     await trophyvideo.setGameDetected(true)
     assert.match(processes[0][0],/obs64\.exe$/)
-    assert.deepEqual(processes[0][1],["--collection","Replay & Archive","--scene","SAN Recorder","--minimize-to-tray","--startreplaybuffer"])
+    assert.deepEqual(processes[0][1],["--profile","SAN recorder","--collection","Replay & Archive","--scene","SAN Recorder","--minimize-to-tray","--startreplaybuffer"])
 
     await trophyvideo.setGameDetected(false)
     await trophyvideo.shutdown()
@@ -150,6 +158,15 @@ test("skips automatic OBS launch when the replay scene is missing or in multiple
         await trophyvideo.setGameDetected(true)
         assert.deepEqual(processes,[])
         assert.ok(logs.some(([level,message]) => level === "WARN" && message.includes("SAN Recorder")))
+    }
+})
+
+test("does not launch OBS under the streaming profile if the recorder profile is missing or ambiguous",async () => {
+    for (const profiles of [["kick streaming"],["SAN recorder","SAN recorder"]]) {
+        const { trophyvideo, processes, logs } = setup({ profiles })
+        await trophyvideo.setGameDetected(true)
+        assert.deepEqual(processes,[])
+        assert.ok(logs.some(([level,message]) => level === "WARN" && message.includes('"SAN recorder"')))
     }
 })
 

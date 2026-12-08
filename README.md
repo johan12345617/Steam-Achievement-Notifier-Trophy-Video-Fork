@@ -9,7 +9,7 @@ This repository is a custom fork of **Steam Achievement Notifier** focused on on
 - save an OBS replay clip automatically when a Steam or RetroAchievements achievement unlocks
 - I tried steam and game bar recorded but that apps doesnt record the SAN notification , so thats why use obs
 - The obs replay buffer has a hit on the gpu so if u have a weak gpu maybe can impact performance of the game
-- start OBS on the `SAN Recorder` scene for a tracked game, then close the OBS instance it started when the game ends if OBS is not streaming or recording
+- start OBS with the `SAN recorder` profile and `SAN Recorder` scene for a tracked game, then close that OBS instance when the game ends if OBS is not streaming or recording
 
 The original project is here:
 
@@ -63,6 +63,7 @@ If you want the popup itself inside the video, use SAN's `Stream Notifications` 
 
 For full-screen desktop capture:
 
+- create an OBS profile named `SAN recorder` for the replay settings
 - name the replay scene `SAN Recorder` and keep that name in only one OBS scene collection
 - add a `Display Capture` source
 - enable `Replay Buffer`
@@ -78,10 +79,10 @@ For capturing the SAN popup in the saved video:
 
 ## Important Notes
 
-- when SAN starts OBS, it selects `SAN Recorder` in the collection that contains it, regardless of the last selected scene or collection
-- if OBS is already open, SAN uses its current scene and does not close that instance
+- when SAN starts OBS, it selects the `SAN recorder` profile and the `SAN Recorder` scene in its collection, regardless of OBS's last selections
+- if OBS is already open, SAN uses its current profile and scene and does not close that instance
 - when the game ends, SAN only closes OBS if SAN started it and OBS confirms it is not streaming or recording
-- a missing or duplicate `SAN Recorder` scene prevents automatic OBS launch so SAN does not start on the wrong scene
+- a missing or duplicate recorder profile or scene prevents automatic OBS launch with the wrong settings
 - replay clips cover achievement unlocks and whole-game completion, not SAN 2.0's separate achievement-set completion notifications
 - this fork is tailored around OBS-based capture, not Steam Game Recording
 
