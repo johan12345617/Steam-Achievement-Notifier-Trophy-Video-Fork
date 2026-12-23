@@ -50,6 +50,7 @@ declare interface Config {
     nowtrackingscale: number,
     nowtrackingpos: "bottomcenter" | "topcenter" | "topleft" | "topright" | "bottomleft" | "bottomright",
     shortcuts: boolean,
+    savuploads?: boolean,
     screenshots: "off" | "ssonly" | "overlay" | "notifyimg",
     ssmode: "screen" | "window",
     hdrmode: boolean,

@@ -1,16 +1,20 @@
 import fs from "fs"
 import http from "http"
 import https from "https"
+import os from "os"
 import path from "path"
+import { sanconfig } from "./config"
 import { log } from "./log"
 import { sanhelper } from "./sanhelper"
+import { encodeCompatibleVideo, type LocalPlaybackCopy } from "./savvideo"
 
-const defaultApiBase = "https://steam-achievements-viewer.onrender.com/api"
+const defaultApiBase = "https://johanstuff.tikraq.pe/api"
 const defaultOwnerSteamId = "76561198296469966"
 const steam64Base = "76561197960265728"
 const raMediaAppIdOffset = 900000000
 const savJsonTimeoutMs = 120000
 let queue: Promise<void> = Promise.resolve()
+let compatibleQueue: Promise<void> = Promise.resolve()
 const warned = new Set<string>()
 const steamIdPattern = /^\d{17}$/
 
@@ -20,12 +24,16 @@ type UploadTarget = {
     appId: number
 }
 
-type UploadTicket = {
+type PutTicket = {
+    uploadUrl: string,
+    headers: Record<string,string>
+}
+
+type UploadTicket = PutTicket & {
     media: {
         id: string
     },
-    uploadUrl: string,
-    headers: Record<string,string>
+    compatibleToken?: string
 }
 
 const warnOnce = (key: string,msg: string) => {
@@ -144,12 +152,13 @@ const requestJson = async <T>(method: "POST",endpoint: URL,body: object): Promis
             }
         },res => {
             const chunks: Buffer[] = []
+            res.on("error",reject)
             res.on("data",chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)))
             res.on("end",() => {
                 const responseBody = Buffer.concat(chunks).toString("utf8")
 
                 if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
-                    reject(new Error(`HTTP ${res.statusCode}: ${responseBody.slice(0,500)}`))
+                    reject(new Error(`HTTP ${res.statusCode} for ${endpoint.pathname}`))
                     return
                 }
 
@@ -167,11 +176,11 @@ const requestJson = async <T>(method: "POST",endpoint: URL,body: object): Promis
     })
 }
 
-const putFile = async (uploadUrl: string,headers: Record<string,string>,filePath: string,sizeBytes: number): Promise<void> => {
+const putFile = async (uploadUrl: string,headers: Record<string,string>,filePath: string,sizeBytes: number): Promise<string | undefined> => {
     const endpoint = new URL(uploadUrl)
     const transport = endpoint.protocol === "https:" ? https : http
 
-    await new Promise<void>((resolve,reject) => {
+    return new Promise((resolve,reject) => {
         const req = transport.request({
             method: "PUT",
             protocol: endpoint.protocol,
@@ -183,15 +192,15 @@ const putFile = async (uploadUrl: string,headers: Record<string,string>,filePath
                 "Content-Length": sizeBytes
             }
         },res => {
-            const chunks: Buffer[] = []
-            res.on("data",chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)))
+            res.on("error",reject)
+            res.resume()
             res.on("end",() => {
                 if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
-                    resolve()
+                    resolve(res.headers.etag)
                     return
                 }
 
-                reject(new Error(`R2 upload failed with HTTP ${res.statusCode}: ${Buffer.concat(chunks).toString("utf8").slice(0,500)}`))
+                reject(new Error(`R2 upload failed with HTTP ${res.statusCode}`))
             })
         })
 
@@ -199,9 +208,61 @@ const putFile = async (uploadUrl: string,headers: Record<string,string>,filePath
         req.on("error",reject)
 
         const stream = fs.createReadStream(filePath)
-        stream.on("error",reject)
+        stream.on("error",err => req.destroy(err))
+        req.on("close",() => stream.destroy())
         stream.pipe(req)
     })
+}
+
+type PendingCopy = Promise<LocalPlaybackCopy | undefined>
+
+type CompatibleJob = {
+    api: string,
+    mediaId: string,
+    ownerSteamId: string,
+    sourceETag: string,
+    compatibleToken: string,
+    filePath: string,
+    stats: fs.Stats,
+    localCopy?: PendingCopy
+}
+
+const ensureSameFile = async (filePath: string,stats: fs.Stats) => {
+    const current = await fs.promises.stat(filePath)
+    if (current.dev !== stats.dev || current.ino !== stats.ino || current.size !== stats.size || current.mtimeMs !== stats.mtimeMs)
+        throw new Error(`File changed while waiting to upload "${path.basename(filePath)}"`)
+}
+
+const uploadCompatibleVideo = async (job: CompatibleJob) => {
+    const { api,mediaId,ownerSteamId,sourceETag,compatibleToken,filePath,stats,localCopy } = job
+    const uploadCopy = async (copy: LocalPlaybackCopy) => {
+        await ensureSameFile(filePath,stats)
+        const { size: sizeBytes } = copy.stats
+        const ticket = await requestJson<PutTicket>("POST",new URL(`${api}/media/san/compatible-upload-url/${encodeURIComponent(mediaId)}`),{
+            ownerSteamId,sourceETag,compatibleToken,sizeBytes,originalVideo: copy.originalVideo
+        })
+        await ensureSameFile(copy.filePath,copy.stats)
+        await putFile(ticket.uploadUrl,ticket.headers,copy.filePath,sizeBytes)
+        log.write("INFO",`Uploaded H.264 playback copy of "${path.basename(filePath)}"`)
+    }
+
+    if (localCopy) {
+        // Linux already encodes and validates a permanent copy alongside the original.
+        const copy = await localCopy
+        if (copy) await uploadCopy(copy)
+        return
+    }
+
+    await ensureSameFile(filePath,stats)
+    const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(),"san-replay-"))
+    const output = path.join(dir,"compatible.mp4")
+    try {
+        const { originalVideo } = await encodeCompatibleVideo(filePath,output)
+        await uploadCopy({ filePath: output, stats: await fs.promises.stat(output), originalVideo })
+    } finally {
+        await fs.promises.rm(output,{ force: true })
+        await fs.promises.rmdir(dir)
+    }
 }
 
 const resolveUploadTarget = async (notify: Notify): Promise<UploadTarget | null> => {
@@ -236,7 +297,7 @@ const resolveUploadTarget = async (notify: Notify): Promise<UploadTarget | null>
     }
 }
 
-const uploadFile = async (notify: Notify,type: "image" | "video",filePath: string): Promise<void> => {
+const uploadFile = async (notify: Notify,type: "image" | "video",filePath: string,localCopy?: PendingCopy): Promise<void> => {
     if (!baseShouldUpload(notify,filePath))
         return
 
@@ -249,7 +310,8 @@ const uploadFile = async (notify: Notify,type: "image" | "video",filePath: strin
         return
 
     const contentType = contentTypeFor(filePath,type)
-    const ticket = await requestJson<UploadTicket>("POST",new URL(`${apiBase()}/media/san/upload-url/${encodeURIComponent(target.achievementApiName)}`),{
+    const api = apiBase()
+    const ticket = await requestJson<UploadTicket>("POST",new URL(`${api}/media/san/upload-url/${encodeURIComponent(target.achievementApiName)}`),{
         ownerSteamId: target.ownerSteamId,
         appId: target.appId,
         type,
@@ -258,25 +320,59 @@ const uploadFile = async (notify: Notify,type: "image" | "video",filePath: strin
         sizeBytes: stats.size
     })
 
-    await putFile(ticket.uploadUrl,{
+    const sourceETag = await putFile(ticket.uploadUrl,{
         ...ticket.headers,
         "Content-Type": ticket.headers["Content-Type"] || contentType
     },filePath,stats.size)
 
-    await requestJson("POST",new URL(`${apiBase()}/media/san/complete/${encodeURIComponent(ticket.media.id)}`),{
+    await requestJson("POST",new URL(`${api}/media/san/complete/${encodeURIComponent(ticket.media.id)}`),{
         ownerSteamId: target.ownerSteamId
     })
 
     log.write("INFO",`Uploaded ${type} for "${target.achievementApiName}" to Steam Achievements Viewer`)
+
+    const { compatibleToken } = ticket
+    if (type !== "video")
+        return
+
+    if (!compatibleToken) {
+        warnOnce("sav-no-playback","The Viewer did not offer a playback upload. Only the original replay was uploaded.")
+        return
+    }
+
+    if (!sourceETag) {
+        warnOnce("sav-no-etag","R2 did not return an ETag. Kept the original replay without an H.264 copy.")
+        return
+    }
+
+    // Waiting for an encode must not delay the next original or screenshot.
+    compatibleQueue = compatibleQueue
+        .then(() => uploadCompatibleVideo({
+            api,mediaId: ticket.media.id,ownerSteamId: target.ownerSteamId,
+            sourceETag,compatibleToken,filePath,stats,localCopy
+        }))
+        .catch(err => log.write("WARN",`Kept the original replay. Unable to add H.264 playback for "${path.basename(filePath)}": ${(err as Error).message}`))
 }
 
 export const savupload = {
-    upload: (notify: Notify,type: "image" | "video",filePath: string) => {
+    get enabled(): boolean {
+        if (process.platform !== "linux") return true
+        if (process.env.SAV_UPLOADS !== undefined) return process.env.SAV_UPLOADS === "1"
+        return sanconfig.get().get("savuploads") === true
+    },
+    upload: (notify: Notify,type: "image" | "video",filePath: string,localCopy?: PendingCopy) => {
+        if (!savupload.enabled) return
+
         queue = queue
-            .then(async () => await uploadFile(notify,type,filePath))
+            .then(() => uploadFile(notify,type,filePath,localCopy))
             .catch(err => {
                 const code = (err as NodeJS.ErrnoException).code || "unknown"
                 warnOnce(`sav-upload-${code}`,`Unable to upload achievement media to Steam Achievements Viewer: ${(err as Error).message}`)
             })
+    },
+    flush: async () => {
+        // Each original can enqueue its own playback upload on completion.
+        await queue
+        await compatibleQueue
     }
 }

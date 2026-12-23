@@ -6,6 +6,7 @@ import { once } from "events"
 import OBSWebSocket, { EventSubscription } from "obs-websocket-js"
 import { log } from "./log"
 import { savupload } from "./savupload"
+import { saveLocalSdrCopy, type LocalPlaybackCopy } from "./savvideo"
 
 interface ObsWebSocketConfig {
     auth_required?: boolean
@@ -14,13 +15,14 @@ interface ObsWebSocketConfig {
     server_port?: number
 }
 
-const obsRoot = path.join(process.env.APPDATA || "","obs-studio")
+const linux = process.platform === "linux"
+const obsRoot = path.join(linux ? app.getPath("appData") : process.env.APPDATA || "","obs-studio")
 const obsConfigPath = path.join(obsRoot,"plugin_config","obs-websocket","config.json")
 const obsCollectionsPath = path.join(obsRoot,"basic","scenes")
 const obsProfilesPath = path.join(obsRoot,"basic","profiles")
 const obsReplayScene = "SAN Recorder"
 const obsReplayProfile = "SAN recorder"
-const obsCandidatePaths = [
+const obsCandidatePaths = linux ? ["/usr/bin/obs","/usr/local/bin/obs"] : [
     "C:/Program Files/obs-studio/bin/64bit/obs64.exe",
     "C:/Program Files (x86)/obs-studio/bin/64bit/obs64.exe",
     path.join(process.env.LOCALAPPDATA || "","Programs","obs-studio","bin","64bit","obs64.exe")
@@ -34,6 +36,7 @@ const obsStatusTimeoutMs = 3000
 let obs: OBSWebSocket | null = null
 let warmupPromise: Promise<boolean> | null = null
 let captureQueue: Promise<void> = Promise.resolve()
+let sdrQueue: Promise<LocalPlaybackCopy | undefined> = Promise.resolve(undefined)
 let lifecycleQueue: Promise<void> = Promise.resolve()
 let launchedObs: ChildProcess | null = null
 let replayBufferOwner: OBSWebSocket | null = null
@@ -147,6 +150,11 @@ const hasReplayProfile = (): boolean => {
 
 const isObsRunning = (): boolean | null => {
     try {
+        if (linux) {
+            const { status } = spawnSync("pgrep",["-u",String(process.getuid!()),"-x","obs"],{ stdio: "ignore" })
+            return status === 0 ? true : status === 1 ? false : null
+        }
+
         const result = spawnSync("tasklist",["/FI","IMAGENAME eq obs64.exe","/FO","CSV","/NH"],{
             encoding: "utf8",
             windowsHide: true
@@ -302,17 +310,21 @@ const waitForObsProcessExit = async (child: ChildProcess): Promise<boolean> => {
 const obsOutputsIdle = async (client: OBSWebSocket): Promise<boolean> => {
     let timer: NodeJS.Timeout | undefined
     try {
-        const [stream,recording] = await Promise.race([
-            Promise.all([client.call("GetStreamStatus"),client.call("GetRecordStatus")]),
+        const [stream,recording,camera] = await Promise.race([
+            Promise.all([
+                client.call("GetStreamStatus"),
+                client.call("GetRecordStatus"),
+                linux ? client.call("GetVirtualCamStatus") : { outputActive: false }
+            ]),
             new Promise<never>((_,reject) => {
                 timer = setTimeout(() => reject(new Error("OBS output status timed out")),obsStatusTimeoutMs)
             })
         ])
-        if (stream.outputActive === false && stream.outputReconnecting === false && recording.outputActive === false) return true
+        if (stream.outputActive === false && stream.outputReconnecting === false && recording.outputActive === false && camera.outputActive === false) return true
 
-        log.write("INFO","Leaving OBS running because it is streaming or recording")
+        log.write("INFO","Leaving OBS running because an output is active")
     } catch (err) {
-        log.write("WARN",`Leaving OBS running because its streaming or recording status could not be checked: ${err}`)
+        log.write("WARN",`Leaving OBS running because its output status could not be checked: ${err}`)
     } finally {
         clearTimeout(timer)
     }
@@ -325,6 +337,17 @@ const stopLaunchedObs = async (client: OBSWebSocket,child: ChildProcess) => {
 
     const stillManaged = () => launchedObs === child && !gameDetected
     const mayClose = async () => stillManaged() && await obsOutputsIdle(client) && stillManaged()
+    if (linux) {
+        if (!await mayClose()) return
+
+        // OBS handles SIGTERM by saving and quitting, including when minimized to the tray.
+        if (child.kill("SIGTERM")) {
+            log.write("INFO",`Requested OBS shutdown via SIGTERM for process ${pid}`)
+            if (!await waitForObsProcessExit(child)) log.write("WARN",`OBS process ${pid} did not close. Leaving it running.`)
+        }
+        return
+    }
+
     let lastError: unknown
 
     for (const vendorName of ["shutdown-plugin","obs-shutdown-plugin"]) {
@@ -420,6 +443,7 @@ const stopManagedObs = async () => {
                 }
             } catch (err) {
                 log.write("WARN",`Unable to stop OBS replay buffer cleanly: ${err}`)
+                if (linux) return
             }
         }
 
@@ -473,7 +497,7 @@ const getLastReplayPath = async (client: OBSWebSocket): Promise<string | null> =
     }
 }
 
-const waitForReplayPath = async (client: OBSWebSocket,previousPath: string | null): Promise<string> => {
+const saveReplay = async (client: OBSWebSocket,previousPath: string | null): Promise<string> => {
     return await new Promise<string>((resolve,reject) => {
         const timer = setTimeout(() => {
             cleanup()
@@ -494,6 +518,11 @@ const waitForReplayPath = async (client: OBSWebSocket,previousPath: string | nul
         }
 
         client.on("ReplayBufferSaved",handler)
+        // A fast save can emit ReplayBufferSaved before the WebSocket request resolves.
+        client.call("SaveReplayBuffer").catch(err => {
+            cleanup()
+            reject(err)
+        })
     })
 }
 
@@ -586,14 +615,26 @@ const captureReplay = async (notify: Notify) => {
     await sleep(delayMs)
 
     const previousPath = await getLastReplayPath(client)
-    await client.call("SaveReplayBuffer")
-    const replayPath = await waitForReplayPath(client,previousPath)
+    const replayPath = await saveReplay(client,previousPath)
 
     if (!fs.existsSync(replayPath))
         throw new Error(`OBS reported replay path "${replayPath}", but the file does not exist`)
 
     const finalReplayPath = await moveReplayFile(replayPath,targetReplayPath(notify,replayPath))
-    savupload.upload(notify,"video",finalReplayPath)
+    if (linux) {
+        // Keep encoding off the capture queue so the next unlock can save its replay on time.
+        sdrQueue = sdrQueue
+            .then(async () => {
+                const copy = await saveLocalSdrCopy(finalReplayPath)
+                log.write("INFO",`Saved SDR playback copy to "${copy.filePath}"`)
+                return copy
+            })
+            .catch(err => {
+                log.write("WARN",`Kept original replay "${finalReplayPath}". Unable to save SDR copy: ${err}`)
+                return undefined
+            })
+    }
+    savupload.upload(notify,"video",finalReplayPath,linux ? sdrQueue : undefined)
 }
 
 export const trophyvideo = {
@@ -619,6 +660,8 @@ export const trophyvideo = {
             .catch(err => log.write("ERROR",`Unable to shut down OBS lifecycle cleanly: ${err}`))
 
         await lifecycleQueue
+        await sdrQueue
+        await savupload.flush()
     },
     capture: async (notify: Notify) => {
         captureQueue = captureQueue

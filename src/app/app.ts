@@ -10,6 +10,7 @@ if (process.platform === "win32" && process.env.npm_lifecycle_event !== "dev") {
 import fs from "fs"
 import { __root, sanhelper } from "./sanhelper"
 import { sanconfig } from "./config"
+import { savupload } from "./savupload"
 import { log } from "./log"
 import { error } from "./error"
 import { startmainprocess } from "./main"
@@ -62,6 +63,7 @@ fs.existsSync(sanbak) && sanhelper.restorefrombackup(sanbak,log)
 
 const config = sanconfig.get()
 utils.config.cleanup(config)
+if (process.platform === "linux") log.write("INFO",`Steam Achievements Viewer uploads ${savupload.enabled ? "enabled" : "disabled"}`)
 
 app
 .whenReady()
